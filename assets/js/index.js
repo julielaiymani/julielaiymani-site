@@ -1,0 +1,1 @@
+function scrollFunction(){document.body.scrollTop>100||document.documentElement.scrollTop>100?document.getElementById("haut").style.display="block":document.getElementById("haut").style.display="none"}function retourHaut(){document.body.scrollTop=0,document.documentElement.scrollTop=0}window.onscroll=function(){scrollFunction()};
