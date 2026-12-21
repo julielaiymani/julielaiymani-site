@@ -85,9 +85,8 @@ html {
   text-size-adjust: 100%;
 }
 
-/* Page frame: the header stays on top; everything under it (content, then
-   footer) scrolls in its own area (.scroller), which starts right under the
-   header: a clean edge, no background, gradient or blur on the header. */
+/* Page frame: the header stays on top, transparent; the content, then the
+   footer, scroll in one area (.scroller) behind it. */
 body {
   display: flex;
   flex-direction: column;
@@ -131,18 +130,20 @@ em { font-style: italic; }
 .grid > * { grid-column: 1 / -1; }
 
 /* 5. Header ---------------------------------------------------------------- */
-/* Always at the top, transparent, above the About overlay (see body) */
+/* Always at the top, with no background at all: it floats over the scrolling
+   area, so images and text pass behind it. Above the About overlay. */
 .site-header {
-  position: relative;
+  position: absolute;
+  inset: 0 0 auto;
   z-index: 50;
-  flex: none;
   view-transition-name: site-header;      /* stays still during page transitions */
 }
-/* The scrolling area under the header: content first, footer at the end
-   (at the bottom of the screen on short pages) */
+/* The scrolling area, full height: content first (starting below the header),
+   footer at the end (at the bottom of the screen on short pages) */
 .scroller {
   flex: 1 1 auto;
   min-height: 0;
+  padding-top: var(--header-h);
   display: flex;
   flex-direction: column;
   overflow-x: hidden;
