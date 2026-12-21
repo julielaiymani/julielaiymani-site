@@ -1,10 +1,9 @@
 {#
   Opening a project (page transition), for projects with "openTransition: true".
-  - From the Gallery: the cover frame moves and grows to its place at the top of
-    the project page. The image stays cropped (object-fit: cover) while the frame
-    changes shape, so it is never stretched.
-  - From the Index, or back to the Index (no matching image on the other page):
-    the cover is revealed, or hidden, by a vertical mask instead.
+  - From the Index, or back to the Index: the cover (first image of the strip)
+    is revealed, or hidden, by a vertical mask.
+  - (Kept from the version with a Gallery: when the same cover is on both pages,
+    its frame moves and grows to its place, without being stretched.)
   Only active when the visitor has not asked to reduce motion.
 #}
 {% set morphProjects = [] %}

@@ -3,6 +3,31 @@
 Static site built with [Eleventy](https://www.11ty.dev/). Each project is one text file,
 and a single template builds every project page.
 
+## Variante horizontale (branche `version-horizontale`)
+
+Cette branche est une variante de la version avec Gallery (branche `refonte-portfolio`, intacte).
+
+- **Cadre fixe** : nom et titre en haut à gauche, Projects / About en haut à droite, email et
+  réseaux en bas à gauche, crédit en bas à droite. Les quatre zones restent en place, sans fond,
+  dégradé ni flou. Leur hauteur réelle est mesurée (script `page-frame` dans `base.njk`).
+- **Home** : l'Index seul, centré verticalement (pas de Gallery ni de sélecteur Index / Gallery).
+- **Pages projets** : titre, description, Client et Roles en haut de la zone centrale ; dessous,
+  une bande d'images qui défile horizontalement (cover, puis la galerie dans l'ordre, puis More
+  projects). Chaque image garde ses proportions. Sur ordinateur la page ne défile pas : molette ou
+  trackpad, glisser à la souris, flèches ← → (et ↑ ↓, Page préc. / suiv., Début / Fin). Sur
+  téléphone la page défile normalement et la bande se balaie au doigt. Une ligne fine sous la
+  bande indique la position. Code : section 17 de `main.css`, `initStrip` dans `main.js`.
+  Le `layout` des lignes de galerie (`full`, `pair`, `inset`) n'est pas utilisé dans cette variante.
+- **About** : inchangé (fondu, fond translucide ; sur une page projet, la molette fait défiler
+  les images dessous).
+
+Passer d'une version à l'autre (Terminal, dans le dossier du site) :
+
+```sh
+git checkout version-horizontale   # cette variante
+git checkout refonte-portfolio     # la version avec Gallery
+```
+
 ## Voir le site en local
 
 À faire une seule fois (installe Eleventy dans le dossier `node_modules/`) :

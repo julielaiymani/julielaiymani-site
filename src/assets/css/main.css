@@ -3,6 +3,13 @@
    1. Fonts        2. Tokens        3. Base         4. Layout (grid)
    5. Header       6. Footer        7. Home         8. Project
    9. About       10. Utilities    11. Video       12. Motion
+  13. Cursor      14. Comparison   15. Index       16. About overlay
+  17. Image strip (project pages)
+
+   Horizontal variant (branch version-horizontale): the site takes the whole
+   height of the screen. Name + title (top left), Projects / About (top
+   right), email + networks (bottom left) and credit (bottom right) stay
+   fixed and transparent; project images scroll horizontally.
    ========================================================================== */
 
 /* 1. Fonts ----------------------------------------------------------------
@@ -70,6 +77,7 @@
   --ease-soft: cubic-bezier(0.45, 0, 0.2, 1);     /* gallery hover fades */
 
   --header-h: clamp(3.8rem, 3.2rem + 2.6vw, 6.7rem);           /* 61 → 107 */
+  --footer-h: 3.75rem;           /* until measured (base.njk sets --frame-top / --frame-bottom) */
   --content-max: 86rem;                                        /* 1376 px */
   --tap: 2.75rem;                                              /* 44 px minimum touch target */
 }
@@ -85,8 +93,9 @@ html {
   text-size-adjust: 100%;
 }
 
-/* Page frame: the header stays on top, transparent; the content, then the
-   footer, scroll in one area (.scroller) behind it. */
+/* Page frame: the header (top) and the footer (bottom) stay in place,
+   transparent; the content scrolls, when it has to, in one area (.scroller)
+   that passes behind them. */
 body {
   display: flex;
   flex-direction: column;
@@ -131,19 +140,23 @@ em { font-style: italic; }
 
 /* 5. Header ---------------------------------------------------------------- */
 /* Always at the top, with no background at all: it floats over the scrolling
-   area, so images and text pass behind it. Above the About overlay. */
+   area, so images and text pass behind it. Above the About overlay.
+   Only its links catch the mouse: elsewhere the wheel reaches the page. */
 .site-header {
   position: absolute;
   inset: 0 0 auto;
   z-index: 50;
+  pointer-events: none;
   view-transition-name: site-header;      /* stays still during page transitions */
 }
-/* The scrolling area, full height: content first (starting below the header),
-   footer at the end (at the bottom of the screen on short pages) */
+.site-header a { pointer-events: auto; }
+/* The scrolling area, full height, between the fixed header and footer:
+   the content starts below the header and ends above the footer. */
 .scroller {
   flex: 1 1 auto;
   min-height: 0;
-  padding-top: var(--header-h);
+  padding-top: var(--frame-top, var(--header-h));
+  padding-bottom: var(--frame-bottom, var(--footer-h));
   display: flex;
   flex-direction: column;
   overflow-x: hidden;
@@ -195,53 +208,34 @@ em { font-style: italic; }
 /* Active page: full-strength colour */
 .site-nav a.is-active { color: var(--c-fg); }
 
-/* Home view switch (Index / Gallery), at the top of the Projects page */
-.view-toggle {
-  display: flex;
-  gap: 1.5rem;
-  font-size: 0.75rem;                                        /* 12 px */
-  text-transform: uppercase;
-}
-.view-toggle[hidden] { display: none; }
-.view-toggle button {
-  min-height: var(--tap);
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--c-muted);
-  font: inherit;
-  text-transform: inherit;
-  cursor: pointer;
-}
-.view-toggle button:hover,
-.view-toggle button[aria-pressed="true"] { color: var(--c-fg); }
-/* On the Projects page the switch sits at the top of the content and
-   scrolls with it (Gallery). */
-.home-bar { padding-top: clamp(0.5rem, 0.25rem + 1vw, 1.25rem); }
-/* With JavaScript only one view is shown; without it, both */
-.js:not(.view-gallery) [data-view-panel="gallery"],
-.js.view-gallery [data-view-panel="index"] { display: none; }
-.work { padding-top: clamp(1rem, 0.5rem + 2vw, 3rem); }
-
 /* Phones: Projects / About stay visible in the header (no menu button) */
 @media (max-width: 767.98px) {
   .site-nav ul { gap: 1.25rem; }
+  :root { --footer-h: 5.5rem; }             /* footer on two lines */
 }
 
 /* 6. Footer ---------------------------------------------------------------- */
-/* One line: links on the left, credit on the right (wraps on phones) */
-/* After the content (at the bottom of the screen on short pages) */
+/* Fixed at the bottom of the screen, transparent like the header: email and
+   networks on the left, credit on the right (two lines on phones). The
+   content passes behind it; only its links catch the mouse. Above the About
+   overlay, like the header. */
 .site-footer {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 50;
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  gap: 0.5rem var(--space-m);
-  padding-block: var(--space-l) 1.25rem;
+  gap: 0 var(--space-m);
+  padding-bottom: clamp(0.5rem, 0.3rem + 0.6vw, 1rem);
   font-size: var(--fs-small);
   text-transform: uppercase;
   color: var(--c-muted);
+  pointer-events: none;
+  view-transition-name: site-footer;      /* stays still during page transitions */
 }
+.site-footer a { pointer-events: auto; }
 .site-footer__links {
   display: flex;
   flex-wrap: wrap;
@@ -329,52 +323,13 @@ em { font-style: italic; }
   .index__link .arrow-slot { transition: opacity 250ms linear, transform 300ms var(--ease-out); }
 }
 
-/* Gallery: one column on phones, two even columns from 768 px.
-   The right column is set lower, for an alternating rhythm. */
-.work {
-  display: grid;
-  row-gap: clamp(3rem, 2rem + 3vw, 5rem);
-}
-
-.card { position: relative; }
-/* The title link covers the whole card, so the image is clickable too */
-.card__link::after { content: ""; position: absolute; inset: 0; z-index: 1; }
-.card__media {
-  position: relative;
-  overflow: hidden;
-  background: #000;
-}
-.card__media { aspect-ratio: 1; }
-.card__media > picture,
-.card__media > picture img { width: 100%; height: 100%; object-fit: cover; }
-.card__caption { padding-top: 1rem; }
-/* Same typography as the Index */
-.card__title {
-  font-family: var(--font-display);
-  font-size: var(--fs-index);
-  font-weight: 500;
-  letter-spacing: -0.05em;
-  line-height: 1;
-  text-transform: uppercase;
-  text-wrap: balance;
-}
-.card__roles {
-  margin-top: 0.5rem;
-  font-size: var(--fs-small);
-  text-transform: uppercase;
-  color: var(--c-muted);
-}
-.card:hover .card__title { color: var(--c-bright); }
-.card__link:focus-visible { outline: none; }
-.card__link:focus-visible::after { outline: 2px solid var(--c-fg); outline-offset: 4px; }
-
-/* 8. Project --------------------------------------------------------------- */
+/* 8. Project ---------------------------------------------------------------
+   Text at the top of the central zone, images in a horizontal strip under it
+   (section 17). */
 .project__head {
-  display: flex;
-  flex-direction: column;
-  padding-top: clamp(1rem, 0.6rem + 1.5vw, 2.5rem);
+  row-gap: var(--space-s);
+  padding-block: clamp(0.5rem, 0.2rem + 1vw, 1.5rem) var(--space-m);
 }
-.project__hero { order: -1; }             /* visually above the title */
 .project__title {
   font-family: var(--font-display);
   font-size: var(--fs-display);
@@ -382,14 +337,6 @@ em { font-style: italic; }
   letter-spacing: -0.05em;
   line-height: 1.1;
   text-transform: uppercase;
-}
-.project__title { margin-top: var(--space-m); }
-.project__hero { position: relative; background: #000; overflow: hidden; }
-.project__hero img { width: 100%; }
-
-.project__meta {
-  row-gap: var(--space-m);
-  padding-block: var(--space-l);
 }
 .project__description p { max-width: 42rem; }
 .project__description p + p { margin-top: 1em; }
@@ -408,13 +355,7 @@ em { font-style: italic; }
 .meta-list dd { text-transform: uppercase; text-align: right; max-width: 26rem; }
 .meta-list a:hover { text-decoration: underline; text-underline-offset: 0.2em; }
 
-.gallery { display: grid; gap: var(--space-m); }
-.gallery__row { display: grid; gap: var(--space-m); }
-.gallery__item img { width: 100%; }
-
-.more {
-  padding-block: var(--space-l) 0;
-}
+.more { flex: none; }
 .more__label {
   padding-top: var(--space-m);
   border-top: 1px solid var(--c-line);
@@ -510,23 +451,11 @@ main { flex: 1 0 auto; }
 /* Responsive: tablet and desktop ------------------------------------------- */
 @media (min-width: 768px) {
 
-  /* Gallery: two columns, the second one lower by a third of a frame */
-  .work {
-    grid-template-columns: 1fr 1fr;
-    column-gap: var(--gutter);
-    padding-bottom: calc(var(--space-l) / 2);
-  }
-  .card:nth-child(even) { translate: 0 33%; }
-
-  /* Project page */
-  .project__hero { aspect-ratio: 1376 / 812; }
-  .project__hero > picture,
-  .project__hero > picture img { width: 100%; height: 100%; object-fit: cover; }
+  /* Project page: title on the whole width, then the description (left)
+     and Client / Roles (right), aligned at the bottom */
+  .project__head { align-items: end; }
   .project__description { grid-column: 1 / span 6; }
-  .project__meta .meta-list { grid-column: 8 / -1; }
-
-  .gallery__row--pair  { grid-template-columns: 1fr 1fr; align-items: start; }
-  .gallery__row--inset { padding-inline: calc(100% / 12); }
+  .project__head .meta-list { grid-column: 8 / -1; }
 
   /* About */
   /* About: text + portrait centred between header and footer, the centre of
@@ -547,12 +476,10 @@ main { flex: 1 0 auto; }
   }
 }
 
-/* Covers with their own shape (cover.ratio in the project file, e.g. square).
-   On the project page the frame never gets taller than the screen. */
+/* Covers with their own shape (cover.ratio in the project file, e.g. square) */
 .has-ratio { aspect-ratio: var(--ratio) !important; }
 .has-ratio > picture,
 .has-ratio > picture img { width: 100%; height: 100%; object-fit: cover; }
-.project__hero.has-ratio { width: min(100%, (100svh - var(--header-h) - 2rem) * var(--ratio)); }
 
 @media (max-width: 767.98px) {
   .meta-list__row { flex-direction: column; gap: 0.25rem; }
@@ -576,10 +503,9 @@ main { flex: 1 0 auto; }
   background: #000;
   display: block;
 }
-/* In a gallery the video keeps its own proportions */
+/* In the strip a gallery video keeps its own proportions (section 17) */
 .gallery__item { position: relative; }
 .gallery__item > .media-video { position: relative; }
-.gallery__item .media-video__el { height: auto; }
 
 
 /* Index preview (prototype C) — desktop with a mouse only */
@@ -604,7 +530,6 @@ main { flex: 1 0 auto; }
 
 .site-nav a,
 .brand,
-.card__title,
 .more__link { transition: color var(--dur-micro) linear; }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -660,16 +585,21 @@ main { flex: 1 0 auto; }
   @keyframes vt-fall { from { transform: none; } to { transform: translateY(100%); } }
   @keyframes vt-dim  { from { filter: none; } to { filter: brightness(0.45); } }
   /* The title and text arrive with the page, not after it */
-  html.vt-enter.vt-arrival .project__title,
-  html.vt-enter.vt-arrival .project__meta { animation: none; }
-  /* The header doesn't blend two versions of itself (it is taller on phones
-     with the Index / Gallery switch): it changes at once and stays still. */
+  html.vt-enter.vt-arrival .project__head { animation: none; }
+  /* The header and the footer don't blend two versions of themselves:
+     they change at once and stay still. */
   html.vt-enter::view-transition-group(site-header),
   html.vt-leave::view-transition-group(site-header),
   html.vt-enter::view-transition-new(site-header),
-  html.vt-leave::view-transition-new(site-header) { animation: none; }
+  html.vt-leave::view-transition-new(site-header),
+  html.vt-enter::view-transition-group(site-footer),
+  html.vt-leave::view-transition-group(site-footer),
+  html.vt-enter::view-transition-new(site-footer),
+  html.vt-leave::view-transition-new(site-footer) { animation: none; }
   html.vt-enter::view-transition-old(site-header),
-  html.vt-leave::view-transition-old(site-header) { animation: none; opacity: 0; }
+  html.vt-leave::view-transition-old(site-header),
+  html.vt-enter::view-transition-old(site-footer),
+  html.vt-leave::view-transition-old(site-footer) { animation: none; opacity: 0; }
   /* Phones: a shorter way to go, a bit quicker */
   @media (max-width: 767.98px) { :root { --vt-slide: 650ms; } }
 
@@ -693,8 +623,7 @@ main { flex: 1 0 auto; }
   /* Arriving through a page transition: the shared image is already in place */
   .js.vt-arrival [data-reveal] > * { clip-path: none; transition: none; }
   .js.vt-arrival [data-reveal] picture img { transform: none; transition: none; }
-  .js.vt-arrival .project__title,
-  .js.vt-arrival .project__meta { animation: enter 600ms var(--ease-out) 380ms both; }
+  .js.vt-arrival .project__head { animation: enter 600ms var(--ease-out) 380ms both; }
   .js.vt-arrival [data-reveal-text] { opacity: 1; transform: none; transition: none; }
 
   /* Inside the frame, the image settles from a slight zoom */
@@ -712,67 +641,6 @@ main { flex: 1 0 auto; }
   }
   .js [data-reveal-text].is-in { opacity: 1; transform: none; }
 
-}
-
-/* Gallery hover (desktop, mouse): a slow zoom inside the frame, a light veil
-   (the artwork stays readable), a dark gradient at the bottom only, and the
-   title rising from a line mask at the bottom left; the roles follow.
-   Keyboard focus does the same. Below 1024 px or on touch screens the caption
-   stays under the image, without zoom. */
-@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
-  .card { display: grid; }
-  .card__media,
-  .card__caption { grid-area: 1 / 1; }
-  .card__media::after {                          /* bottom gradient for the text */
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    /* light, even veil (22 %) and a darker band at the bottom for the text */
-    background: linear-gradient(to top, rgb(0 0 0 / 0.62), rgb(0 0 0 / 0.22) 48%);
-    opacity: 0;
-  }
-  .card__caption {
-    z-index: 2;
-    align-self: end;
-    justify-self: start;
-    padding: 1.25rem;
-    opacity: 0;
-  }
-  .card__title { overflow: hidden; color: var(--c-bright); }
-  .card__title span { display: inline-block; transform: translateY(105%); }
-  .card__roles { color: var(--c-fg); opacity: 0; transform: translateY(0.4rem); }
-
-  .card:hover .card__caption,
-  .card:focus-within .card__caption { opacity: 1; }
-  .card:hover .card__media::after,
-  .card:focus-within .card__media::after { opacity: 1; }
-  .card:hover .card__title span,
-  .card:focus-within .card__title span { transform: none; }
-  .card:hover .card__roles,
-  .card:focus-within .card__roles { opacity: 1; transform: none; }
-  .card:hover .card__media.is-in > picture img,
-  .card:focus-within .card__media.is-in > picture img,
-  .card:hover .media-video__el,
-  .card:focus-within .media-video__el { transform: scale(1.04); }
-}
-@media (min-width: 1024px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .card__media::after { transition: opacity 900ms var(--ease-soft); }
-  .card__media.is-in > picture img,
-  .media-video__el { transition: transform 1200ms var(--ease-soft); }
-  .card__title span { transition: transform 700ms var(--ease-out); }
-  .card__roles { transition: opacity 600ms var(--ease-soft) 80ms, transform 700ms var(--ease-out) 80ms; }
-}
-@media (min-width: 1024px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: reduce) {
-  /* No movement: the title and roles simply fade in */
-  .card__title span,
-  .card:hover .card__media.is-in > picture img,
-  .card:focus-within .card__media.is-in > picture img,
-  .card:hover .media-video__el,
-  .card:focus-within .media-video__el,
-  .card__roles { transform: none; }
-  .card__caption,
-  .card__media::after { transition: opacity 200ms linear; }
 }
 
 @media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
@@ -859,33 +727,29 @@ main { flex: 1 0 auto; }
 }
 
 /* 15. Index in one screen (desktop) -------------------------------------------
-   On large screens the Projects page in Index view takes exactly the visible
-   height (100dvh): header + covers + list + footer. If the list ever gets
-   longer than the space (more projects, short window), the list scrolls on its
-   own; keyboard focus scrolls it too. Phones and short windows scroll normally. */
+   On large screens the Projects page takes exactly the visible height: the
+   list and the covers are centred between the fixed header and footer. If the
+   list ever gets longer than the space (more projects, short window), the
+   list scrolls on its own; keyboard focus scrolls it too. Phones and short
+   windows scroll normally. */
 @media (min-width: 1024px) and (min-height: 600px) {
-  .js:not(.view-gallery) .page-home main {
+  .page-home main {
     flex: 1;
     min-height: 0;
     display: flex;
     flex-direction: column;
   }
-  .js:not(.view-gallery) .page-home .index-view {
+  .page-home .index-view {
     flex: 1;
     min-height: 0;
     grid-template-rows: minmax(0, 1fr);
-    padding-block: max(4rem, 5dvh);         /* equal: true vertical centre; room for the switch */
+    padding-block: max(2rem, 4dvh);         /* equal: true vertical centre */
+    align-items: center;
   }
-  /* List and preview centred in the space between header and footer. The list
-     keeps a fixed height (JS reserves room for an open row, --list-h), so
+  /* The list keeps a fixed height (JS reserves room for an open row), so
      opening a row never moves the whole list. */
-  .js:not(.view-gallery) .page-home .index-view { align-items: center; }
-  /* The Index / Gallery switch stays at the top of the content without
-     shifting the centre: the list is centred between header and footer. */
-  .js:not(.view-gallery) .page-home main { position: relative; }
-  .js:not(.view-gallery) .page-home .home-bar { position: absolute; inset: 0 0 auto; z-index: 1; }
-  .js:not(.view-gallery) .page-home .index-preview { align-self: center; }
-  .js:not(.view-gallery) .page-home .index {
+  .page-home .index-preview { align-self: center; max-height: 100%; }
+  .page-home .index {
     align-self: center;
     min-height: 0;
     max-height: 100%;
@@ -894,14 +758,11 @@ main { flex: 1 0 auto; }
     scrollbar-width: thin;
     scrollbar-color: var(--c-line) transparent;
   }
-  .js:not(.view-gallery) .page-home .index-preview { max-height: 100%; }
-  /* Footer close to the list on this screen */
-  .js:not(.view-gallery) .page-home .site-footer { padding-top: 0.75rem; }
 }
 
 
 /* 16. About overlay ------------------------------------------------------------
-   About opens over the current page (Index, Gallery or project) with a fade.
+   About opens over the current page (Index or project) with a fade.
    The dark background is semi-transparent so the page underneath shows
    through; text and portrait end at full opacity. The header stays on top and
    usable. Test values in the address: ?veil=85 … ?veil=95 and ?fade=500 … 700. */
@@ -932,7 +793,7 @@ main { flex: 1 0 auto; }
   flex-direction: column;
   min-height: 100%;
   padding-top: var(--overlay-top, var(--header-h));
-  padding-bottom: var(--space-l);
+  padding-bottom: var(--frame-bottom, var(--footer-h));   /* clear of the fixed footer */
 }
 .about-overlay__bar {
   display: flex;
@@ -966,3 +827,134 @@ main { flex: 1 0 auto; }
 }
 .motion-off .about-overlay { transition: none; }
 
+
+
+/* 17. Image strip (project pages) ---------------------------------------------
+   The images of a project in one row that scrolls horizontally, right to
+   left: the cover, the gallery in its order, then More projects.
+   - Every image keeps its own proportions (--ar, set by the image and video
+     shortcodes): it takes the height of the strip, and is never wider than
+     the screen (it then gets shorter instead).
+   - The first image lines up with the text above it; the strip itself runs
+     to the edges of the screen.
+   - Desktop (≥ 768 px wide and ≥ 540 px high): the page doesn't scroll, the
+     text stays at the top and the strip takes the rest of the height.
+     Phones and short windows: the page scrolls normally, the strip has a
+     fixed height and is swiped sideways.
+   - Navigation (main.js, initStrip): wheel or trackpad, drag with the mouse,
+     ← → keys (and ↑ ↓, Page Up / Down, Home / End on desktop), touch with a
+     gentle snap on each image.
+   - The thin line under the strip shows the position (decorative). */
+.strip {
+  position: relative;
+  container-type: size;                     /* 100cqh / 100cqw = the strip */
+  height: clamp(15rem, 72vw, 62svh);        /* phones: page scrolls, strip has its own height */
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;           /* no "back" gesture at the ends */
+  scrollbar-width: none;                    /* the line under the strip replaces it */
+  outline-offset: -2px;
+}
+.strip::-webkit-scrollbar { display: none; }
+.strip.is-dragging { cursor: grabbing; user-select: none; }
+
+.strip__track {
+  /* Left edge of the text above: page padding, centred content, and the two
+     columns of side margin from 1024 px (same formula as main .container) */
+  --inset: max(var(--pad), (100cqw - var(--content-max)) / 2);
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-m);
+  width: max-content;
+  height: 100%;
+  padding-inline: var(--inset);
+}
+@media (min-width: 1024px) {
+  .strip__track {
+    --inset: calc(max(var(--pad), (100cqw - var(--content-max)) / 2)
+      + (min(var(--content-max), 100cqw - 2 * var(--pad)) + var(--gutter)) / 6);
+  }
+}
+.gallery__row { display: contents; }        /* rows only keep the order here */
+
+.strip__item {
+  /* Largest frame for one image: the strip's height, and the width of the
+     screen minus margins (on phones a bit less, so the next image peeks in) */
+  --h: 100cqh;
+  --w-max: calc(100cqw - var(--inset) - var(--pad));
+  flex: none;
+  max-height: 100%;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+@media (max-width: 767.98px) {
+  .strip__item { --w-max: calc(100cqw - var(--pad) - 3rem); }
+}
+.strip__item img {
+  width: min(var(--h) * (var(--ar, 16 / 9)), var(--w-max));
+  height: auto;
+  max-width: none;
+  -webkit-user-drag: none;
+}
+/* Gallery video: same rule, its proportions come from its poster */
+.gallery__item > .media-video {
+  width: min(var(--h) * (var(--ar, 16 / 9)), var(--w-max));
+  aspect-ratio: var(--ar, 16 / 9);
+}
+.gallery__item > .media-video .media-video__el { height: 100%; }
+/* Cover with its own shape (e.g. square) */
+.project__hero { position: relative; background: #000; overflow: hidden; }
+.project__hero.has-ratio { width: min(var(--h) * (var(--ratio)), var(--w-max)); }
+.project__hero.has-ratio img { width: 100%; }
+
+/* More projects: last panel, aligned with the top of the images */
+.strip .more {
+  width: clamp(16rem, 12rem + 12vw, 26rem);
+  white-space: normal;
+}
+.strip .more__label { padding-top: var(--space-s); }
+.strip .more__list { margin-top: var(--space-s); }
+
+/* Position line, as wide as the text above: the thumb is the visible part
+   of the strip (--thumb = its share, --offset = where it is; set in main.js) */
+.strip-progress { flex: none; margin-top: var(--space-s); }
+.strip-progress[hidden] { display: none; }
+.strip-progress__line {
+  display: block;
+  position: relative;
+  height: 1px;
+  background: var(--c-line);
+  overflow: hidden;
+}
+.strip-progress__thumb {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(var(--thumb, 1) * 100%);
+  background: var(--c-muted);
+  transform: translateX(calc(var(--offset, 0) * 100%));
+}
+
+/* Touch screens: each swipe settles on an image */
+@media (hover: none) and (pointer: coarse) {
+  .strip { scroll-snap-type: x proximity; scroll-padding-inline: var(--pad); }
+  .strip__item { scroll-snap-align: start; }
+}
+
+/* Desktop: everything in one screen. The page doesn't scroll; the strip
+   takes the height left under the text. (A very short window scrolls the
+   page instead, the strip never gets lower than 16rem.) */
+@media (min-width: 768px) and (min-height: 540px) {
+  .page-project main { display: flex; flex-direction: column; min-height: 0; flex: 1 1 auto; }
+  .project {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    padding-bottom: clamp(0.5rem, 0.2rem + 1vw, 1.5rem);
+  }
+  .project__head { flex: none; }
+  .strip { flex: 1 1 auto; height: auto; min-height: 16rem; }
+  /* Shorter label / value rows, so the images get more height */
+  .project__head .meta-list__row { padding-bottom: 0.6rem; margin-bottom: 0.6rem; }
+  .project__head .meta-list__row:last-child { margin-bottom: 0; }
+}

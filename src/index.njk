@@ -4,16 +4,9 @@ bodyClass: page-home
 ---
 <h1 class="visually-hidden">{{ site.name }} — selected projects</h1>
 
-{# Index / Gallery switch: part of the page, scrolls with the Gallery. Shown only with JavaScript. #}
-<div class="home-bar container">
-  <div class="view-toggle" role="group" aria-label="Projects view" hidden data-view-toggle>
-    <button type="button" data-view="index" aria-pressed="true">Index</button>
-    <button type="button" data-view="gallery" aria-pressed="false">Gallery</button>
-  </div>
-</div>
-
-{# ── View 1, Index (default): the list of projects, sized to the screen ── #}
-<section id="index" class="index-view container grid" aria-label="Project index" data-view-panel="index">
+{# Index: the list of projects, centred between the header and the footer.
+   (Horizontal variant: no Gallery view and no Index / Gallery switch.) #}
+<section id="index" class="index-view container grid" aria-label="Project index">
   {# Cover of the hovered/focused project. Decorative only — desktop with a mouse. #}
   <div class="index-preview" aria-hidden="true">
     {% asyncEach p in collections.projects %}
@@ -37,28 +30,4 @@ bodyClass: page-home
       {% endfor %}
     </ul>
   </nav>
-</section>
-
-{# ── View 2, Gallery: two even columns of square frames, the right one set lower ── #}
-<section id="projects" class="work container" aria-label="Project gallery" data-view-panel="gallery">
-  {% asyncEach p in collections.projects %}
-  {% set slug = p.page.fileSlug %}
-  {% set img = p.data.preview or p.data.cover %}
-  <article class="card">
-    <div class="card__media" data-reveal style="view-transition-name: media-{{ slug }}">
-      {# alt is empty: the project title already names the link #}
-      {# A project with an animated cover shows only its video here (the poster is the same artwork),
-         so no other image can show through it #}
-      {% if p.data.coverVideo %}
-        {% video p.data.coverVideo.file | projectAsset(slug), p.data.title + " — animated cover", { fit: p.data.coverVideo.fit, position: p.data.cover.position } %}
-      {% else %}
-        {% image img.file | projectAsset(slug), "", "(min-width: 1024px) 30vw, (min-width: 768px) 45vw, calc(100vw - 48px)", { position: img.position } %}
-      {% endif %}
-    </div>
-    <div class="card__caption">
-      <h2 class="card__title"><a class="card__link" href="{{ p.url }}"><span style="view-transition-name: title-{{ slug }}">{{ p.data.title }}</span></a></h2>
-      <p class="card__roles">{{ p.data.roles | join(", ") }}</p>
-    </div>
-  </article>
-  {% endeach %}
 </section>

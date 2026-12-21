@@ -50,7 +50,9 @@ async function imageShortcode(src, alt = "", sizes = "100vw", options = {}) {
   };
   if (eager) attributes.fetchpriority = "high";
   if (className) attributes.class = className;
-  if (position) attributes.style = `object-position: ${position}`;
+  // --ar = the image's own proportions (used by the horizontal strip of the project pages)
+  const largest = metadata.jpeg[metadata.jpeg.length - 1];
+  attributes.style = `--ar: ${largest.width} / ${largest.height};${position ? ` object-position: ${position};` : ""}`;
 
   return Image.generateHTML(metadata, attributes);
 }
@@ -65,6 +67,26 @@ async function imageShortcode(src, alt = "", sizes = "100vw", options = {}) {
  *
  * Videos are muted, never play sound, and only start when visible (see main.js).
  */
+/**
+ * Width and height of a JPEG file (reads its header only), or null.
+ * Gives the proportions of a video from its poster image.
+ */
+function jpegSize(file) {
+  try {
+    const data = fs.readFileSync(file);
+    let i = 2;
+    while (i < data.length) {
+      if (data[i] !== 0xff) { i++; continue; }
+      const marker = data[i + 1];
+      if (marker >= 0xc0 && marker <= 0xc3) {
+        return { height: data.readUInt16BE(i + 5), width: data.readUInt16BE(i + 7) };
+      }
+      i += 2 + data.readUInt16BE(i + 2);
+    }
+  } catch (e) {}
+  return null;
+}
+
 function videoShortcode(src, label = "", options = {}) {
   const { fit = "cover", position = "", class: className = "" } = options;
   if (!fs.existsSync(src)) {
@@ -73,7 +95,10 @@ function videoShortcode(src, label = "", options = {}) {
   const url = "/" + src;
   const poster = url.replace(/\.mp4$/, ".jpg");
   const style = `object-fit: ${fit};${position ? ` object-position: ${position};` : ""}`;
-  return `<div class="media-video ${escapeAttr(className)}" data-video>
+  // Proportions of the video (from its poster), so its frame has the right shape before it loads
+  const size = jpegSize(src.replace(/\.mp4$/, ".jpg"));
+  const ratio = size ? ` style="--ar: ${size.width} / ${size.height}"` : "";
+  return `<div class="media-video ${escapeAttr(className)}" data-video${ratio}>
   <video class="media-video__el" autoplay muted loop playsinline preload="auto" poster="${escapeAttr(poster)}" aria-label="${escapeAttr(label)}" style="${style}">
     <source src="${escapeAttr(url)}" type="video/mp4">
   </video>
