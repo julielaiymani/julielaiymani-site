@@ -613,7 +613,8 @@ em { font-style: italic; }
     position: absolute;
     inset: 0;
     z-index: 1;
-    background: linear-gradient(to top, rgb(0 0 0 / 0.62), rgb(0 0 0 / 0) 48%);
+    /* light, even veil (22 %) and a darker band at the bottom for the text */
+    background: linear-gradient(to top, rgb(0 0 0 / 0.62), rgb(0 0 0 / 0.22) 48%);
     opacity: 0;
   }
   .card__caption {
@@ -631,8 +632,6 @@ em { font-style: italic; }
   .card:focus-within .card__caption { opacity: 1; }
   .card:hover .card__media::after,
   .card:focus-within .card__media::after { opacity: 1; }
-  .card:hover .card__media > *,
-  .card:focus-within .card__media > * { opacity: 0.78; }   /* light veil */
   .card:hover .card__title span,
   .card:focus-within .card__title span { transform: none; }
   .card:hover .card__roles,
@@ -644,7 +643,6 @@ em { font-style: italic; }
 }
 @media (min-width: 1024px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .card__media::after { transition: opacity 900ms var(--ease-soft); }
-  .js .card__media > * { transition: opacity 900ms var(--ease-soft), clip-path var(--dur-major) var(--ease-out); }
   .card__media.is-in > picture img,
   .media-video__el { transition: transform 1200ms var(--ease-soft); }
   .card__title span { transition: transform 700ms var(--ease-out); }
