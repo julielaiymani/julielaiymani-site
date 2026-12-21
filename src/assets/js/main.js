@@ -278,7 +278,8 @@ function initMenu() {
    About opens over the current page with a fade (CSS, section 16), and the
    address becomes /about/: Back, Escape, the Close button or Projects (on the
    Index / Gallery) close it and the page underneath is exactly as it was
-   (same view, same scroll). Opening the link in a new tab still works. */
+   (same view). The page underneath keeps scrolling while About stays still,
+   and keeps that new position on close. Opening the link in a new tab still works. */
 function initAboutOverlay() {
   const overlay = document.querySelector("[data-about-overlay]");
   if (!overlay) return;
@@ -293,6 +294,10 @@ function initAboutOverlay() {
   let lastFocus = null;
 
   const isOpen = () => root.classList.contains("about-open");
+  // Scroll reached underneath while About is open: kept when it closes (the
+  // browser would otherwise jump back to where the page was when it opened)
+  let scrollUnder = 0;
+  window.addEventListener("scroll", () => { if (isOpen()) scrollUnder = window.scrollY; }, { passive: true });
 
   const setNav = (open) => {
     activeBefore.forEach(([a, wasActive, current]) => {
@@ -307,11 +312,11 @@ function initAboutOverlay() {
   const show = () => {
     if (isOpen()) return;
     lastFocus = document.activeElement;
-    // No layout jump where the page had a scrollbar
-    if (window.innerWidth > root.clientWidth) root.style.scrollbarGutter = "stable";
     // Starts under the header, whatever its real height (two rows on phones)
     const header = document.querySelector(".site-header");
     if (header) overlay.style.setProperty("--overlay-top", `${header.offsetHeight}px`);
+    scrollUnder = window.scrollY;
+    history.scrollRestoration = "manual";
     root.classList.add("about-open");
     overlay.inert = false;
     background.forEach((el) => (el.inert = true));
@@ -323,12 +328,15 @@ function initAboutOverlay() {
   const hide = () => {
     if (!isOpen()) return;
     root.classList.remove("about-open");
+    window.scrollTo(0, scrollUnder);
+    requestAnimationFrame(() => {
+      window.scrollTo(0, scrollUnder);
+      history.scrollRestoration = "auto";
+    });
     overlay.inert = true;
     background.forEach((el) => (el.inert = false));
     setNav(false);
     document.title = pageTitle;
-    const fade = parseFloat(getComputedStyle(root).getPropertyValue("--about-fade")) || 600;
-    setTimeout(() => { if (!isOpen()) root.style.scrollbarGutter = ""; }, fade);
     lastFocus?.focus?.({ preventScroll: true });
   };
 

@@ -43,6 +43,8 @@
   /* Families */
   --font-display: "field-gothic-xwide", "Helvetica Neue", Arial, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  /* Serif italic of the 2023 site, same Adobe Fonts kit (dpm0vji). Header subtitle only. */
+  --font-serif: "atlante-variable", Georgia, serif;
 
   /* Type scale */
   --fs-display: clamp(2rem, 1.6rem + 1.65vw, 3.375rem);      /* 32 → 54  project titles, more projects */
@@ -161,9 +163,12 @@ html { scroll-padding-top: calc(var(--header-h) + 1rem); }   /* anchors and focu
   line-height: 1.35;
 }
 .brand__role {
-  font-size: clamp(0.75rem, 0.71rem + 0.13vw, 0.8125rem);    /* 12 → 13 */
+  font-family: var(--font-serif);
+  font-size: clamp(0.875rem, 0.83rem + 0.2vw, 1rem);         /* 14 → 16: the serif reads smaller than the mono */
   font-weight: 300;
+  font-variation-settings: "opsz" 12, "wght" 300;            /* 2023 site: wght 100, a bit heavier for the fixed header */
   font-style: italic;
+  line-height: 1.2;
   text-transform: lowercase;
 }
 .brand:hover { color: var(--c-fg); }
@@ -954,7 +959,7 @@ main { flex: 1 0 auto; }
    through; text and portrait end at full opacity. The header stays on top and
    usable. Test values in the address: ?veil=75 … ?veil=85 and ?fade=500 … 700. */
 :root {
-  --about-veil: 0.8;                        /* background opacity */
+  --about-veil: 0.9;                        /* background opacity */
   --about-fade: 600ms;
   --about-blur: 0px;                        /* optional, ?blur=6 to test */
 }
@@ -962,8 +967,10 @@ main { flex: 1 0 auto; }
   position: fixed;
   inset: 0;
   z-index: 40;                              /* under the header (50) and the phone menu (45) */
+  /* The page underneath keeps scrolling while About stays still: the overlay
+     only scrolls itself when its content is taller than the screen (phones,
+     zoom); otherwise the wheel / swipe goes through to the page. */
   overflow-y: auto;
-  overscroll-behavior: contain;
   background: rgb(11 11 12 / var(--about-veil));
   -webkit-backdrop-filter: blur(var(--about-blur));
   backdrop-filter: blur(var(--about-blur));
@@ -976,7 +983,6 @@ main { flex: 1 0 auto; }
   visibility: visible;
   transition: opacity var(--about-fade) var(--ease-in-out), visibility 0s;
 }
-.about-open { overflow: hidden; }           /* the page underneath doesn't scroll */
 .about-overlay__inner {
   display: flex;
   flex-direction: column;
