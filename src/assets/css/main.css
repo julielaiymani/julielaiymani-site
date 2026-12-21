@@ -309,7 +309,7 @@ em { font-style: normal; }                 /* Before Apfel: italic */
 .index__link {
   --row-pad: clamp(0.9rem, 3.2dvh, 2.2rem);  /* airy rows, tighter on short screens */
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: auto 1fr auto;      /* number, title + roles, arrow. Before: 1fr auto */
   grid-template-rows: auto 0fr;              /* roles row closed */
   align-items: center;
   column-gap: var(--space-s);
@@ -327,7 +327,16 @@ em { font-style: normal; }                 /* Before Apfel: italic */
   text-wrap: balance;
   transform-origin: 0 50%;
 }
-.index__more { grid-column: 1; min-height: 0; overflow: hidden; }
+.index__num {
+  grid-column: 1;
+  grid-row: 1;
+  min-width: 2.2em;
+  font-size: 0.75rem;                       /* small numbering, sans */
+  font-variant-numeric: tabular-nums;
+  color: var(--c-muted);
+}
+.index__title { grid-column: 2; grid-row: 1; }
+.index__more { grid-column: 2; min-height: 0; overflow: hidden; }   /* before: grid-column 1 */
 .index__roles {
   display: block;
   padding-top: 0.75rem;
@@ -338,7 +347,7 @@ em { font-style: normal; }                 /* Before Apfel: italic */
   transform: translateY(-0.4rem);
 }
 .index__link .arrow-slot {
-  grid-column: 2;
+  grid-column: 3;                           /* before: 2 */
   grid-row: 1 / span 2;
   color: var(--c-fg);
   opacity: 0;
@@ -367,6 +376,39 @@ em { font-style: normal; }                 /* Before Apfel: italic */
   .index__roles { transition: opacity 250ms linear 50ms, transform 300ms var(--ease-out); }
   .index__link .arrow-slot { transition: opacity 250ms linear, transform 300ms var(--ease-out); }
 }
+
+/* 7b. Editorial Index (test branch "test-index-editorial") ---------------------
+   The name large, the title "Art Direction & Graphic Design" and the list of
+   projects. Phones and short windows: stacked in that order (scrolls if
+   needed). Desktop: section 15. The small name of the header is hidden on the
+   Index only (the large one replaces it, and is the link to the Index). */
+.page-home .site-header .brand { visibility: hidden; }
+.index-view--editorial {
+  row-gap: var(--space-m);
+  align-items: start;
+}
+.index-hero__name {
+  font-family: "atlante-variable", var(--font-display);   /* Adobe Fonts kit, base.njk */
+  font-style: italic;                       /* the real italic of the kit, like the header name */
+  font-weight: 400;
+  font-size: clamp(2.75rem, 1.1rem + 5.4vw, 6.25rem);      /* 44 → 100 px */
+  line-height: 0.92;
+  letter-spacing: -0.02em;
+  color: var(--c-fg);
+  justify-self: start;
+}
+.index-hero__stage { position: relative; }
+.index-hero__title {
+  font-family: "atlante-variable", var(--font-display);
+  font-style: italic;                       /* real italic (kit). For the roman: normal */
+  font-weight: 400;
+  font-size: clamp(1.75rem, 0.9rem + 2.6vw, 4rem);         /* 28 → 64 px (≈ 40 at 1280) */
+  line-height: 1.02;
+  letter-spacing: -0.01em;
+  color: var(--c-fg);
+}
+.index-view--editorial .index { margin-top: var(--space-m); }
+.index-view--editorial .index__list { border-top: 1px solid var(--c-line); }
 
 /* 8. Project ---------------------------------------------------------------
    Text at the top of the central zone, images in a horizontal strip under it
@@ -693,7 +735,10 @@ main { flex: 1 0 auto; }
      (Before: 520 ms, 70 ms apart, 0.75rem rise, over a blurred, darkened
      version of the first project's visual: removed.) */
   html.intro.js .index[data-enter] { animation: none; }
-  html.intro .index__item { animation: intro-item 500ms var(--ease-out) calc(var(--i, 0) * 100ms) backwards; }
+  html.intro .index__item { animation: intro-item 500ms var(--ease-out) calc(250ms + var(--i, 0) * 100ms) backwards; }
+  /* Editorial Index: the name, then the title, fade in (links usable at once) */
+  html.intro .index-hero__name { animation: fade-in 700ms var(--ease-out) backwards; }
+  html.intro .index-hero__title { animation: fade-in 800ms var(--ease-out) 120ms backwards; }
   @keyframes intro-item { from { opacity: 0; transform: translateY(5px); } }
   @keyframes enter {
     from { opacity: 0; transform: translateY(0.75rem); }
@@ -733,27 +778,27 @@ main { flex: 1 0 auto; }
 }
 
 @media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
-  /* Index view: preview on the left (4 columns), list on the right */
+  /* Index: the cover of the hovered project, in place of the title (right
+     half). A stable zone: every cover keeps its proportions inside it
+     (contain), against the right edge. The title fades out meanwhile.
+     (Before: preview on the left, 4 columns, cropped to 4:5 on black.) */
   .index-preview {
     display: block;
-    grid-column: 1 / span 4;
-    grid-row: 1;
-    position: relative;
-    align-self: start;
-    width: 100%;
-    max-height: calc(100svh - var(--header-h) - 2 * var(--pad));
-    aspect-ratio: 4 / 5;
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
   }
-  .index-view .index { grid-column: 5 / -1; grid-row: 1; }
   .index-preview__item {
     position: absolute;
     inset: 0;
     opacity: 0;
-    background: #000;
-    overflow: hidden;
   }
   .index-preview__item picture,
-  .index-preview__item img { width: 100%; height: 100%; object-fit: cover; }
+  .index-preview__item img { display: block; width: 100%; height: 100%; object-fit: contain; }
+  /* against the right edge, whatever crop position the image has elsewhere (inline style) */
+  .index-preview__item img { object-position: 100% 50% !important; }
+  .index-hero__title { transition: opacity 250ms linear; }
+  .is-previewing .index-hero__title { opacity: 0; }
   .index-preview__item.is-active,
   .index-preview__item.is-prev { opacity: 1; }   /* the previous cover stays opaque underneath */
 
@@ -778,7 +823,9 @@ html.page-fade main { animation: fade-in 450ms cubic-bezier(0.22, 1, 0.36, 1) ba
 /* "Reduce motion" on (system setting): the entrances keep only their fade,
    nothing moves. Same durations and stagger as above. */
 @media (prefers-reduced-motion: reduce) {
-  html.intro .index__item { animation: fade-in 500ms var(--ease-out) calc(var(--i, 0) * 100ms) backwards; }
+  html.intro .index__item { animation: fade-in 500ms var(--ease-out) calc(250ms + var(--i, 0) * 100ms) backwards; }
+  html.intro .index-hero__name { animation: fade-in 700ms var(--ease-out) backwards; }
+  html.intro .index-hero__title { animation: fade-in 800ms var(--ease-out) 120ms backwards; }
 }
 
 /* 13. Custom cursor ---------------------------------------------------------
@@ -860,12 +907,14 @@ html.page-fade main { animation: fade-in 450ms cubic-bezier(0.22, 1, 0.36, 1) ba
 }
 
 /* 15. Index in one screen (desktop) -------------------------------------------
-   On large screens the Projects page takes exactly the visible height: the
-   list and the covers are centred between the fixed header and footer. If the
-   list ever gets longer than the space (more projects, short window), the
-   list scrolls on its own; keyboard focus scrolls it too. Phones and short
-   windows scroll normally. */
+   Editorial composition, exactly the visible height. Corners: the name (top
+   left), Projects / About (header, top right), Instagram and the e-mail
+   (footer). In between: the title on the right half, middle of the screen,
+   and the list of projects at the bottom left. The list keeps a fixed height
+   (JS reserves room for an open row) and its top never moves.
+   (Before: the list and a cover centred between header and footer.) */
 @media (min-width: 1024px) and (min-height: 600px) {
+  .page-home .scroller { padding-top: 0; }  /* the name goes up into the header row */
   .page-home main {
     flex: 1;
     min-height: 0;
@@ -875,22 +924,36 @@ html.page-fade main { animation: fade-in 450ms cubic-bezier(0.22, 1, 0.36, 1) ba
   .page-home .index-view {
     flex: 1;
     min-height: 0;
-    grid-template-rows: minmax(0, 1fr);
-    padding-block: max(2rem, 4dvh);         /* equal: true vertical centre */
-    align-items: center;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    row-gap: 0;
+    /* the name's first line sits on the line of Projects / About */
+    padding-top: calc(var(--frame-top, var(--header-h)) / 2 - 0.4rem);
+    padding-inline: 0;                      /* corners: the header / footer margins, not the 2-column inset of the pages */
+    padding-bottom: clamp(1rem, 3dvh, 2rem);
   }
-  /* The list keeps a fixed height (JS reserves room for an open row), so
-     opening a row never moves the whole list. */
-  .page-home .index-preview { align-self: center; max-height: 100%; }
+  .page-home .index-hero__name { grid-column: 1 / span 8; grid-row: 1; }
+  .page-home .index-hero__stage {
+    grid-column: 7 / -1;
+    grid-row: 2 / 4;
+    align-self: stretch;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    margin-block: clamp(2rem, 6dvh, 4rem) 0;
+  }
+  .page-home .index-hero__title { text-align: right; }
   .page-home .index {
-    align-self: center;
-    min-height: 0;
-    max-height: 100%;
+    grid-column: 1 / span 5;
+    grid-row: 3;
+    align-self: end;
+    margin-top: clamp(1.5rem, 4dvh, 3rem);
+    max-height: 60dvh;
     overflow-y: auto;
     overscroll-behavior: contain;
-    scrollbar-width: thin;
-    scrollbar-color: var(--c-line) transparent;
+    scrollbar-width: none;
   }
+  .page-home .index__link { --row-pad: clamp(0.55rem, 1.6dvh, 1rem); }
+  .page-home .index__item.is-active .index__link { --row-pad: clamp(0.7rem, 2dvh, 1.3rem); }
 }
 
 
@@ -1177,7 +1240,7 @@ html.page-fade main { animation: fade-in 450ms cubic-bezier(0.22, 1, 0.36, 1) ba
 
   /* Index */
   .page-home main { flex: 1 0 auto; display: flex; flex-direction: column; }
-  .page-home .index-view { margin-block: auto; padding-block: var(--space-m); }
+  .page-home .index-view { padding-block: var(--space-s) var(--space-m); }   /* editorial: from the top. Before: margin-block auto (centred) */
 
   /* Project pages: one vertical scroll */
   .strip {

@@ -112,12 +112,12 @@ function initScramble() {
 }
 
 /* 4. Index (Home) ----------------------------------------------------------
-   The cover of the first project in the list shows as soon as the page opens.
    Hovering or focusing a project opens its row (roles + arrow, see CSS) and
-   shows its cover on the left. Leaving the row closes it again, but the cover
-   stays: the last one shown remains until another project is hovered or
-   focused. The new cover cross-fades over the previous one (250 ms). ↑ / ↓ move between projects from the
-   keyboard. (The cover column only exists with a mouse, ≥ 1024 px: section 12.) */
+   shows its cover on the right, in place of the title "Art Direction &
+   Graphic Design". Leaving the row closes it again; moving to another row
+   cross-fades to its cover (250 ms); leaving the whole list brings the title
+   back. Nothing shows on arrival but the title. ↑ / ↓ move between projects
+   from the keyboard. (The cover only exists with a mouse, ≥ 1024 px: CSS.) */
 function initIndexPreview() {
   const links = [...document.querySelectorAll("[data-preview-target]")];
   const items = [...document.querySelectorAll("[data-preview]")];
@@ -134,6 +134,8 @@ function initIndexPreview() {
   });
 
   const list = document.querySelector(".index__list");
+  const nav = document.querySelector("nav.index");
+  const view = document.querySelector("[data-index-view]");
   let current = null;
   let layer = 1;
 
@@ -169,9 +171,18 @@ function initIndexPreview() {
     }
     next.style.zIndex = String(++layer);
     next.classList.add("is-active");
+    view?.classList.add("is-previewing");        // the title fades out (CSS)
     clearTimeout(settle);
     settle = setTimeout(() => items.forEach((item) => item.classList.remove("is-prev")), 300);
     current = slug;
+  };
+
+  // Out of the list: the cover fades out and the title comes back
+  const hideCover = () => {
+    clearTimeout(settle);
+    items.forEach((item) => item.classList.remove("is-active", "is-prev"));
+    view?.classList.remove("is-previewing");
+    current = null;
   };
 
   const show = (slug) => {
@@ -196,11 +207,17 @@ function initIndexPreview() {
     link.addEventListener("focus", () => {
       if (link.matches(":focus-visible")) show(link.dataset.previewTarget);
     });
-    link.addEventListener("blur", () => requestAnimationFrame(release));   // after the next row got the focus
+    link.addEventListener("blur", () => requestAnimationFrame(() => {      // after the next row got the focus
+      release();
+      if (!nav?.contains(document.activeElement)) hideCover();
+    }));
   });
-
-  // On arrival: the first project's cover (Faith In Faces), no row open
-  showCover(links[0].dataset.previewTarget);
+  // Moving from row to row keeps the cover (no flicker); leaving the whole
+  // list hides it. (Before: the first cover showed on arrival and the last
+  // one stayed when the pointer left the list.)
+  nav?.addEventListener("pointerleave", (event) => {
+    if (event.pointerType === "mouse" && !nav.contains(document.activeElement)) hideCover();
+  });
 
   if (list) reserveListHeight(list);
 }
