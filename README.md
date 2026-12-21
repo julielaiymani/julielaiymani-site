@@ -103,6 +103,10 @@ preview:
   file: koolsa-cover-vertical.jpg
 ```
 
+**Curseur personnalisé** : section 13 de `src/assets/css/main.css` (forme) et module
+`initCursor` dans `src/assets/js/main.js`. Il n'apparaît qu'avec une souris ; sur mobile et
+tablette, rien ne change.
+
 **Animations** : toutes dans la section 12 de `src/assets/css/main.css` (durées et courbes dans
 les variables `--dur-*` et `--ease-*` en haut du fichier) et dans `src/assets/js/main.js`.
 Les transitions entre pages fonctionnent dans Chrome et Safari récents ; ailleurs, la page change

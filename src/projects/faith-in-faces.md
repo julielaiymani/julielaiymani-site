@@ -21,7 +21,7 @@ cover:
 # Shown on the Home card and at the top of the project page.
 coverVideo:
   file: web/faith-in-faces-video-covers.mp4
-  fit: contain                # contain = whole video visible on black, cover = fills the frame
+  fit: cover                  # cover = fills the frame (cropped), contain = whole video on black
 
 home:
   module: full                # full | portrait | landscape | offset

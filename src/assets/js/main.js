@@ -100,35 +100,40 @@ function initIndexPreview() {
   document.querySelector(".index__list")?.addEventListener("pointerleave", () => show(null));
 }
 
-/* 5. Gallery counter (project pages) ----------------------------------------
-   Shows "03 / 09" while the gallery is on screen. */
-function initCounter() {
-  const counter = document.querySelector("[data-counter]");
-  const items = [...document.querySelectorAll("[data-count]")];
-  if (!counter || !items.length) return;
 
-  const current = counter.querySelector("[data-counter-current]");
-  counter.querySelector("[data-counter-total]").textContent = String(items.length).padStart(2, "0");
 
-  const visible = new Set();
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach(({ target, isIntersecting }) => {
-      if (isIntersecting) visible.add(target);
-      else visible.delete(target);
-    });
-    if (visible.size) {
-      const index = Math.min(...[...visible].map((el) => items.indexOf(el)));
-      current.textContent = String(index + 1).padStart(2, "0");
+/* 5. Custom cursor (mouse only) -------------------------------------------------
+   A ring that follows the pointer and opens up over links and buttons.
+   The page keeps the native cursor until the first mouse move. */
+function initCursor() {
+  if (!finePointer.matches) return;
+  const cursor = document.createElement("div");
+  cursor.className = "cursor";
+  cursor.setAttribute("aria-hidden", "true");
+  cursor.innerHTML = '<span class="cursor__ring"></span>';
+  document.body.append(cursor);
+
+  const interactive = "a, button, [role='button'], label, summary";
+  let ready = false;
+
+  window.addEventListener("pointermove", (event) => {
+    if (event.pointerType !== "mouse") return;
+    if (!ready) {
+      document.documentElement.classList.add("has-cursor");
+      ready = true;
     }
-    counter.classList.toggle("is-visible", visible.size > 0);
-  }, { rootMargin: "-45% 0px -45% 0px" }); // the item crossing the middle of the screen
+    cursor.style.transform = `translate(${event.clientX}px, ${event.clientY}px)`;
+    cursor.classList.add("is-visible");
+    cursor.classList.toggle("is-link", Boolean(event.target.closest?.(interactive)));
+  }, { passive: true });
 
-  items.forEach((el) => observer.observe(el));
+  document.documentElement.addEventListener("pointerleave", () => cursor.classList.remove("is-visible"));
+  window.addEventListener("pointerdown", () => cursor.classList.add("is-down"));
+  window.addEventListener("pointerup", () => cursor.classList.remove("is-down"));
 }
-
 
 initReveal();
 initVideos();
 initScramble();
 initIndexPreview();
-initCounter();
+initCursor();

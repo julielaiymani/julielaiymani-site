@@ -210,7 +210,7 @@ em { font-style: italic; }
 .index__list { border-top: 1px solid var(--c-line); }
 .index__link {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: 1fr auto;
   align-items: baseline;
   column-gap: var(--space-s);
   padding-block: 0.75rem;
@@ -229,7 +229,10 @@ em { font-style: italic; }
   text-transform: uppercase;
   color: var(--c-muted);
 }
+.index__link .arrow-slot { grid-column: 2; grid-row: 1 / span 2; align-self: center; color: var(--c-muted); }
 .index__link:hover .index__title { color: var(--c-bright); }
+.index__link:hover .arrow-slot,
+.index__link:focus-visible .arrow-slot { color: var(--c-fg); }
 
 .work { row-gap: clamp(3rem, 2rem + 3vw, 5rem); }
 
@@ -335,14 +338,18 @@ em { font-style: italic; }
   line-height: 1.2;
   text-transform: uppercase;
 }
-.more__link .arrow {
+/* Arrow (index and More projects). The slot clips the arrow so it can
+   leave on the right and come back from the left on hover (section 12). */
+.arrow-slot {
+  display: inline-flex;
   flex: none;
+  overflow: hidden;
+}
+.arrow-slot .arrow {
   width: clamp(1rem, 0.8rem + 0.8vw, 1.5rem);
   height: auto;
-  transition: transform var(--dur-ui) var(--ease-out);
 }
-.more__link:hover .arrow,
-.more__link:focus-visible .arrow { transform: translateX(0.4rem); }
+.index__link .arrow { width: clamp(0.875rem, 0.75rem + 0.5vw, 1.25rem); }
 .more__link:hover { color: var(--c-bright); }
 
 /* 9. About ----------------------------------------------------------------- */
@@ -397,7 +404,8 @@ em { font-style: italic; }
   /* Home intro: statement left, index right */
   .intro__text { grid-column: 1 / span 5; }
   .index { grid-column: 7 / -1; }
-  .index__link { grid-template-columns: auto 1fr; }
+  .index__link { grid-template-columns: auto 1fr auto; align-items: center; }
+  .index__link .arrow-slot { grid-column: auto; grid-row: auto; }
   .index__title { white-space: nowrap; }
   .index__roles { grid-column: auto; text-align: right; }
 
@@ -459,18 +467,6 @@ em { font-style: italic; }
 /* Index preview (prototype C) — desktop with a mouse only */
 .index-preview { display: none; }
 
-/* Gallery counter — project pages, desktop */
-.gallery-counter {
-  position: fixed;
-  left: var(--pad);
-  bottom: 1.25rem;
-  z-index: 5;
-  font-size: var(--fs-small);
-  color: var(--c-muted);
-  font-variant-numeric: tabular-nums;
-  opacity: 0;
-  pointer-events: none;
-}
 
 /* 12. Motion ---------------------------------------------------------------
    One tempo for the whole site:
@@ -495,6 +491,18 @@ em { font-style: italic; }
 .more__link { transition: color var(--dur-micro) linear; }
 
 @media (prefers-reduced-motion: no-preference) {
+  /* Arrows: on hover the arrow moves forward, exits right and comes back from the left */
+  .index__link:hover .arrow,
+  .index__link:focus-visible .arrow,
+  .more__link:hover .arrow,
+  .more__link:focus-visible .arrow { animation: arrow-advance 520ms var(--ease-in-out); }
+  @keyframes arrow-advance {
+    0%   { transform: translateX(0); }
+    45%  { transform: translateX(110%); }
+    45.1% { transform: translateX(-110%); }
+    100% { transform: translateX(0); }
+  }
+
   /* Page transitions between documents (Chrome, Edge, Safari 18.2+; others just load the page) */
   @view-transition { navigation: auto; }
   ::view-transition-group(*) {
@@ -550,10 +558,7 @@ em { font-style: italic; }
     .work:has(.card:hover) .card:not(:hover) .card__media,
     .work:has(.card__link:focus-visible) .card:not(:focus-within) .card__media { opacity: 0.35; }
   }
-
-  .gallery-counter { transition: opacity var(--dur-ui) linear; }
 }
-.gallery-counter.is-visible { opacity: 1; }
 
 @media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
   .intro__text { position: relative; }
@@ -586,6 +591,79 @@ em { font-style: italic; }
   }
 }
 
-@media (max-width: 1023.98px) {
-  .gallery-counter { display: none; }
+
+/* 13. Custom cursor ---------------------------------------------------------
+   Mouse only. A small ring that follows the pointer; over a link it opens up,
+   shows four crosshair ticks and turns slowly. Blend mode keeps it readable on
+   light and dark images. The native cursor comes back if JavaScript is off. */
+.cursor { display: none; }
+@media (hover: hover) and (pointer: fine) {
+  .has-cursor,
+  .has-cursor a,
+  .has-cursor button { cursor: none; }
+
+  .cursor {
+    display: block;
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 100;
+    width: 2.25rem;                       /* drawn at hover size, scaled down at rest */
+    height: 2.25rem;
+    margin: -1.125rem 0 0 -1.125rem;      /* centred on the pointer */
+    pointer-events: none;
+    color: #fff;
+    mix-blend-mode: difference;
+    opacity: 0;
+    transition: opacity var(--dur-micro) linear;
+  }
+  .cursor.is-visible { opacity: 1; }
+
+  .cursor__ring {
+    position: absolute;
+    inset: 0;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+    transform: scale(0.33);
+    transition: transform var(--dur-ui) var(--ease-out);
+  }
+  /* Centre dot */
+  .cursor__ring::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 6px;
+    height: 6px;
+    margin: -3px 0 0 -3px;
+    border-radius: 50%;
+    background: currentColor;
+    transform: scale(1);
+    transition: transform var(--dur-ui) var(--ease-out);
+  }
+  /* Crosshair ticks, hidden at rest */
+  .cursor__ring::after {
+    content: "";
+    position: absolute;
+    inset: -5px;
+    background:
+      linear-gradient(currentColor, currentColor) 50% 0    / 1px 5px no-repeat,
+      linear-gradient(currentColor, currentColor) 50% 100% / 1px 5px no-repeat,
+      linear-gradient(currentColor, currentColor) 0 50%    / 5px 1px no-repeat,
+      linear-gradient(currentColor, currentColor) 100% 50% / 5px 1px no-repeat;
+    opacity: 0;
+    transition: opacity var(--dur-micro) linear;
+  }
+
+  .cursor.is-link .cursor__ring { transform: scale(1); }
+  .cursor.is-link .cursor__ring::before { transform: scale(0.34); }
+  .cursor.is-link .cursor__ring::after { opacity: 1; }
+  .cursor.is-down .cursor__ring { transform: scale(0.8); }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .cursor.is-link .cursor__ring { animation: cursor-turn 4s linear infinite; }
+  @keyframes cursor-turn {
+    from { transform: scale(1) rotate(0deg); }
+    to   { transform: scale(1) rotate(90deg); }
+  }
 }

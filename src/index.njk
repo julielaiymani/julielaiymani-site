@@ -27,6 +27,7 @@ bodyClass: page-home
         <a class="index__link" href="{{ p.url }}" data-preview-target="{{ p.page.fileSlug }}">
           <span class="index__title">{{ p.data.title }}</span>
           <span class="index__roles">{{ p.data.roles | join(", ") }}</span>
+          <span class="arrow-slot">{% include "partials/arrow.njk" %}</span>
         </a>
       </li>
       {% endfor %}

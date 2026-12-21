@@ -34,7 +34,7 @@ bodyClass: page-project
     {% set rowHasVideo = (row.images | first) | isVideo %}
     <div class="gallery__row gallery__row--{{ row.layout or 'full' }}{% if rowHasVideo %} gallery__row--video{% endif %}">
       {% asyncEach file in row.images %}
-      <figure class="gallery__item" data-reveal data-count>
+      <figure class="gallery__item" data-reveal>
         {% if file | isVideo %}
           {% video file | projectAsset(slug), file | baseName %}
         {% else %}
@@ -47,7 +47,6 @@ bodyClass: page-project
   </section>
 
   {# Position in the gallery, e.g. "03 / 09" (decorative) #}
-  <p class="gallery-counter" aria-hidden="true" data-counter><span data-counter-current>01</span> / <span data-counter-total></span></p>
 </article>
 
 {% include "partials/more-projects.njk" %}
