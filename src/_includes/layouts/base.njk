@@ -86,10 +86,11 @@
       }
       function saveScroll() {
         var list = document.querySelector(".index");
+        var scroller = document.getElementById("scroller");
         try {
           store.setItem("scroll:" + location.pathname, JSON.stringify({
             view: viewName(),
-            y: window.scrollY,
+            y: scroller ? scroller.scrollTop : 0,
             list: list ? list.scrollTop : 0
           }));
         } catch (e) {}
@@ -99,7 +100,8 @@
           var saved = JSON.parse(store.getItem("scroll:" + location.pathname) || "null");
           if (!saved) return;
           if (kind(location.href) === "home" && saved.view !== viewName()) return;
-          window.scrollTo(0, saved.y);
+          var scroller = document.getElementById("scroller");
+          if (scroller) scroller.scrollTop = saved.y;
           var list = document.querySelector(".index");
           if (list) list.scrollTop = saved.list;
         } catch (e) {}
@@ -161,10 +163,13 @@
 <body class="{{ bodyClass }}">
   <a class="skip-link" href="#main">Skip to content</a>
   {% include "partials/header.njk" %}
-  <main id="main">
-    {{ content | safe }}
-  </main>
-  {% include "partials/footer.njk" %}
+  {# Everything under the header scrolls in this area (the header stays on top) #}
+  <div class="scroller" id="scroller">
+    <main id="main">
+      {{ content | safe }}
+    </main>
+    {% include "partials/footer.njk" %}
+  </div>
 
   {% ifAsync page.url != "/about/" %}
   {# About overlay: opens over the current page (Index, Gallery or a project)

@@ -178,7 +178,10 @@ mouvement.
 
 ## Cadre de page
 
-Le header reste fixe en haut de toutes les pages, sur le fond uni du site (ni transparence, ni
-flou, ni dégradé). La page défile normalement ; le footer arrive en fin de contenu (en bas de
-l'écran sur les pages courtes). Sur ordinateur, la vue Index tient exactement dans l'écran.
-Le sélecteur Index / Gallery fait partie du contenu de la page Projects et défile avec la Gallery.
+Le header reste fixe en haut de toutes les pages, sans fond, dégradé ni flou. Tout ce qui est
+dessous (contenu puis footer) défile dans sa propre zone (`.scroller` dans `base.njk`), qui commence
+juste sous le header : séparation nette. Le footer arrive en fin de contenu (en bas de l'écran sur
+les pages courtes). Sur ordinateur, la vue Index tient exactement dans l'écran, liste centrée.
+Le sélecteur Index / Gallery fait partie du contenu et défile avec la Gallery. La position de
+défilement est gardée par page (Retour, retour à l'Index / Gallery). About ouvert : la molette fait
+défiler les projets dessous.

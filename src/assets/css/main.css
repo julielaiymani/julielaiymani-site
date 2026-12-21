@@ -85,13 +85,15 @@ html {
   text-size-adjust: 100%;
 }
 
-/* Every page is at least one screen tall: header at the top, footer at the
-   bottom of the screen on short pages, after the content on long ones. */
+/* Page frame: the header stays on top; everything under it (content, then
+   footer) scrolls in its own area (.scroller), which starts right under the
+   header: a clean edge, no background, gradient or blur on the header. */
 body {
   display: flex;
   flex-direction: column;
-  min-height: 100vh;                        /* fallback */
-  min-height: 100dvh;
+  height: 100vh;                            /* fallback */
+  height: 100dvh;
+  overflow: hidden;
   font-family: var(--font-mono);
   font-size: var(--fs-body);
   font-weight: 400;
@@ -129,17 +131,24 @@ em { font-style: italic; }
 .grid > * { grid-column: 1 / -1; }
 
 /* 5. Header ---------------------------------------------------------------- */
-/* Fixed at the top of the window on every page, above the About overlay.
-   Plain site background (no transparency, no blur): content scrolls under it
-   and disappears cleanly at its lower edge. */
+/* Always at the top, transparent, above the About overlay (see body) */
 .site-header {
-  position: sticky;
-  top: 0;
+  position: relative;
   z-index: 50;
-  background: var(--c-bg);
+  flex: none;
   view-transition-name: site-header;      /* stays still during page transitions */
 }
-html { scroll-padding-top: calc(var(--header-h) + 1rem); }   /* anchors and focus land below it */
+/* The scrolling area under the header: content first, footer at the end
+   (at the bottom of the screen on short pages) */
+.scroller {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scroll-padding-top: 1rem;                 /* anchors and focus */
+}
 .site-header__inner {
   display: flex;
   align-items: center;
@@ -274,7 +283,7 @@ html { scroll-padding-top: calc(var(--header-h) + 1rem); }   /* anchors and focu
 @media (max-width: 767.98px) {
   .js .site-nav { display: none; }
   .js .menu-button { display: block; }
-  .menu-open { overflow: hidden; }          /* the page behind does not scroll */
+  .menu-open .scroller { overflow: hidden; }   /* the page behind does not scroll */
 }
 @media (min-width: 768px) {
   .mobile-menu { display: none !important; }
@@ -916,9 +925,6 @@ main { flex: 1 0 auto; }
    longer than the space (more projects, short window), the list scrolls on its
    own; keyboard focus scrolls it too. Phones and short windows scroll normally. */
 @media (min-width: 1024px) and (min-height: 600px) {
-  .js:not(.view-gallery) .page-home {
-    height: 100dvh;                         /* exactly one screen */
-  }
   .js:not(.view-gallery) .page-home main {
     flex: 1;
     min-height: 0;

@@ -237,7 +237,7 @@ function initViewToggle() {
 
   buttons.forEach((b) => b.addEventListener("click", () => {
     apply(b.dataset.view);
-    window.scrollTo({ top: 0 });
+    document.getElementById("scroller")?.scrollTo({ top: 0 });
   }));
   apply(root.classList.contains("view-gallery") ? "gallery" : "index");
   toggle.hidden = false;
@@ -287,18 +287,33 @@ function initAboutOverlay() {
   const closeButton = overlay.querySelector("[data-about-close]");
   const aboutLinks = [...document.querySelectorAll('a[href="/about/"]')].filter((a) => !overlay.contains(a));
   const navLinks = [...document.querySelectorAll(".site-nav a")];
-  const background = [...document.querySelectorAll("body > main, body > .site-footer")];
+  const scroller = document.getElementById("scroller");
+  const background = [...document.querySelectorAll("#scroller > main, #scroller > .site-footer")];
   const isHome = location.pathname === "/";
   const pageTitle = document.title;
   const activeBefore = navLinks.map((a) => [a, a.classList.contains("is-active"), a.getAttribute("aria-current")]);
   let lastFocus = null;
 
   const isOpen = () => root.classList.contains("about-open");
-  // The page underneath keeps scrolling (the wheel goes through the overlay
-  // when About has nothing to scroll itself). The position reached is kept on
-  // close: the browser would otherwise jump back to where it was at opening.
-  let scrollUnder = 0;
-  window.addEventListener("scroll", () => { if (isOpen()) scrollUnder = window.scrollY; }, { passive: true });
+  // The projects underneath keep scrolling: the wheel (and a swipe, when About
+  // has nothing to scroll itself) is passed on to the scrolling area, which is
+  // inert otherwise (no clicks, no focus). Its position stays as reached.
+  const overlayScrolls = () => overlay.scrollHeight > overlay.clientHeight + 1;
+  const scrollUnder = (dy) => scroller?.scrollBy({ top: dy, behavior: "instant" });
+  document.addEventListener("wheel", (event) => {
+    if (!isOpen()) return;
+    if (overlay.contains(event.target) && overlayScrolls()) return;   // About scrolls first (small screens)
+    const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? window.innerHeight : 1;
+    scrollUnder(event.deltaY * unit);
+  }, { passive: true });
+  let touchY = null;
+  overlay.addEventListener("touchstart", (event) => { touchY = event.touches[0].clientY; }, { passive: true });
+  overlay.addEventListener("touchmove", (event) => {
+    if (!isOpen() || overlayScrolls() || touchY === null) return;
+    const y = event.touches[0].clientY;
+    scrollUnder(touchY - y);
+    touchY = y;
+  }, { passive: true });
 
   const setNav = (open) => {
     activeBefore.forEach(([a, wasActive, current]) => {
@@ -318,8 +333,6 @@ function initAboutOverlay() {
     if (header) overlay.style.setProperty("--overlay-top", `${header.offsetHeight}px`);
     root.classList.add("about-open");
     overlay.inert = false;
-    scrollUnder = window.scrollY;
-    history.scrollRestoration = "manual";
     background.forEach((el) => (el.inert = true));
     setNav(true);
     document.title = overlay.dataset.aboutTitle;
@@ -331,11 +344,6 @@ function initAboutOverlay() {
     root.classList.remove("about-open");
     overlay.inert = true;
     background.forEach((el) => (el.inert = false));
-    window.scrollTo(0, scrollUnder);
-    requestAnimationFrame(() => {
-      window.scrollTo(0, scrollUnder);
-      history.scrollRestoration = "auto";
-    });
     setNav(false);
     document.title = pageTitle;
     lastFocus?.focus?.({ preventScroll: true });
