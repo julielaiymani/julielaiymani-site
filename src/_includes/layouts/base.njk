@@ -21,27 +21,109 @@
   <link rel="preload" href="/assets/fonts/ibm-plex-mono/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/css/main.css">
 
+  {# Projects that open with the "page rises from the bottom" transition (pageTransition: slide) #}
+  {% set slideSlugs = [] %}
+  {% for p in collections.projects %}{% if p.data.pageTransition == "slide" %}{% set slideSlugs = (slideSlugs.push(p.page.fileSlug), slideSlugs) %}{% endif %}{% endfor %}
   <script>
-    // Runs before the first paint: enables JS-only styles, and skips the
-    // load animation when the page arrives through a view transition.
-    document.documentElement.classList.add("js");
-    // Home view chosen earlier in this visit (Index by default)
-    try { if (sessionStorage.getItem("homeView") === "gallery") document.documentElement.classList.add("view-gallery"); } catch (e) {}
-    // Comparison switch: ?motion=off / ?motion=on, kept for the rest of the visit
-    try {
-      var motion = new URLSearchParams(location.search).get("motion");
-      if (motion) sessionStorage.setItem("motion", motion);
-      if (sessionStorage.getItem("motion") === "off") document.documentElement.classList.add("motion-off");
-    } catch (e) {}
-    var motionOff = document.documentElement.classList.contains("motion-off");
-    window.addEventListener("pageswap", function (e) {
-      if (motionOff && e.viewTransition) e.viewTransition.skipTransition();
-    });
-    window.addEventListener("pagereveal", function (e) {
-      if (!e.viewTransition) return;
-      if (motionOff) e.viewTransition.skipTransition();
-      else document.documentElement.classList.add("vt-arrival");
-    });
+    // Runs before the first paint: enables JS-only styles, and sets up the
+    // page transitions (main.css, section 12) before the page is shown.
+    (function () {
+      var root = document.documentElement;
+      var store = window.sessionStorage;
+      root.classList.add("js");
+      // Home view chosen earlier in this visit (Index by default)
+      try { if (store.getItem("homeView") === "gallery") root.classList.add("view-gallery"); } catch (e) {}
+
+      // Test settings, kept for the rest of the visit (no visible control):
+      //   ?motion=off / on   all animations off / on
+      //   ?slide=800         project page transition, in ms
+      //   ?veil=80           About overlay background, in %
+      //   ?fade=600          About overlay fade, in ms
+      //   ?blur=6            About overlay: blur of the page underneath, in px
+      try {
+        var params = new URLSearchParams(location.search);
+        ["motion", "slide", "veil", "fade", "blur"].forEach(function (key) {
+          var value = params.get(key);
+          if (value) store.setItem(key, value);
+        });
+        if (store.getItem("motion") === "off") root.classList.add("motion-off");
+        if (store.getItem("slide")) root.style.setProperty("--vt-slide", parseInt(store.getItem("slide"), 10) + "ms");
+        if (store.getItem("veil")) root.style.setProperty("--about-veil", parseInt(store.getItem("veil"), 10) / 100);
+        if (store.getItem("blur")) root.style.setProperty("--about-blur", parseInt(store.getItem("blur"), 10) + "px");
+        if (store.getItem("fade")) root.style.setProperty("--about-fade", parseInt(store.getItem("fade"), 10) + "ms");
+      } catch (e) {}
+      var motionOff = root.classList.contains("motion-off");
+
+      // Page kinds: "home" (Index / Gallery), "about", "slide" (a project that
+      // rises from the bottom) or "project" (the other projects, for now).
+      var slideSlugs = {{ slideSlugs | dump | safe }};
+      function kind(url) {
+        if (!url) return null;
+        var path = new URL(url, location.href).pathname;
+        if (path === "/") return "home";
+        if (path === "/about/") return "about";
+        return slideSlugs.indexOf(path.split("/")[1]) > -1 ? "slide" : "project";
+      }
+      // "enter": the project page rises over the previous page.
+      // "leave": it goes back down and reveals the Index / Gallery.
+      function slideType(from, to) {
+        var a = kind(from), b = kind(to);
+        if (b === "slide" && a && a !== "slide") return "enter";
+        if (a === "slide" && b === "home") return "leave";
+        return null;
+      }
+      // During that movement the whole page moves as one block: the cover and
+      // title don't travel on their own (their transition names are removed).
+      function unname() {
+        document.querySelectorAll("main [style*='view-transition-name']").forEach(function (el) {
+          el.style.viewTransitionName = "none";
+        });
+      }
+      function saveHomeScroll() {
+        if (kind(location.href) !== "home") return;
+        var list = document.querySelector(".index");
+        try {
+          store.setItem("homeScroll", JSON.stringify({
+            view: root.classList.contains("view-gallery") ? "gallery" : "index",
+            y: window.scrollY,
+            list: list ? list.scrollTop : 0
+          }));
+        } catch (e) {}
+      }
+      // Back on the Index / Gallery: same view, same scroll position
+      function restoreHomeScroll() {
+        try {
+          var saved = JSON.parse(store.getItem("homeScroll") || "null");
+          var view = root.classList.contains("view-gallery") ? "gallery" : "index";
+          if (!saved || saved.view !== view) return;
+          window.scrollTo(0, saved.y);
+          var list = document.querySelector(".index");
+          if (list) list.scrollTop = saved.list;
+        } catch (e) {}
+      }
+
+      window.addEventListener("pageswap", function (e) {
+        saveHomeScroll();
+        if (!e.viewTransition) return;
+        if (motionOff) return e.viewTransition.skipTransition();
+        var to = e.activation && e.activation.entry && e.activation.entry.url;
+        if (slideType(location.href, to)) unname();
+      });
+      window.addEventListener("pagereveal", function (e) {
+        var activation = window.navigation && navigation.activation;
+        var from = activation && activation.from && activation.from.url;
+        var type = slideType(from, location.href);
+        root.classList.remove("vt-enter", "vt-leave");
+        if (kind(location.href) === "home" && from && kind(from) !== "home") restoreHomeScroll();
+        if (!e.viewTransition) return;
+        if (motionOff) return e.viewTransition.skipTransition();
+        root.classList.add("vt-arrival");
+        if (type) {
+          unname();
+          root.classList.add("vt-" + type);
+        }
+      });
+    })();
   </script>
   <script type="module" src="/assets/js/main.js"></script>
   {% include "partials/open-transitions.njk" %}
@@ -53,5 +135,24 @@
     {{ content | safe }}
   </main>
   {% include "partials/footer.njk" %}
+
+  {% ifAsync page.url != "/about/" %}
+  {# About overlay: opens over the current page (Index, Gallery or a project)
+     when About is clicked, without leaving it. The address becomes /about/,
+     so the browser's Back button closes it. Without JavaScript the link simply
+     opens the About page. #}
+  <div class="about-overlay" id="about-overlay" role="dialog" aria-labelledby="about-overlay-title" inert data-about-overlay data-about-title="About — {{ site.name }}">
+    <div class="about-overlay__inner">
+      <div class="about-overlay__bar container">
+        <button class="about-overlay__close" type="button" data-about-close>Close</button>
+      </div>
+      {% set aboutHeading = "h2" %}{% set aboutHeadingId = "about-overlay-title" %}
+      <div class="about-overlay__content">
+        {% include "partials/about-content.njk" %}
+      </div>
+      {% include "partials/footer.njk" %}
+    </div>
+  </div>
+  {% endif %}
 </body>
 </html>

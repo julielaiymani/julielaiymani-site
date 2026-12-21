@@ -11,6 +11,9 @@ cover:
   file: koolsa-cover.png
   position: 50% 50%
 
+# Test: this project opens with the "page rises from the bottom" transition
+pageTransition: slide
+
 # Vertical crop (copy of the cover, rotated) for the Home: index preview and Gallery frame
 preview:
   file: koolsa-cover-vertical.jpg

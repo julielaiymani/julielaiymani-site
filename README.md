@@ -156,3 +156,22 @@ npm run build
 
 Le site complet est écrit dans `_site/`. Ce dossier n'est pas versionné : il est régénéré à
 chaque publication.
+
+## Transitions de page (test)
+
+**Page projet qui monte** : un projet avec `pageTransition: slide` dans son fichier (pour l'instant
+Koolsa seulement) s'ouvre en montant depuis le bas de l'écran, depuis l'Index comme depuis la Gallery,
+et recouvre la page précédente. Au retour (Projects ou bouton Retour), la page redescend et révèle
+la vue précédente, à la même position de défilement. Le header reste fixe. Pour l'appliquer à un
+autre projet, ajoute la même ligne dans son fichier.
+
+**About en surimpression** : About s'ouvre en fondu au-dessus de la page en cours (fond sombre
+semi-transparent). Fermeture : bouton Close, Échap, bouton Retour du navigateur, ou Projects sur
+l'Index / Gallery. Ouvrir /about/ directement affiche toujours la page About normale.
+
+**Réglages à tester dans l'adresse** (gardés pendant la visite, aucun bouton visible) :
+`?slide=800` (durée de la montée en ms), `?veil=80` (opacité du fond About en %),
+`?fade=600` (durée du fondu About en ms), `?blur=6` (flou léger sous About, en px, 0 par défaut).
+Exemple : `http://localhost:8080/?slide=900&veil=75&fade=500`. Valeurs par défaut dans `main.css`
+(sections 12 et 16). Sur téléphone la montée dure 650 ms. Avec « réduire les animations », pas de
+mouvement.

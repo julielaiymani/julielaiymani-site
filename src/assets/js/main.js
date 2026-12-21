@@ -274,6 +274,107 @@ function initMenu() {
   window.matchMedia("(min-width: 768px)").addEventListener("change", (e) => e.matches && setOpen(false));
 }
 
+/* 8. About overlay ---------------------------------------------------------------
+   About opens over the current page with a fade (CSS, section 16), and the
+   address becomes /about/: Back, Escape, the Close button or Projects (on the
+   Index / Gallery) close it and the page underneath is exactly as it was
+   (same view, same scroll). Opening the link in a new tab still works. */
+function initAboutOverlay() {
+  const overlay = document.querySelector("[data-about-overlay]");
+  if (!overlay) return;
+  const root = document.documentElement;
+  const closeButton = overlay.querySelector("[data-about-close]");
+  const aboutLinks = [...document.querySelectorAll('a[href="/about/"]')].filter((a) => !overlay.contains(a));
+  const navLinks = [...document.querySelectorAll(".site-nav a")];
+  const background = [...document.querySelectorAll("body > main, body > .site-footer")];
+  const isHome = location.pathname === "/";
+  const pageTitle = document.title;
+  const activeBefore = navLinks.map((a) => [a, a.classList.contains("is-active"), a.getAttribute("aria-current")]);
+  let lastFocus = null;
+
+  const isOpen = () => root.classList.contains("about-open");
+
+  const setNav = (open) => {
+    activeBefore.forEach(([a, wasActive, current]) => {
+      const about = a.getAttribute("href") === "/about/";
+      const active = open ? about : wasActive;
+      a.classList.toggle("is-active", active);
+      if (open) about ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current");
+      else current ? a.setAttribute("aria-current", current) : a.removeAttribute("aria-current");
+    });
+  };
+
+  const show = () => {
+    if (isOpen()) return;
+    lastFocus = document.activeElement;
+    // No layout jump where the page had a scrollbar
+    if (window.innerWidth > root.clientWidth) root.style.scrollbarGutter = "stable";
+    // Starts under the header, whatever its real height (two rows on phones)
+    const header = document.querySelector(".site-header");
+    if (header) overlay.style.setProperty("--overlay-top", `${header.offsetHeight}px`);
+    root.classList.add("about-open");
+    overlay.inert = false;
+    background.forEach((el) => (el.inert = true));
+    setNav(true);
+    document.title = overlay.dataset.aboutTitle;
+    closeButton.focus({ preventScroll: true });
+  };
+
+  const hide = () => {
+    if (!isOpen()) return;
+    root.classList.remove("about-open");
+    overlay.inert = true;
+    background.forEach((el) => (el.inert = false));
+    setNav(false);
+    document.title = pageTitle;
+    const fade = parseFloat(getComputedStyle(root).getPropertyValue("--about-fade")) || 600;
+    setTimeout(() => { if (!isOpen()) root.style.scrollbarGutter = ""; }, fade);
+    lastFocus?.focus?.({ preventScroll: true });
+  };
+
+  // Close through the history when the overlay added an entry, so Back and
+  // Close always agree; otherwise just close.
+  const close = () => (history.state?.aboutOverlay ? history.back() : hide());
+
+  aboutLinks.forEach((link) =>
+    link.addEventListener("click", (event) => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+      event.preventDefault();
+      // Phone menu open: close it first
+      const menuButton = document.querySelector('[data-menu-button][aria-expanded="true"]');
+      menuButton?.click();
+      if (isOpen()) return;
+      history.pushState({ aboutOverlay: true }, "", "/about/");
+      show();
+    })
+  );
+
+  closeButton.addEventListener("click", close);
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && isOpen()) close();
+  });
+  // On the Index / Gallery, Projects (and the name) simply close About
+  if (isHome) {
+    document.querySelectorAll('.site-header a[href="/"], .mobile-menu a[href="/"]').forEach((link) =>
+      link.addEventListener("click", (event) => {
+        if (!isOpen()) return;
+        event.preventDefault();
+        close();
+      })
+    );
+  }
+  // Index / Gallery switch: closes About and shows the chosen view
+  document.querySelectorAll("[data-view-toggle] [data-view]").forEach((button) =>
+    button.addEventListener("click", () => isOpen() && close())
+  );
+  window.addEventListener("popstate", (event) => {
+    if (event.state?.aboutOverlay) show();
+    else hide();
+  });
+  // Page restored from the back/forward cache with About open
+  if (history.state?.aboutOverlay) show();
+}
+
 initReveal();
 initVideos();
 initScramble();
@@ -281,3 +382,4 @@ initIndexPreview();
 initCursor();
 initViewToggle();
 initMenu();
+initAboutOverlay();

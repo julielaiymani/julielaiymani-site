@@ -174,7 +174,7 @@ html { scroll-padding-top: calc(var(--header-h) + 1rem); }   /* anchors and focu
   align-items: center;
   gap: 0.5em;
   min-height: var(--tap);
-  font-size: clamp(0.8125rem, 0.78rem + 0.13vw, 0.9375rem); /* 13 → 15 */
+  font-size: 0.75rem;                                        /* 12 px */
   text-transform: uppercase;
   color: var(--c-muted);
 }
@@ -186,7 +186,7 @@ html { scroll-padding-top: calc(var(--header-h) + 1rem); }   /* anchors and focu
 .view-toggle {
   display: flex;
   gap: 1.5rem;
-  font-size: clamp(0.8125rem, 0.78rem + 0.13vw, 0.9375rem);
+  font-size: 0.75rem;                                        /* 12 px */
   text-transform: uppercase;
 }
 .view-toggle[hidden] { display: none; }
@@ -675,6 +675,51 @@ main { flex: 1 0 auto; }
   ::view-transition-old(root),
   ::view-transition-new(root) { animation-duration: 400ms; }
 
+  /* Project page rising from the bottom (projects with "pageTransition: slide").
+     enter: the whole new page (cover, title, text) rises and covers the previous
+            one, which darkens a little underneath. Soft landing.
+     leave: back to the Index / Gallery, the page goes down and reveals it.
+     The header has its own transition name, so it stays on top, still.
+     Speed: --vt-slide (test it with ?slide=700 … ?slide=900 in the address). */
+  :root {
+    --vt-slide: 800ms;
+    --vt-ease-in: cubic-bezier(0.22, 1, 0.36, 1);     /* decelerates, soft arrival */
+    --vt-ease-out: cubic-bezier(0.65, 0, 0.35, 1);    /* leaves smoothly */
+  }
+  html.vt-enter::view-transition-old(root),
+  html.vt-enter::view-transition-new(root),
+  html.vt-leave::view-transition-old(root),
+  html.vt-leave::view-transition-new(root) { mix-blend-mode: normal; }
+  html.vt-enter::view-transition-new(root) {
+    animation: vt-rise var(--vt-slide) var(--vt-ease-in) both;
+  }
+  html.vt-enter::view-transition-old(root) {
+    animation: vt-dim var(--vt-slide) var(--vt-ease-in) both;
+  }
+  html.vt-leave::view-transition-old(root) {
+    z-index: 1;                                     /* the project page stays on top */
+    animation: vt-fall var(--vt-slide) var(--vt-ease-out) both;
+  }
+  html.vt-leave::view-transition-new(root) {
+    animation: vt-dim var(--vt-slide) var(--vt-ease-out) reverse both;
+  }
+  @keyframes vt-rise { from { transform: translateY(100%); } to { transform: none; } }
+  @keyframes vt-fall { from { transform: none; } to { transform: translateY(100%); } }
+  @keyframes vt-dim  { from { filter: none; } to { filter: brightness(0.45); } }
+  /* The title and text arrive with the page, not after it */
+  html.vt-enter.vt-arrival .project__title,
+  html.vt-enter.vt-arrival .project__meta { animation: none; }
+  /* The header doesn't blend two versions of itself (it is taller on phones
+     with the Index / Gallery switch): it changes at once and stays still. */
+  html.vt-enter::view-transition-group(site-header),
+  html.vt-leave::view-transition-group(site-header),
+  html.vt-enter::view-transition-new(site-header),
+  html.vt-leave::view-transition-new(site-header) { animation: none; }
+  html.vt-enter::view-transition-old(site-header),
+  html.vt-leave::view-transition-old(site-header) { animation: none; opacity: 0; }
+  /* Phones: a shorter way to go, a bit quicker */
+  @media (max-width: 767.98px) { :root { --vt-slide: 650ms; } }
+
   /* Load: the main elements settle in, staggered */
   .js:not(.vt-arrival) [data-enter] {
     animation: enter 700ms var(--ease-out) both;
@@ -901,3 +946,72 @@ main { flex: 1 0 auto; }
   /* Footer close to the list on this screen */
   .js:not(.view-gallery) .page-home .site-footer { padding-top: 0.75rem; }
 }
+
+
+/* 16. About overlay ------------------------------------------------------------
+   About opens over the current page (Index, Gallery or project) with a fade.
+   The dark background is semi-transparent so the page underneath shows
+   through; text and portrait end at full opacity. The header stays on top and
+   usable. Test values in the address: ?veil=75 … ?veil=85 and ?fade=500 … 700. */
+:root {
+  --about-veil: 0.8;                        /* background opacity */
+  --about-fade: 600ms;
+  --about-blur: 0px;                        /* optional, ?blur=6 to test */
+}
+.about-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 40;                              /* under the header (50) and the phone menu (45) */
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: rgb(11 11 12 / var(--about-veil));
+  -webkit-backdrop-filter: blur(var(--about-blur));
+  backdrop-filter: blur(var(--about-blur));
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--about-fade) var(--ease-in-out), visibility 0s linear var(--about-fade);
+}
+.about-open .about-overlay {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity var(--about-fade) var(--ease-in-out), visibility 0s;
+}
+.about-open { overflow: hidden; }           /* the page underneath doesn't scroll */
+.about-overlay__inner {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  padding-top: var(--overlay-top, var(--header-h));
+}
+.about-overlay__bar {
+  display: flex;
+  justify-content: flex-end;
+}
+.about-overlay__close {
+  min-height: var(--tap);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--c-muted);
+  font: inherit;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.about-overlay__close:hover,
+.about-overlay__close:focus-visible { color: var(--c-fg); }
+.about-overlay__content { flex: 1 0 auto; display: flex; flex-direction: column; }
+@media (min-width: 768px) {
+  .about-overlay__content { justify-content: center; }   /* same layout as the About page */
+}
+@media (min-width: 1024px) {
+  .about-overlay .about.container {
+    padding-inline: calc((min(var(--content-max), 100% - 2 * var(--pad)) + var(--gutter)) / 6);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .about-overlay,
+  .about-open .about-overlay { transition-duration: 1ms; }
+}
+.motion-off .about-overlay { transition: none; }
+
