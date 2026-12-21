@@ -27,11 +27,24 @@
     document.documentElement.classList.add("js");
     // Home view chosen earlier in this visit (Index by default)
     try { if (sessionStorage.getItem("homeView") === "gallery") document.documentElement.classList.add("view-gallery"); } catch (e) {}
+    // Comparison switch: ?motion=off / ?motion=on, kept for the rest of the visit
+    try {
+      var motion = new URLSearchParams(location.search).get("motion");
+      if (motion) sessionStorage.setItem("motion", motion);
+      if (sessionStorage.getItem("motion") === "off") document.documentElement.classList.add("motion-off");
+    } catch (e) {}
+    var motionOff = document.documentElement.classList.contains("motion-off");
+    window.addEventListener("pageswap", function (e) {
+      if (motionOff && e.viewTransition) e.viewTransition.skipTransition();
+    });
     window.addEventListener("pagereveal", function (e) {
-      if (e.viewTransition) document.documentElement.classList.add("vt-arrival");
+      if (!e.viewTransition) return;
+      if (motionOff) e.viewTransition.skipTransition();
+      else document.documentElement.classList.add("vt-arrival");
     });
   </script>
   <script type="module" src="/assets/js/main.js"></script>
+  {% include "partials/open-transitions.njk" %}
 </head>
 <body class="{{ bodyClass }}">
   <a class="skip-link" href="#main">Skip to content</a>

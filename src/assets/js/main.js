@@ -6,6 +6,9 @@
 
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
+// Motion is allowed unless the visitor asked to reduce it, or ?motion=off is on
+const motionAllowed = () =>
+  !reduceMotion.matches && !document.documentElement.classList.contains("motion-off");
 
 /* 1. Reveal on scroll ------------------------------------------------------
    Adds .is-in once, when an element enters the screen (CSS does the motion). */
@@ -83,21 +86,68 @@ function initScramble() {
   });
 }
 
-/* 4. Index preview (Home, prototype C) --------------------------------------
-   Hovering or focusing a project in the index shows its cover. */
+/* 4. Index (Home) ----------------------------------------------------------
+   Hovering or focusing a project shows its cover on the left. The new cover is
+   revealed over the previous one by a vertical mask whose direction follows the
+   movement in the list: going down, it opens from the top; going up, from the
+   bottom. ↑ / ↓ move between projects from the keyboard. */
 function initIndexPreview() {
-  const links = document.querySelectorAll("[data-preview-target]");
-  const items = document.querySelectorAll("[data-preview]");
-  if (!links.length || !items.length) return;
+  const links = [...document.querySelectorAll("[data-preview-target]")];
+  const items = [...document.querySelectorAll("[data-preview]")];
+  if (!links.length) return;
 
-  const show = (slug) =>
-    items.forEach((item) => item.classList.toggle("is-active", item.dataset.preview === slug));
+  // Keyboard: arrow keys move through the list (Tab still works as usual)
+  links.forEach((link, i) => {
+    link.addEventListener("keydown", (event) => {
+      const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
+      if (!step) return;
+      event.preventDefault();
+      links[(i + step + links.length) % links.length].focus();
+    });
+  });
+
+  if (!items.length) return;
+  let current = null;
+  let currentIndex = -1;
+  let layer = 1;
+
+  const show = (slug) => {
+    if (slug === current) return;
+    const index = links.findIndex((l) => l.dataset.previewTarget === slug);
+    const next = items.find((item) => item.dataset.preview === slug);
+    const previous = items.find((item) => item.dataset.preview === current);
+    const goingDown = index > currentIndex;
+
+    items.forEach((item) => item.classList.remove("is-prev"));
+    if (previous && next) previous.classList.replace("is-active", "is-prev");
+    else if (previous) previous.classList.remove("is-active");
+
+    if (next) {
+      next.style.zIndex = String(++layer);
+      next.classList.add("is-active");
+      if (motionAllowed() && previous) {
+        const from = goingDown ? "inset(0 0 100% 0)" : "inset(100% 0 0 0)";
+        const easing = "cubic-bezier(0.2, 0, 0, 1)";
+        next.animate([{ clipPath: from }, { clipPath: "inset(0 0 0 0)" }], { duration: 520, easing });
+        next.querySelector("img")?.animate(
+          [{ transform: "scale(1.04)" }, { transform: "scale(1)" }],
+          { duration: 900, easing }
+        );
+      }
+    }
+    current = slug;
+    currentIndex = index;
+  };
 
   links.forEach((link) => {
     link.addEventListener("pointerenter", () => show(link.dataset.previewTarget));
     link.addEventListener("focus", () => show(link.dataset.previewTarget));
   });
-  document.querySelector(".index__list")?.addEventListener("pointerleave", () => show(null));
+  const reset = () => { show(null); currentIndex = -1; };
+  document.querySelector(".index__list")?.addEventListener("pointerleave", reset);
+  document.querySelector(".index__list")?.addEventListener("focusout", (event) => {
+    if (!event.currentTarget.contains(event.relatedTarget)) reset();
+  });
 }
 
 

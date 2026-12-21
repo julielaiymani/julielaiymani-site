@@ -110,6 +110,18 @@ preview:
 `initCursor` dans `src/assets/js/main.js`. Il n'apparaît qu'avec une souris ; sur mobile et
 tablette, rien ne change.
 
+**Comparer avec et sans animations** : ouvre `http://localhost:8080/?motion=off` (toutes les
+animations et transitions coupées pour le reste de la visite) et `?motion=on` pour les remettre.
+Pratique avec deux onglets côte à côte. Le réglage « Réduire les animations » du Mac montre la
+version accessible (fondus courts, sans mouvement).
+
+**Transition d'ouverture d'un projet** : ajoute `openTransition: true` dans le fichier du projet
+(actif pour Faith in Faces et Hadal Zone). Depuis la Gallery, la cover se déplace jusqu'en haut de
+la page sans être déformée ; depuis l'Index, elle se découvre par un masque vertical. Le code est
+dans `src/_includes/partials/open-transitions.njk`.
+
+**Index au clavier** : ↑ / ↓ passent d'un projet à l'autre.
+
 **Animations** : toutes dans la section 12 de `src/assets/css/main.css` (durées et courbes dans
 les variables `--dur-*` et `--ease-*` en haut du fichier) et dans `src/assets/js/main.js`.
 Les transitions entre pages fonctionnent dans Chrome et Safari récents ; ailleurs, la page change

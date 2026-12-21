@@ -25,6 +25,9 @@ coverVideo:
   fit: cover                  # cover = fills the frame (cropped), contain = whole video on black
 
 
+# Page transition when opening the project (see README)
+openTransition: true
+
 # Gallery, in the order of your Figma template.
 # layout: full (12 columns) | pair (2 images side by side) | inset (centered, narrower)
 gallery:

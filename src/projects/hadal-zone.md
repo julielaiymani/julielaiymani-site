@@ -12,6 +12,9 @@ cover:
   file: hadal-zone-cover.png
   position: 50% 30%
 
+# Page transition when opening the project (see README)
+openTransition: true
+
 
 gallery:
   - layout: full
