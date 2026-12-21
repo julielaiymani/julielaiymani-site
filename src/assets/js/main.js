@@ -116,9 +116,7 @@ function initScramble() {
    Hovering or focusing a project opens its row (roles + arrow, see CSS) and
    shows its cover on the left. Leaving the row closes it again, but the cover
    stays: the last one shown remains until another project is hovered or
-   focused. The new cover is revealed over the previous one by a vertical mask
-   whose direction follows the movement in the list: going down, it opens from
-   the top; going up, from the bottom. ↑ / ↓ move between projects from the
+   focused. The new cover cross-fades over the previous one (250 ms). ↑ / ↓ move between projects from the
    keyboard. (The cover column only exists with a mouse, ≥ 1024 px: section 12.) */
 function initIndexPreview() {
   const links = [...document.querySelectorAll("[data-preview-target]")];
@@ -137,7 +135,6 @@ function initIndexPreview() {
 
   const list = document.querySelector(".index__list");
   let current = null;
-  let currentIndex = -1;
   let layer = 1;
 
   // Open row: only the hovered or focused one (null = all closed)
@@ -147,33 +144,34 @@ function initIndexPreview() {
     list?.classList.toggle("has-active", index > -1);
   };
 
-  // Cover on the left: changes only when another project is shown
+  // Cover on the left: changes only when another project is shown.
+  // Cross-fade (250 ms, CSS): the new cover fades in on top; every cover
+  // shown before stays opaque underneath ("is-prev"), so there is never a
+  // dark gap, even when the pointer runs quickly over several projects.
+  // They are hidden once the latest one has fully appeared.
+  // (Before: a vertical mask whose direction followed the list, + a zoom.)
+  let settle = 0;
   const showCover = (slug) => {
     if (slug === current) return;
-    const index = links.findIndex((l) => l.dataset.previewTarget === slug);
     const next = items.find((item) => item.dataset.preview === slug);
-    const previous = items.find((item) => item.dataset.preview === current);
-    const goingDown = index > currentIndex;
-
-    items.forEach((item) => item.classList.remove("is-prev"));
-    if (previous && next) previous.classList.replace("is-active", "is-prev");
-    else if (previous) previous.classList.remove("is-active");
-
-    if (next) {
-      next.style.zIndex = String(++layer);
-      next.classList.add("is-active");
-      if (motionAllowed() && previous) {
-        const from = goingDown ? "inset(0 0 100% 0)" : "inset(100% 0 0 0)";
-        const easing = "cubic-bezier(0.2, 0, 0, 1)";
-        next.animate([{ clipPath: from }, { clipPath: "inset(0 0 0 0)" }], { duration: 340, easing });
-        next.querySelector("img")?.animate(
-          [{ transform: "scale(1.04)" }, { transform: "scale(1)" }],
-          { duration: 900, easing }
-        );
-      }
+    if (!next) return;
+    items.forEach((item) => {
+      if (item !== next && item.classList.contains("is-active")) item.classList.replace("is-active", "is-prev");
+    });
+    if (next.classList.contains("is-prev")) {
+      // Already opaque underneath: it fades in again from transparent
+      next.classList.remove("is-prev");
+      next.style.transition = "none";
+      next.style.opacity = "0";
+      next.offsetHeight;                              // apply before the fade starts
+      next.style.transition = "";
+      next.style.opacity = "";
     }
+    next.style.zIndex = String(++layer);
+    next.classList.add("is-active");
+    clearTimeout(settle);
+    settle = setTimeout(() => items.forEach((item) => item.classList.remove("is-prev")), 300);
     current = slug;
-    currentIndex = index;
   };
 
   const show = (slug) => {

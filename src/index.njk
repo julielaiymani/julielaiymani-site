@@ -17,14 +17,6 @@ bodyClass: page-home
     {% endeach %}
   </div>
 
-  {# Intro background (first arrival only, html.intro): the first project's
-     visual, very dark and blurred, fading out. Small file: it is blurred. #}
-  {% set introProject = collections.projects | first %}
-  {% set introVisual = introProject.data.preview or introProject.data.cover %}
-  <div class="intro-bg" aria-hidden="true">
-    {% image introVisual.file | projectAsset(introProject.page.fileSlug), "", "40vw", { position: introVisual.position } %}
-  </div>
-
   <nav class="index" aria-label="Projects" data-enter>
     <ul class="index__list">
       {% for p in collections.projects %}
