@@ -34,7 +34,7 @@
    frame (393 px) to the desktop frame (1728 px). */
 :root {
   /* Colours */
-  --c-bg: #0d0d0e;
+  --c-bg: #0b0b0c;
   --c-fg: #e7e7e7;
   --c-muted: rgb(231 231 231 / 0.7);  /* ≈ 8:1 contrast on --c-bg */
   --c-line: rgb(231 231 231 / 0.15);
@@ -46,7 +46,7 @@
 
   /* Type scale */
   --fs-display: clamp(2rem, 1.6rem + 1.65vw, 3.375rem);      /* 32 → 54  project titles, more projects */
-  --fs-index: min(clamp(1.125rem, 0.85rem + 1vw, 1.875rem), 5svh); /* 18 → 30  home index and gallery titles */
+  --fs-index: min(clamp(1rem, 0.8rem + 0.8vw, 1.625rem), 4.5svh); /* 16 → 26  home index and gallery titles */
   --fs-more: clamp(1rem, 0.9rem + 0.4vw, 1.375rem);          /* 16 → 22  more projects */
   --fs-brand: clamp(1rem, 0.89rem + 0.35vw, 1.375rem);        /* 16 → 22  header name */
   --fs-body: clamp(0.875rem, 0.85rem + 0.1vw, 0.9375rem);     /* 14 → 15  running text */
@@ -85,9 +85,6 @@ html {
 
 body {
   min-height: 100vh;
-  /* Light grain on the background only: images sit above it and are not affected */
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.055 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  background-size: 160px 160px;
   font-family: var(--font-mono);
   font-size: var(--fs-body);
   font-weight: 400;
@@ -132,7 +129,7 @@ em { font-style: italic; }
   position: sticky;
   top: 0;
   z-index: 50;
-  background: rgb(13 13 14 / 0.9);
+  background: rgb(11 11 12 / 0.9);          /* --c-bg, slightly translucent */
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
   view-transition-name: site-header;      /* stays still during page transitions */
