@@ -19,10 +19,10 @@ bodyClass: page-home
   <nav class="index" aria-label="Projects" data-enter>
     <ul class="index__list">
       {% for p in collections.projects %}
-      <li>
+      <li class="index__item">
         <a class="index__link" href="{{ p.url }}" data-preview-target="{{ p.page.fileSlug }}">
           <span class="index__title">{{ p.data.title }}</span>
-          <span class="index__roles">{{ p.data.roles | join(", ") }}</span>
+          <span class="index__more"><span class="index__roles">{{ p.data.roles | join(", ") }}</span></span>
           <span class="arrow-slot">{% include "partials/arrow.njk" %}</span>
         </a>
       </li>

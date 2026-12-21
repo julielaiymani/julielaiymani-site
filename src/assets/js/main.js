@@ -90,7 +90,9 @@ function initScramble() {
 }
 
 /* 4. Index (Home) ----------------------------------------------------------
-   Hovering or focusing a project shows its cover on the left. The new cover is
+   Hovering or focusing a project makes its row active (the row opens, see CSS)
+   and shows its cover on the left. The row stays active until another one is
+   hovered or focused, so leaving the list never makes it jump. The new cover is
    revealed over the previous one by a vertical mask whose direction follows the
    movement in the list: going down, it opens from the top; going up, from the
    bottom. ↑ / ↓ move between projects from the keyboard. */
@@ -109,7 +111,7 @@ function initIndexPreview() {
     });
   });
 
-  if (!items.length) return;
+  const list = document.querySelector(".index__list");
   let current = null;
   let currentIndex = -1;
   let layer = 1;
@@ -117,6 +119,8 @@ function initIndexPreview() {
   const show = (slug) => {
     if (slug === current) return;
     const index = links.findIndex((l) => l.dataset.previewTarget === slug);
+    links.forEach((l, i) => l.parentElement.classList.toggle("is-active", i === index));
+    list?.classList.toggle("has-active", index > -1);
     const next = items.find((item) => item.dataset.preview === slug);
     const previous = items.find((item) => item.dataset.preview === current);
     const goingDown = index > currentIndex;
@@ -131,7 +135,7 @@ function initIndexPreview() {
       if (motionAllowed() && previous) {
         const from = goingDown ? "inset(0 0 100% 0)" : "inset(100% 0 0 0)";
         const easing = "cubic-bezier(0.2, 0, 0, 1)";
-        next.animate([{ clipPath: from }, { clipPath: "inset(0 0 0 0)" }], { duration: 520, easing });
+        next.animate([{ clipPath: from }, { clipPath: "inset(0 0 0 0)" }], { duration: 340, easing });
         next.querySelector("img")?.animate(
           [{ transform: "scale(1.04)" }, { transform: "scale(1)" }],
           { duration: 900, easing }
@@ -145,11 +149,6 @@ function initIndexPreview() {
   links.forEach((link) => {
     link.addEventListener("pointerenter", () => show(link.dataset.previewTarget));
     link.addEventListener("focus", () => show(link.dataset.previewTarget));
-  });
-  const reset = () => { show(null); currentIndex = -1; };
-  document.querySelector(".index__list")?.addEventListener("pointerleave", reset);
-  document.querySelector(".index__list")?.addEventListener("focusout", (event) => {
-    if (!event.currentTarget.contains(event.relatedTarget)) reset();
   });
 }
 

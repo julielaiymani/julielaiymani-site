@@ -218,27 +218,25 @@ em { font-style: italic; }
 .site-footer__links a:hover { color: var(--c-fg); }
 
 /* 7. Home ------------------------------------------------------------------ */
-/* Index view: fills the screen under the header */
+/* Index view: a compact typographic list. The active row (hover, focus, or the
+   last one hovered) opens: more height, a slightly larger title, the roles
+   revealed under it and the arrow on the right. Only the active row changes
+   size, the title grows with a transform (no reflow), and the active row stays
+   open when the pointer leaves the list, so nothing jumps around. */
 .index-view {
   min-height: calc(100svh - var(--header-h));
-  padding-bottom: var(--pad);
+  padding-block: clamp(1rem, 0.5rem + 3vw, 4rem) var(--pad);
+  align-items: start;
 }
-.index { display: flex; flex-direction: column; }
-.index__list {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  border-top: 1px solid var(--c-line);
-}
-.index__list li { flex: 1; display: flex; }
+.index__list { border-top: 1px solid var(--c-line); }
 .index__link {
-  flex: 1;
+  --row-pad: 0.7rem;
   display: grid;
   grid-template-columns: 1fr auto;
-  align-content: center;
-  align-items: baseline;
+  grid-template-rows: auto 0fr;              /* roles row closed */
+  align-items: center;
   column-gap: var(--space-s);
-  padding-block: 0.75rem;
+  padding-block: var(--row-pad);
   border-bottom: 1px solid var(--c-line);
 }
 .index__title {
@@ -249,16 +247,48 @@ em { font-style: italic; }
   line-height: 1;
   text-transform: uppercase;
   text-wrap: balance;
+  transform-origin: 0 50%;
 }
+.index__more { grid-column: 1; min-height: 0; overflow: hidden; }
 .index__roles {
+  display: block;
+  padding-top: 0.6rem;
   font-size: var(--fs-small);
   text-transform: uppercase;
   color: var(--c-muted);
+  opacity: 0;
+  transform: translateY(-0.4rem);
 }
-.index__link .arrow-slot { grid-column: 2; grid-row: 1 / span 2; align-self: center; color: var(--c-muted); }
-.index__link:hover .index__title { color: var(--c-bright); }
-.index__link:hover .arrow-slot,
-.index__link:focus-visible .arrow-slot { color: var(--c-fg); }
+.index__link .arrow-slot {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  color: var(--c-fg);
+  opacity: 0;
+  transform: translateX(-0.6rem);
+}
+
+/* Active row */
+.index__item.is-active .index__link { --row-pad: 1.25rem; grid-template-rows: auto 1fr; }
+.index__item.is-active .index__title { color: var(--c-bright); transform: scale(1.08); }
+.index__item.is-active .index__roles { opacity: 1; transform: none; }
+.index__item.is-active .arrow-slot { opacity: 1; transform: none; }
+.index__list.has-active .index__item:not(.is-active) .index__title { color: var(--c-muted); }
+
+/* Touch screens (no hover): every row shows its roles and arrow, tap opens */
+@media (hover: none), (pointer: coarse) {
+  .index__link { grid-template-rows: auto 1fr; }
+  .index__roles,
+  .index__link .arrow-slot { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .index__link {
+    transition: padding-block 300ms var(--ease-out), grid-template-rows 300ms var(--ease-out);
+  }
+  .index__title { transition: color 250ms linear, transform 300ms var(--ease-out); }
+  .index__roles { transition: opacity 250ms linear 50ms, transform 300ms var(--ease-out); }
+  .index__link .arrow-slot { transition: opacity 250ms linear, transform 300ms var(--ease-out); }
+}
 
 /* Gallery: one column on phones, two even columns from 768 px.
    The right column is set lower, for an alternating rhythm. */
@@ -437,7 +467,6 @@ em { font-style: italic; }
 
 /* Responsive: tablet and desktop ------------------------------------------- */
 @media (min-width: 768px) {
-  .index__roles { margin-top: 0.5rem; }
 
   /* Gallery: two columns, the second one lower by a third of a frame */
   .work {
@@ -527,14 +556,11 @@ em { font-style: italic; }
 
 .site-nav a,
 .brand,
-.index__title,
 .card__title,
 .more__link { transition: color var(--dur-micro) linear; }
 
 @media (prefers-reduced-motion: no-preference) {
   /* Arrows: on hover the arrow moves forward, exits right and comes back from the left */
-  .index__link:hover .arrow,
-  .index__link:focus-visible .arrow,
   .more__link:hover .arrow,
   .more__link:focus-visible .arrow { animation: arrow-advance 640ms var(--ease-in-out) both; }
   @keyframes arrow-advance {
@@ -544,10 +570,6 @@ em { font-style: italic; }
     100%  { transform: translateX(0.3rem); }     /* rests one notch forward */
   }
 
-  /* Index: the active title slides slightly to the right */
-  .index__title { transition: color var(--dur-micro) linear, transform 450ms var(--ease-out); }
-  .index__link:hover .index__title,
-  .index__link:focus-visible .index__title { transform: translateX(0.375rem); }
 
   /* Page transitions between documents (Chrome, Edge, Safari 18.2+; others just load the page) */
   @view-transition { navigation: auto; }
@@ -667,7 +689,7 @@ em { font-style: italic; }
     grid-column: 1 / span 4;
     grid-row: 1;
     position: relative;
-    align-self: center;
+    align-self: start;
     width: 100%;
     max-height: calc(100svh - var(--header-h) - 2 * var(--pad));
     aspect-ratio: 4 / 5;
@@ -684,8 +706,6 @@ em { font-style: italic; }
   .index-preview__item img { width: 100%; height: 100%; object-fit: cover; }
   .index-preview__item.is-active,
   .index-preview__item.is-prev { opacity: 1; }   /* the previous cover stays under the mask */
-  .index__list:has(.index__link:hover) .index__link:not(:hover) .index__title,
-  .index__list:has(.index__link:focus-visible) .index__link:not(:focus-visible) .index__title { color: var(--c-muted); }
 
   /* The vertical mask itself is animated in main.js (direction follows the list).
      Leaving the list: the cover fades out. Reduced motion: short fades only. */
