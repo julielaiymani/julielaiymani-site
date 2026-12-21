@@ -229,16 +229,66 @@
      so it doesn't disappear while a page loads. Native cursor until then. #}
   <div class="cursor" id="cursor" aria-hidden="true"><span class="cursor__halo"></span><span class="cursor__core"></span></div>
   <script>
+    // The custom cursor, from the start of the page (main.css, 13): it follows
+    // the mouse at once, while the rest loads. The native cursor is hidden
+    // (html.has-cursor) only while the circle is shown and follows the mouse;
+    // it comes back when the mouse leaves the window, and on touch screens.
     (function () {
-      try {
-        if (!matchMedia("(hover: hover) and (pointer: fine)").matches) return;
-        var saved = JSON.parse(sessionStorage.getItem("cursor:xy") || "null");
-        if (!saved || Date.now() - saved[2] > 15000) return;   // too old: the pointer may be elsewhere
-        var cursor = document.getElementById("cursor");
-        cursor.style.transform = "translate(" + saved[0] + "px, " + saved[1] + "px)";
+      var root = document.documentElement;
+      var cursor = document.getElementById("cursor");
+      if (!window.matchMedia || !matchMedia("(hover: hover) and (pointer: fine)").matches) { cursor.remove(); return; }
+      var store = window.sessionStorage;
+      var interactive = "a, button, [role='button'], label, summary";
+      var last = null;
+      function place(x, y) {
+        cursor.style.transform = "translate(" + x + "px, " + y + "px)";
+        last = [x, y];
+      }
+      function show() {
         cursor.classList.add("is-visible");
-        document.documentElement.classList.add("has-cursor");
+        root.classList.add("has-cursor");
+      }
+      // Where the pointer was on the previous page (link, reload): shown there at once
+      try {
+        var saved = JSON.parse(store.getItem("cursor:xy") || "null");
+        if (saved && Date.now() - saved[2] < 15000) { place(saved[0], saved[1]); show(); }
       } catch (e) {}
+      window.addEventListener("pointermove", function (e) {
+        if (e.pointerType !== "mouse") return;
+        place(e.clientX, e.clientY);
+        show();
+        var target = e.target && e.target.closest ? e.target.closest(interactive) : null;
+        cursor.classList.toggle("is-link", !!target);
+      }, { passive: true });
+      root.addEventListener("pointerleave", function () {
+        cursor.classList.remove("is-visible");
+        // (has-cursor stays: out of the window our styles don't apply anyway,
+        // and some browsers report a "leave" during page transitions, which
+        // brought the arrow back. Before: root.classList.remove("has-cursor"))
+        last = null;
+      });
+      // After a page change the browser may keep its own arrow until the mouse
+      // moves: switching for two frames to another invisible cursor makes it
+      // look again (main.css, 13, "cursor-refresh"). Runs from the first frame.
+      function refresh() {
+        if (!root.classList.contains("has-cursor")) return;
+        root.classList.add("cursor-refresh");
+        requestAnimationFrame(function () { requestAnimationFrame(function () { root.classList.remove("cursor-refresh"); }); });
+      }
+      // (Off: switching cursors could itself flash the arrow while the
+      // browser changes them. Kept for a test.)
+      // requestAnimationFrame(refresh);
+      // window.addEventListener("pagereveal", function (e) { refresh(); if (e.viewTransition) e.viewTransition.finished.then(refresh, refresh); });
+      window.addEventListener("pointerdown", function () { cursor.classList.add("is-down"); });
+      window.addEventListener("pointerup", function () { cursor.classList.remove("is-down"); });
+      function save() {
+        try {
+          if (last) store.setItem("cursor:xy", JSON.stringify([last[0], last[1], Date.now()]));
+          else store.removeItem("cursor:xy");
+        } catch (e) {}
+      }
+      window.addEventListener("pagehide", save);
+      window.addEventListener("pageswap", save);
     })();
   </script>
   <a class="skip-link" href="#main">Skip to content</a>

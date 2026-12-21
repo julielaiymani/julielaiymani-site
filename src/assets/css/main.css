@@ -927,6 +927,12 @@ html.page-fade main { animation: fade-in 450ms cubic-bezier(0.22, 1, 0.36, 1) ba
   html.has-cursor *,
   html.has-cursor *::before,
   html.has-cursor *::after { cursor: none !important; }
+  /* After a page change the browser may put its own arrow back until the
+     mouse moves: switching for an instant to another invisible cursor (a
+     transparent 1 px image) makes it look again at what is under the
+     pointer, without a move (main.js, refreshNativeCursor). */
+  html.has-cursor.cursor-refresh,
+  html.has-cursor.cursor-refresh * { cursor: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNgYGBgAAAABQABpfZFQAAAAABJRU5ErkJggg==") 0 0, none !important; }
   html.has-cursor::view-transition,
   html.has-cursor::view-transition-group(*),
   html.has-cursor::view-transition-image-pair(*),

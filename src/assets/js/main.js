@@ -244,58 +244,28 @@ function reserveListHeight(list) {
    Two outlined circles that follow the pointer; the halo opens over links and buttons.
    The page keeps the native cursor until the first mouse move. */
 function initCursor() {
-  // The element is already in the page (base.njk), shown at the last known
-  // position from the start; created here only if it is missing.
-  let cursor = document.getElementById("cursor");
-  if (!finePointer.matches) { cursor?.remove(); return; }
-  if (!cursor) {
-    cursor = document.createElement("div");
-    cursor.className = "cursor";
-    cursor.setAttribute("aria-hidden", "true");
-    cursor.innerHTML = '<span class="cursor__halo"></span><span class="cursor__core"></span>';
-    document.body.append(cursor);
-  }
+  // The cursor itself (element, position, following the mouse, links) lives
+  // in base.njk, in a small script that runs as soon as the page starts, so
+  // it follows the mouse at once, even while the rest of the page loads.
+  // (Before: all here, so the circle stayed still until this file had loaded
+  // (it waits for the stylesheets and fonts), while the arrow moved.)
+  const cursor = document.getElementById("cursor");
+  if (!finePointer.matches || !cursor) { cursor?.remove(); return; }
 
-  const interactive = "a, button, [role='button'], label, summary";
-  let ready = document.documentElement.classList.contains("has-cursor");
-  let last = null;
-  if (ready) {
-    // Shown at the previous page's position (base.njk): it is still the
-    // current one until the mouse moves (reload, another link right away)
-    try { const saved = JSON.parse(sessionStorage.getItem("cursor:xy")); if (saved) last = [saved[0], saved[1]]; } catch (error) {}
-  }
-  // Where the pointer is when the page is left: the next page shows the cursor there at once
-  const save = () => {
-    try {
-      if (last) sessionStorage.setItem("cursor:xy", JSON.stringify([last[0], last[1], Date.now()]));
-      else sessionStorage.removeItem("cursor:xy");
-    } catch (error) {}
+  // The browser sometimes shows its arrow again after a navigation (new
+  // page, Back, end of a page transition) until the mouse moves. Changing
+  // the (invisible) cursor for two frames makes it recompute the cursor
+  // under the pointer at once (main.css, 13, "cursor-refresh").
+  const root = document.documentElement;
+  const refreshNativeCursor = () => {
+    if (!root.classList.contains("has-cursor")) return;
+    root.classList.add("cursor-refresh");
+    requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove("cursor-refresh")));
   };
-  window.addEventListener("pagehide", save);
-  window.addEventListener("pageswap", save);
-
-  window.addEventListener("pointermove", (event) => {
-    if (event.pointerType !== "mouse") return;
-    if (!ready) {
-      document.documentElement.classList.add("has-cursor");
-      ready = true;
-    }
-    cursor.style.transform = `translate(${event.clientX}px, ${event.clientY}px)`;
-    last = [event.clientX, event.clientY];
-    cursor.classList.add("is-visible");
-    const onLink = Boolean(event.target.closest?.(interactive));
-    cursor.classList.toggle("is-link", onLink);
-    // Running text (descriptions, About, Client / Roles): the sober cursor
-    // gives way to the native text cursor (CSS, section 13)
-    // (Before: hidden over running text, "is-text". It now stays visible everywhere.)
-  }, { passive: true });
-
-  document.documentElement.addEventListener("pointerleave", () => {
-    cursor.classList.remove("is-visible");
-    last = null;                                     // out of the window: nothing to restore
-  });
-  window.addEventListener("pointerdown", () => cursor.classList.add("is-down"));
-  window.addEventListener("pointerup", () => cursor.classList.remove("is-down"));
+  // Off for now: switching cursors could itself flash the arrow. Before:
+  // refreshNativeCursor(); on load, pageshow, end of a page transition,
+  // after 400 / 900 / 1600 ms and when the tab comes back.
+  void refreshNativeCursor;
 }
 
 /* 6. Image strip (project pages) ----------------------------------------------
