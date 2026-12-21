@@ -458,9 +458,9 @@ em { font-style: italic; }
 }
 
 @media (min-width: 1024px) {
-  /* 100% = the page width here, so this equals two grid columns of the container */
-  .page-project .project > .container,
-  .page-project .more {
+  /* Page content (not header/footer): two grid columns of margin on each side.
+     100% = the page width here, so this equals two columns of the container. */
+  main .container {
     padding-inline: calc((min(var(--content-max), 100% - 2 * var(--pad)) + var(--gutter)) / 6);
   }
 }
