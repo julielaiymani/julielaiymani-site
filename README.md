@@ -122,6 +122,14 @@ dans `src/_includes/partials/open-transitions.njk`.
 
 **Index au clavier** : ↑ / ↓ passent d'un projet à l'autre.
 
+**Index en un écran (desktop)** : en vue Index, la page tient exactement dans la hauteur du
+navigateur (en-tête + covers + liste + footer). S'il y a un jour plus de projets que de place,
+la liste défile seule. Espacements à régler dans `main.css` : `--row-pad` (hauteur des lignes,
+dans `.index__link` et `.index__item.is-active .index__link`) et la section 15.
+
+**En-tête fixe** : il reste en haut sur toutes les pages (section 5 de `main.css`). Sur téléphone,
+le bouton menu ouvre le menu plein écran (dessin Figma « Menu Mobile »).
+
 **Animations** : toutes dans la section 12 de `src/assets/css/main.css` (durées et courbes dans
 les variables `--dur-*` et `--ease-*` en haut du fichier) et dans `src/assets/js/main.js`.
 Les transitions entre pages fonctionnent dans Chrome et Safari récents ; ailleurs, la page change

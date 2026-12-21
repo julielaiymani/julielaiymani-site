@@ -207,9 +207,41 @@ function initViewToggle() {
   toggle.hidden = false;
 }
 
+/* 7. Phone menu -----------------------------------------------------------------
+   The menu button opens a full-screen menu under the fixed header. Escape or the
+   same button closes it; focus goes to the first link, then back to the button. */
+function initMenu() {
+  const button = document.querySelector("[data-menu-button]");
+  const menu = document.querySelector("[data-menu]");
+  if (!button || !menu) return;
+  const label = button.querySelector("[data-menu-label]");
+  const root = document.documentElement;
+
+  const setOpen = (open) => {
+    menu.hidden = !open;
+    button.setAttribute("aria-expanded", String(open));
+    label.textContent = open ? "Close menu" : "Open menu";
+    root.classList.toggle("menu-open", open);
+    document.querySelectorAll("main, .site-footer").forEach((el) => (el.inert = open));
+    if (open) menu.querySelector("a")?.focus();
+  };
+
+  button.hidden = false;
+  button.addEventListener("click", () => setOpen(menu.hidden));
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && !menu.hidden) {
+      setOpen(false);
+      button.focus();
+    }
+  });
+  // Back to a wider screen: close it
+  window.matchMedia("(min-width: 768px)").addEventListener("change", (e) => e.matches && setOpen(false));
+}
+
 initReveal();
 initVideos();
 initScramble();
 initIndexPreview();
 initCursor();
 initViewToggle();
+initMenu();

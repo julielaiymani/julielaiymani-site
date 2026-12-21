@@ -1,21 +1,46 @@
-{# Site header: name + role on the left, main navigation on the right #}
-{% set isProject = "project" in (tags or []) %}
-<header class="site-header container" data-enter>
-  <a class="brand" href="/">
-    <span class="brand__name">{{ site.name }}</span>
-    <span class="brand__role">{{ site.role }}</span>
-  </a>
-  {% if page.url == "/" %}
-  {# Home view switch: Index (default) or Gallery. Shown only with JavaScript. #}
-  <div class="view-toggle" role="group" aria-label="Projects view" hidden data-view-toggle>
-    <button type="button" data-view="index" aria-pressed="true">Index</button>
-    <button type="button" data-view="gallery" aria-pressed="false">Gallery</button>
+{# Site header, fixed at the top of the window on every page.
+   Left: name + role. Middle (Projects page only): Index / Gallery switch.
+   Right: Projects / About (tablet and desktop) or the menu button (phones). #}
+{% set isProjects = page.url == "/" or "project" in (tags or []) %}
+<header class="site-header" data-enter>
+  <div class="site-header__inner container">
+    <a class="brand" href="/">
+      <span class="brand__name">{{ site.name }}</span>
+      <span class="brand__role">{{ site.role }}</span>
+    </a>
+    {% if page.url == "/" %}
+    {# Home view switch: Index (default) or Gallery. Shown only with JavaScript. #}
+    <div class="view-toggle" role="group" aria-label="Projects view" hidden data-view-toggle>
+      <button type="button" data-view="index" aria-pressed="true">Index</button>
+      <button type="button" data-view="gallery" aria-pressed="false">Gallery</button>
+    </div>
+    {% endif %}
+    <nav class="site-nav" aria-label="Main">
+      <ul>
+        <li><a href="/" data-scramble{% if isProjects %} class="is-active" aria-current="{{ 'page' if page.url == '/' else 'true' }}"{% endif %}>Projects</a></li>
+        <li><a href="/about/" data-scramble{% if page.url == "/about/" %} class="is-active" aria-current="page"{% endif %}>About</a></li>
+      </ul>
+    </nav>
+    {# Phones: menu button (shown with JavaScript; without it the links above stay visible) #}
+    <button class="menu-button" type="button" aria-expanded="false" aria-controls="mobile-menu" hidden data-menu-button>
+      <span class="visually-hidden" data-menu-label>Open menu</span>
+      <span class="menu-button__icon" aria-hidden="true"></span>
+    </button>
   </div>
-  {% endif %}
-  <nav class="site-nav" aria-label="Main">
-    <ul>
-      <li><a href="/" data-scramble{% if isProject %} class="is-active" aria-current="true"{% endif %}>Projects</a></li>
-      <li><a href="/about/" data-scramble{% if page.url == "/about/" %} class="is-active" aria-current="page"{% endif %}>About</a></li>
-    </ul>
-  </nav>
 </header>
+
+{# Phone menu (Figma "Menu Mobile"): large links with arrows, then contact links #}
+<div class="mobile-menu" id="mobile-menu" hidden data-menu>
+  <nav class="mobile-menu__nav container" aria-label="Menu">
+    <ul class="mobile-menu__list">
+      <li><a class="mobile-menu__link" href="/"{% if isProjects %} aria-current="true"{% endif %}>Projects {% include "partials/arrow.njk" %}</a></li>
+      <li><a class="mobile-menu__link" href="/about/"{% if page.url == "/about/" %} aria-current="page"{% endif %}>About {% include "partials/arrow.njk" %}</a></li>
+    </ul>
+    <ul class="mobile-menu__contact">
+      <li><a href="mailto:{{ site.email }}">{{ site.email }}</a></li>
+      <li><a href="{{ site.instagram.url }}" rel="noopener">Instagram</a></li>
+      <li><a href="{{ site.behance.url }}" rel="noopener">Behance</a></li>
+    </ul>
+    <p class="mobile-menu__credit">© {{ site.name }} — {{ site.year }}</p>
+  </nav>
+</div>

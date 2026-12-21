@@ -125,7 +125,20 @@ em { font-style: italic; }
 .grid > * { grid-column: 1 / -1; }
 
 /* 5. Header ---------------------------------------------------------------- */
+/* Fixed at the top of the window (sticky: it keeps its own place in the flow,
+   so it never covers the content under it). Dark, slightly translucent
+   background so the links stay readable over images. */
 .site-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: rgb(13 13 14 / 0.9);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  view-transition-name: site-header;      /* stays still during page transitions */
+}
+html { scroll-padding-top: calc(var(--header-h) + 1rem); }   /* anchors and focus land below it */
+.site-header__inner {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -188,13 +201,80 @@ em { font-style: italic; }
 .view-toggle button:hover,
 .view-toggle button[aria-pressed="true"] { color: var(--c-fg); }
 @media (max-width: 767.98px) {
-  .site-header { flex-wrap: wrap; row-gap: 0; padding-top: 0.5rem; }
+  .site-header__inner { flex-wrap: wrap; row-gap: 0; padding-top: 0.5rem; }
   .view-toggle { order: 3; flex-basis: 100%; }
 }
 /* With JavaScript only one view is shown; without it, both */
 .js:not(.view-gallery) [data-view-panel="gallery"],
 .js.view-gallery [data-view-panel="index"] { display: none; }
 .work { padding-top: clamp(1rem, 0.5rem + 2vw, 3rem); }
+
+/* Phones: menu button + full-screen menu (Figma "Menu Mobile") */
+.menu-button {
+  display: none;
+  position: relative;
+  width: var(--tap);
+  height: var(--tap);
+  margin-right: -0.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--c-fg);
+  cursor: pointer;
+}
+.menu-button__icon,
+.menu-button__icon::before {
+  position: absolute;
+  left: 50%;
+  width: 1.375rem;
+  height: 1px;
+  margin-left: -0.6875rem;
+  background: currentColor;
+  transition: transform var(--dur-ui) var(--ease-out);
+}
+.menu-button__icon { top: calc(50% - 4px); }
+.menu-button__icon::before { content: ""; top: 8px; left: 0; margin-left: 0; }
+.menu-button[aria-expanded="true"] .menu-button__icon { transform: translateY(4px) rotate(45deg); }
+.menu-button[aria-expanded="true"] .menu-button__icon::before { transform: translateY(-8px) rotate(-90deg); }
+
+.mobile-menu {
+  position: fixed;
+  inset: 0;
+  z-index: 45;                              /* under the header, which keeps the close button */
+  overflow-y: auto;
+  padding-top: calc(var(--header-h) + 3rem);
+  background: var(--c-bg);
+}
+.mobile-menu[hidden] { display: none; }
+.mobile-menu__list li { border-bottom: 1px solid var(--c-line); }
+.mobile-menu__link {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-block: 1.75rem;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+  color: var(--c-muted);
+}
+.mobile-menu__link[aria-current] { color: var(--c-fg); }
+.mobile-menu__link .arrow { width: 1.25rem; height: auto; }
+.mobile-menu__contact { margin-top: 5rem; display: grid; gap: 1.25rem; }
+.mobile-menu__contact a { display: inline-flex; min-height: var(--tap); align-items: center; }
+.mobile-menu__contact,
+.mobile-menu__credit { font-size: var(--fs-small); text-transform: uppercase; color: var(--c-muted); }
+.mobile-menu__credit { margin-block: 2.5rem; }
+
+@media (max-width: 767.98px) {
+  .js .site-nav { display: none; }
+  .js .menu-button { display: block; }
+  .menu-open { overflow: hidden; }          /* the page behind does not scroll */
+}
+@media (min-width: 768px) {
+  .mobile-menu { display: none !important; }
+}
 
 /* 6. Footer ---------------------------------------------------------------- */
 .site-footer {
@@ -224,13 +304,12 @@ em { font-style: italic; }
    size, the title grows with a transform (no reflow), and the active row stays
    open when the pointer leaves the list, so nothing jumps around. */
 .index-view {
-  min-height: calc(100svh - var(--header-h));
-  padding-block: clamp(1rem, 0.5rem + 3vw, 4rem) var(--pad);
+  padding-block: clamp(1.5rem, 1rem + 3vw, 4rem) var(--pad);
   align-items: start;
 }
 .index__list { border-top: 1px solid var(--c-line); }
 .index__link {
-  --row-pad: 0.7rem;
+  --row-pad: clamp(0.9rem, 3.2dvh, 2.2rem);  /* airy rows, tighter on short screens */
   display: grid;
   grid-template-columns: 1fr auto;
   grid-template-rows: auto 0fr;              /* roles row closed */
@@ -252,7 +331,7 @@ em { font-style: italic; }
 .index__more { grid-column: 1; min-height: 0; overflow: hidden; }
 .index__roles {
   display: block;
-  padding-top: 0.6rem;
+  padding-top: 0.75rem;
   font-size: var(--fs-small);
   text-transform: uppercase;
   color: var(--c-muted);
@@ -268,7 +347,7 @@ em { font-style: italic; }
 }
 
 /* Active row */
-.index__item.is-active .index__link { --row-pad: 1.25rem; grid-template-rows: auto 1fr; }
+.index__item.is-active .index__link { --row-pad: clamp(1.2rem, 4.2dvh, 2.8rem); grid-template-rows: auto 1fr; }
 .index__item.is-active .index__title { color: var(--c-bright); transform: scale(1.08); }
 .index__item.is-active .index__roles { opacity: 1; transform: none; }
 .index__item.is-active .arrow-slot { opacity: 1; transform: none; }
@@ -763,4 +842,45 @@ em { font-style: italic; }
 .motion-off *::after {
   animation: none !important;
   transition: none !important;
+}
+
+/* 15. Index in one screen (desktop) -------------------------------------------
+   On large screens the Projects page in Index view takes exactly the visible
+   height (100dvh): header + covers + list + footer. If the list ever gets
+   longer than the space (more projects, short window), the list scrolls on its
+   own; keyboard focus scrolls it too. Phones and short windows scroll normally. */
+@media (min-width: 1024px) and (min-height: 600px) {
+  .js:not(.view-gallery) .page-home {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+  }
+  .js:not(.view-gallery) .page-home main {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .js:not(.view-gallery) .page-home .index-view {
+    flex: 1;
+    min-height: 0;
+    grid-template-rows: minmax(0, 1fr);
+    padding-block: clamp(1.5rem, 5dvh, 4.5rem) clamp(1rem, 3dvh, 2.5rem);
+  }
+  .js:not(.view-gallery) .page-home .index {
+    min-height: 0;
+    max-height: 100%;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--c-line) transparent;
+  }
+  .js:not(.view-gallery) .page-home .index-preview { max-height: 100%; }
+  /* Compact footer on this screen: links left, credit right, one line */
+  .js:not(.view-gallery) .page-home .site-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-block: 0.75rem 1.25rem;
+  }
 }
