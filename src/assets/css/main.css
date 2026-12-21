@@ -46,7 +46,7 @@
 
   /* Type scale */
   --fs-display: clamp(2rem, 1.6rem + 1.65vw, 3.375rem);      /* 32 → 54  project titles, more projects */
-  --fs-index: min(clamp(1.5rem, 1rem + 1.6vw, 2.75rem), 6svh); /* 24 → 44  home index (also capped by screen height) */
+  --fs-index: min(clamp(1.125rem, 0.85rem + 1vw, 1.875rem), 5svh); /* 18 → 30  home index and gallery titles */
   --fs-more: clamp(1rem, 0.9rem + 0.4vw, 1.375rem);          /* 16 → 22  more projects */
   --fs-brand: clamp(1rem, 0.89rem + 0.35vw, 1.375rem);        /* 16 → 22  header name */
   --fs-body: clamp(0.875rem, 0.85rem + 0.1vw, 0.9375rem);     /* 14 → 15  running text */
