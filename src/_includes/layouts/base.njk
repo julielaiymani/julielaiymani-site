@@ -115,20 +115,36 @@
           if (back || (kind(location.href) === "home" && fromOther)) restoreScroll();
         });
       }
+      // Where the visitor comes from / goes to. Chrome tells it directly
+      // (Navigation API); Safari doesn't, so the last page and the clicked
+      // link are also noted in sessionStorage.
+      function remember(key, value) { try { store.setItem(key, value); } catch (e) {} }
+      function recall(key) { try { return store.getItem(key); } catch (e) { return null; } }
+      document.addEventListener("click", function (e) {
+        var link = e.target.closest && e.target.closest("a[href]");
+        if (link && link.origin === location.origin) remember("nextUrl", link.href);
+      }, true);
+      window.addEventListener("pagehide", function () { remember("lastUrl", location.href); });
+
       window.addEventListener("pageswap", function (e) {
         saveScroll();
+        remember("lastUrl", location.href);
         if (!e.viewTransition) return;
         if (motionOff) return e.viewTransition.skipTransition();
-        var to = e.activation && e.activation.entry && e.activation.entry.url;
-        if (slideType(location.href, to)) unname();
+        var to = (e.activation && e.activation.entry && e.activation.entry.url) || recall("nextUrl");
+        // Unknown destination (Back in Safari): leaving a rising page, it goes down
+        if (slideType(location.href, to) || (!e.activation && kind(location.href) === "slide")) unname();
       });
       window.addEventListener("pagereveal", function (e) {
         var activation = window.navigation && navigation.activation;
-        var from = activation && activation.from && activation.from.url;
+        var from = (activation && activation.from && activation.from.url) || recall("lastUrl") || document.referrer;
+        if (from && new URL(from, location.href).href === location.href) from = null;   // reload
         var type = slideType(from, location.href);
         root.classList.remove("vt-enter", "vt-leave");
-        var traverse = activation && activation.navigationType === "traverse";
+        var nav = performance.getEntriesByType && performance.getEntriesByType("navigation")[0];
+        var traverse = (activation && activation.navigationType === "traverse") || (nav && nav.type === "back_forward");
         if (traverse || (kind(location.href) === "home" && from && kind(from) !== "home")) restoreScroll();
+        try { store.removeItem("nextUrl"); } catch (err) {}
         if (!e.viewTransition) return;
         if (motionOff) return e.viewTransition.skipTransition();
         root.classList.add("vt-arrival");
