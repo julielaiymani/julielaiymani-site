@@ -1,0 +1,15 @@
+{
+  "name": "julielaiymani-site",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Portfolio of Julie Laiymani — art direction & graphic design",
+  "type": "module",
+  "scripts": {
+    "start": "eleventy --serve --port=8080",
+    "build": "eleventy"
+  },
+  "devDependencies": {
+    "@11ty/eleventy": "3.1.8",
+    "@11ty/eleventy-img": "7.1.1"
+  }
+}

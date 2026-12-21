@@ -1,1 +1,7 @@
 sftp.json
+
+# Eleventy
+node_modules/
+_site/
+.cache/
+.DS_Store

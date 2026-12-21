@@ -1,0 +1,43 @@
+---
+layout: layouts/base.njk
+bodyClass: page-project
+---
+{% set slug = page.fileSlug %}
+<article class="project">
+  <header class="project__head container">
+    <h1 class="project__title">{{ title }}</h1>
+    <div class="project__hero">
+      {% image cover.file | projectAsset(slug), cover.file | baseName, "(min-width: 1440px) 1376px, calc(100vw - 48px)", { class: "project__hero-img", position: cover.position, eager: true } %}
+    </div>
+  </header>
+
+  <section class="project__meta container grid" aria-label="About this project">
+    <div class="project__description">
+      {{ content | safe }}
+    </div>
+    <dl class="meta-list">
+      <div class="meta-list__row">
+        <dt>{{ clientLabel or "Client" }}</dt>
+        <dd>{{ client }}</dd>
+      </div>
+      <div class="meta-list__row">
+        <dt>Roles</dt>
+        <dd>{{ roles | join(", ") }}</dd>
+      </div>
+    </dl>
+  </section>
+
+  <section class="gallery container" aria-label="Project images">
+    {% asyncEach row in gallery %}
+    <div class="gallery__row gallery__row--{{ row.layout or 'full' }}">
+      {% asyncEach file in row.images %}
+      <figure class="gallery__item">
+        {% image file | projectAsset(slug), file | baseName, ("(min-width: 1440px) 680px, (min-width: 768px) 50vw, calc(100vw - 48px)" if row.layout == "pair" else "(min-width: 1440px) 1376px, calc(100vw - 48px)") %}
+      </figure>
+      {% endeach %}
+    </div>
+    {% endeach %}
+  </section>
+</article>
+
+{% include "partials/more-projects.njk" %}

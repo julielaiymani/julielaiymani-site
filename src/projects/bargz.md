@@ -1,0 +1,27 @@
+---
+title: Bargz
+order: 4
+clientLabel: Client
+client: Bargz
+roles:
+  - Art Direction
+  - Cover Design
+
+cover:
+  file: bargz-cover.png
+  position: 50% 38%
+
+home:
+  module: offset
+
+gallery:
+  - layout: full
+    images: [bargz-photo1.png]
+  - layout: pair
+    images: [bargz-photo2.png, bargz-photo3.png]
+  - layout: full
+    images: [bargz-photo4.png]
+  - layout: full
+    images: [bargz-photo5.png]
+---
+Art direction and cover design for Bargz’s *Transition de Phases*. A monochromatic blue staircase translates the idea of transition into a graphic composition.

@@ -1,0 +1,14 @@
+{# Three other projects, in order, never the one being read #}
+<nav class="more container" aria-labelledby="more-title">
+  <h2 id="more-title" class="more__label">More projects</h2>
+  <ul class="more__list">
+    {% for p in collections.projects | otherProjects(page.url, 3) %}
+    <li>
+      <a class="more__link" href="{{ p.url }}">
+        <span class="more__title">{{ p.data.title }}</span>
+        {% include "partials/arrow.njk" %}
+      </a>
+    </li>
+    {% endfor %}
+  </ul>
+</nav>

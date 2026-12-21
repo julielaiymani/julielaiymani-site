@@ -1,0 +1,44 @@
+---
+layout: layouts/base.njk
+bodyClass: page-home
+---
+{# ── Intro: who + what, and the numbered project index ── #}
+<section class="intro container grid" aria-labelledby="intro-statement">
+  <div class="intro__text">
+    <h1 id="intro-statement" class="intro__statement">{{ site.statement }}</h1>
+    <p class="intro__meta">{{ site.location }} — {{ site.availability }}</p>
+  </div>
+
+  <nav class="index" aria-label="Project index">
+    <ol class="index__list">
+      {% for p in collections.projects %}
+      <li>
+        <a class="index__link" href="{{ p.url }}">
+          <span class="index__num">{{ loop.index | pad }}</span>
+          <span class="index__title">{{ p.data.title }}</span>
+          <span class="index__roles">{{ p.data.roles | join(", ") }}</span>
+        </a>
+      </li>
+      {% endfor %}
+    </ol>
+  </nav>
+</section>
+
+{# ── Selected projects: 12-column grid, one module per project (see home.module in each project file) ── #}
+<section id="projects" class="work container grid" aria-label="Selected projects">
+  {% asyncEach p in collections.projects %}
+  {% set module = p.data.home.module or "full" %}
+  <article class="card card--{{ module }}">
+    <a class="card__link" href="{{ p.url }}">
+      <div class="card__media">
+        {# alt is empty: the project title right below already names the link #}
+        {% image p.data.cover.file | projectAsset(p.page.fileSlug), "", ("(min-width: 1440px) 1376px, calc(100vw - 48px)" if module == "full" else "(min-width: 768px) 60vw, calc(100vw - 48px)"), { position: p.data.cover.position, eager: loop.first } %}
+      </div>
+      <div class="card__caption">
+        <h2 class="card__title"><span class="card__num">{{ loop.index | pad }}</span>{{ p.data.title }}</h2>
+        <p class="card__roles">{{ p.data.roles | join(", ") }}</p>
+      </div>
+    </a>
+  </article>
+  {% endeach %}
+</section>

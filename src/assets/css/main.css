@@ -1,0 +1,426 @@
+/* ==========================================================================
+   Julie Laiymani — portfolio
+   1. Fonts        2. Tokens        3. Base         4. Layout (grid)
+   5. Header       6. Footer        7. Home         8. Project
+   9. About       10. Utilities
+   ========================================================================== */
+
+/* 1. Fonts ----------------------------------------------------------------
+   Field Gothic XWide comes from the Adobe Fonts kit linked in base.njk.
+   IBM Plex Mono is self-hosted (SIL Open Font License, see fonts folder). */
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("/assets/fonts/ibm-plex-mono/ibm-plex-mono-latin-300-normal.woff2") format("woff2");
+  font-weight: 300; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("/assets/fonts/ibm-plex-mono/ibm-plex-mono-latin-300-italic.woff2") format("woff2");
+  font-weight: 300; font-style: italic; font-display: swap;
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("/assets/fonts/ibm-plex-mono/ibm-plex-mono-latin-400-normal.woff2") format("woff2");
+  font-weight: 400; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("/assets/fonts/ibm-plex-mono/ibm-plex-mono-latin-400-italic.woff2") format("woff2");
+  font-weight: 400; font-style: italic; font-display: swap;
+}
+
+/* 2. Tokens ---------------------------------------------------------------
+   Values measured in Figma (page "Final"). Fluid sizes go from the mobile
+   frame (393 px) to the desktop frame (1728 px). */
+:root {
+  /* Colours */
+  --c-bg: #0d0d0e;
+  --c-fg: #e7e7e7;
+  --c-muted: rgb(231 231 231 / 0.7);  /* ≈ 8:1 contrast on --c-bg */
+  --c-line: rgb(231 231 231 / 0.15);
+  --c-bright: #ffffff;
+
+  /* Families */
+  --font-display: "field-gothic-xwide", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+
+  /* Type scale */
+  --fs-display: clamp(2rem, 1.6rem + 1.65vw, 3.375rem);      /* 32 → 54  project titles, more projects */
+  --fs-index: clamp(1.25rem, 1.05rem + 0.85vw, 2rem);         /* 20 → 32  home index */
+  --fs-card: clamp(1.125rem, 1rem + 0.5vw, 1.625rem);         /* 18 → 26  home card titles */
+  --fs-brand: clamp(1rem, 0.89rem + 0.35vw, 1.375rem);        /* 16 → 22  header name */
+  --fs-statement: clamp(1.125rem, 1rem + 0.5vw, 1.5rem);      /* 18 → 24  home statement */
+  --fs-body: clamp(0.875rem, 0.85rem + 0.1vw, 0.9375rem);     /* 14 → 15  running text */
+  --fs-small: 0.75rem;                                         /* 12       labels, footer (minimum) */
+
+  /* Spacing */
+  --gutter: clamp(1rem, 0.6rem + 1.4vw, 2rem);                /* 16 → 32  grid gap */
+  --pad: clamp(1.5rem, 1.3rem + 0.6vw, 2rem);                 /* 24 → 32  page side padding */
+  --space-s: 1rem;
+  --space-m: 2rem;                                             /* 32  between images */
+  --space-l: clamp(4rem, 3rem + 3vw, 7.5rem);                  /* 64 → 120 between sections */
+
+  --content-max: 86rem;                                        /* 1376 px */
+  --tap: 2.75rem;                                              /* 44 px minimum touch target */
+}
+
+/* 3. Base ----------------------------------------------------------------- */
+*, *::before, *::after { box-sizing: border-box; }
+* { margin: 0; padding: 0; }
+
+html {
+  background: var(--c-bg);
+  color: var(--c-fg);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  min-height: 100vh;
+  font-family: var(--font-mono);
+  font-size: var(--fs-body);
+  font-weight: 400;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+img, picture, svg { display: block; max-width: 100%; }
+img { height: auto; }
+ul, ol { list-style: none; }
+
+a { color: inherit; text-decoration: none; }
+a:hover { color: var(--c-bright); }
+
+:focus-visible {
+  outline: 2px solid var(--c-fg);
+  outline-offset: 4px;
+}
+
+em { font-style: italic; }
+
+/* 4. Layout ---------------------------------------------------------------- */
+.container {
+  width: min(var(--content-max), 100% - 2 * var(--pad));
+  margin-inline: auto;
+}
+
+/* 12-column grid (desktop); everything spans the full width below 768 px */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--gutter);
+}
+.grid > * { grid-column: 1 / -1; }
+
+/* 5. Header ---------------------------------------------------------------- */
+.site-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-s);
+  min-height: clamp(3.8rem, 3.2rem + 2.6vw, 6.7rem);           /* 61 → 107 */
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  color: var(--c-muted);
+}
+.brand__name {
+  font-family: var(--font-display);
+  font-size: var(--fs-brand);
+  font-weight: 500;
+  letter-spacing: -0.05em;
+  line-height: 1.35;
+}
+.brand__role {
+  font-size: clamp(0.75rem, 0.71rem + 0.13vw, 0.8125rem);    /* 12 → 13 */
+  font-weight: 300;
+  font-style: italic;
+  text-transform: lowercase;
+}
+.brand:hover { color: var(--c-fg); }
+
+.site-nav ul { display: flex; gap: clamp(1rem, 0.4rem + 2.5vw, 4rem); }
+.site-nav a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  min-height: var(--tap);
+  font-size: clamp(0.8125rem, 0.78rem + 0.13vw, 0.9375rem); /* 13 → 15 */
+  text-transform: uppercase;
+  color: var(--c-muted);
+}
+.site-nav a:hover { color: var(--c-fg); }
+/* Active page: a small square, echoing the modular grid */
+.site-nav a.is-active { color: var(--c-fg); }
+.site-nav a.is-active::before {
+  content: "";
+  width: 0.4em;
+  height: 0.4em;
+  background: currentColor;
+}
+
+/* 6. Footer ---------------------------------------------------------------- */
+.site-footer {
+  display: grid;
+  gap: var(--space-m);
+  padding-block: var(--space-l) var(--space-m);
+  font-size: var(--fs-small);
+  text-transform: uppercase;
+  color: var(--c-muted);
+}
+.site-footer__links {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: clamp(2rem, 1rem + 5vw, 7.7rem);                 /* 123 px in Figma */
+}
+.site-footer__links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+}
+.site-footer__links a:hover { color: var(--c-fg); }
+
+/* 7. Home ------------------------------------------------------------------ */
+.intro {
+  row-gap: var(--space-m);
+  padding-block: clamp(2rem, 1rem + 4vw, 6rem) var(--space-l);
+  align-items: start;
+}
+.intro__statement {
+  font-family: var(--font-mono);
+  font-size: var(--fs-statement);
+  font-weight: 300;
+  line-height: 1.4;
+  max-width: 30ch;
+}
+.intro__meta {
+  margin-top: var(--space-s);
+  font-size: var(--fs-small);
+  text-transform: uppercase;
+  color: var(--c-muted);
+}
+
+.index__list { border-top: 1px solid var(--c-line); }
+.index__link {
+  display: grid;
+  grid-template-columns: 3ch 1fr;
+  align-items: baseline;
+  column-gap: var(--space-s);
+  padding-block: 0.75rem;
+  border-bottom: 1px solid var(--c-line);
+}
+.index__num { font-size: var(--fs-small); color: var(--c-muted); }
+.index__title {
+  font-family: var(--font-display);
+  font-size: var(--fs-index);
+  font-weight: 500;
+  letter-spacing: -0.05em;
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+.index__roles {
+  grid-column: 2;
+  font-size: var(--fs-small);
+  text-transform: uppercase;
+  color: var(--c-muted);
+}
+.index__link:hover .index__title { color: var(--c-bright); }
+
+.work { row-gap: clamp(3rem, 2rem + 3vw, 5rem); }
+
+.card__link { display: block; }
+.card__media {
+  overflow: hidden;
+  background: #000;
+}
+.card__media img { width: 100%; }
+.card__caption { padding-top: var(--space-m); }
+.card__title {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  font-family: var(--font-display);
+  font-size: var(--fs-card);
+  font-weight: 500;
+  letter-spacing: -0.05em;
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+.card__num {
+  font-family: var(--font-mono);
+  font-size: var(--fs-small);
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--c-muted);
+}
+.card__roles {
+  margin-top: 0.75rem;
+  font-size: var(--fs-small);
+  text-transform: uppercase;
+}
+.card__link:hover .card__title { color: var(--c-bright); }
+
+/* 8. Project --------------------------------------------------------------- */
+.project__head { padding-top: clamp(1.5rem, 1rem + 2vw, 3.5rem); }
+.project__title {
+  font-family: var(--font-display);
+  font-size: var(--fs-display);
+  font-weight: 500;
+  letter-spacing: -0.05em;
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+.project__hero { margin-top: var(--space-m); background: #000; overflow: hidden; }
+.project__hero img { width: 100%; }
+
+.project__meta {
+  row-gap: var(--space-m);
+  padding-block: var(--space-l);
+}
+.project__description p { max-width: 42rem; }
+.project__description p + p { margin-top: 1em; }
+
+/* Label / value rows separated by thin lines (project meta and About) */
+.meta-list__row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-s);
+  padding-bottom: 1.5rem;
+  margin-bottom: 1.5rem;
+  border-bottom: 1px solid var(--c-line);
+}
+.meta-list dt { text-transform: uppercase; flex: none; }
+.meta-list dd { text-transform: uppercase; text-align: right; max-width: 26rem; }
+.meta-list a:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+
+.gallery { display: grid; gap: var(--space-m); }
+.gallery__row { display: grid; gap: var(--space-m); }
+.gallery__item img { width: 100%; }
+
+.more {
+  padding-block: var(--space-l) 0;
+}
+.more__label {
+  padding-top: var(--space-m);
+  border-top: 1px solid var(--c-line);
+  font-size: 1rem;
+  font-weight: 400;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.more__list { margin-top: var(--space-m); }
+.more__link {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-s);
+  padding-block: 0.5rem;
+  color: var(--c-muted);
+}
+.more__title {
+  font-family: var(--font-display);
+  font-size: var(--fs-display);
+  font-weight: 500;
+  letter-spacing: -0.05em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+.more__link .arrow { flex: none; width: clamp(1rem, 0.8rem + 0.8vw, 1.5rem); height: auto; }
+.more__link:hover { color: var(--c-bright); }
+
+/* 9. About ----------------------------------------------------------------- */
+.about {
+  row-gap: var(--space-l);
+  padding-block: clamp(2rem, 1rem + 4vw, 6rem) 0;
+}
+.about__text { font-weight: 300; max-width: 41rem; }
+.about__text p + p { margin-top: 1.5em; }
+.about__text a:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+.about__meta { margin-top: var(--space-l); font-weight: 300; }
+.about__portrait img,
+.about__portrait .img-missing {
+  width: clamp(10rem, 6rem + 12vw, 18.5rem);                  /* 160 → 296 */
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 50%;
+  filter: grayscale(1);
+}
+
+/* 10. Utilities ------------------------------------------------------------ */
+.visually-hidden {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.skip-link {
+  position: absolute;
+  left: var(--pad);
+  top: -100%;
+  z-index: 10;
+  padding: 0.75rem 1rem;
+  background: var(--c-fg);
+  color: var(--c-bg);
+}
+.skip-link:focus { top: 0.5rem; }
+
+/* Placeholder shown when an image file is not in the folder yet */
+.img-missing {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 9;
+  border: 1px dashed var(--c-line);
+  font-size: var(--fs-small);
+  color: var(--c-muted);
+}
+
+/* Responsive: tablet and desktop ------------------------------------------- */
+@media (min-width: 768px) {
+  /* Home intro: statement left, index right */
+  .intro__text { grid-column: 1 / span 5; }
+  .index { grid-column: 7 / -1; }
+  .index__link { grid-template-columns: 3ch auto 1fr; }
+  .index__title { white-space: nowrap; }
+  .index__roles { grid-column: auto; text-align: right; }
+
+  /* Home modules — cropped to a fixed ratio on larger screens */
+  .card__media picture,
+  .card__media img { width: 100%; height: 100%; object-fit: cover; }
+  .card--full      { grid-column: 1 / -1; }
+  .card--full .card__media { aspect-ratio: 16 / 9; }
+  .card--portrait  { grid-column: 1 / span 5; }
+  .card--portrait .card__media { aspect-ratio: 4 / 5; }
+  .card--landscape { grid-column: 6 / -1; align-self: end; }
+  .card--landscape .card__media { aspect-ratio: 16 / 10; }
+  .card--offset    { grid-column: 5 / -1; }
+  .card--offset .card__media { aspect-ratio: 16 / 10; }
+
+  /* Project page */
+  .project__hero { aspect-ratio: 1376 / 812; }
+  .project__hero picture,
+  .project__hero img { width: 100%; height: 100%; object-fit: cover; }
+  .project__description { grid-column: 1 / span 6; }
+  .project__meta .meta-list { grid-column: 8 / -1; }
+
+  .gallery__row--pair  { grid-template-columns: 1fr 1fr; align-items: start; }
+  .gallery__row--inset { padding-inline: calc(100% / 12); }
+
+  /* About */
+  .about__content  { grid-column: 1 / span 7; }
+  .about__portrait { grid-column: 9 / -1; align-self: start; margin-top: clamp(0rem, -2rem + 6vw, 4.6rem); }
+}
+
+@media (max-width: 767.98px) {
+  .meta-list__row { flex-direction: column; gap: 0.25rem; }
+  .meta-list dd { text-align: left; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
