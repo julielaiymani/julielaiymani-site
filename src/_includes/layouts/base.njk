@@ -20,6 +20,8 @@
   {# IBM Plex Mono (self-hosted, SIL Open Font License) #}
   <link rel="preload" href="/assets/fonts/ibm-plex-mono/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/css/main.css">
+  {# First paint waits for the whole page frame (scroll position restored before it shows) #}
+  <link rel="expect" href="#site-footer" blocking="render">
 
   {# Projects that open with the "page rises from the bottom" transition (pageTransition: slide) #}
   {% set slideSlugs = [] %}
@@ -79,31 +81,48 @@
           el.style.viewTransitionName = "none";
         });
       }
-      function saveHomeScroll() {
-        if (kind(location.href) !== "home") return;
+      // Scroll positions. Only <main> scrolls (the header and footer stay put),
+      // so its position is saved when leaving a page and set again on return:
+      // Back / Forward on any page, and any way back to the Index / Gallery.
+      function viewName() {
+        return root.classList.contains("view-gallery") ? "gallery" : "index";
+      }
+      function saveScroll() {
+        var main = document.querySelector("main");
         var list = document.querySelector(".index");
+        if (!main) return;
         try {
-          store.setItem("homeScroll", JSON.stringify({
-            view: root.classList.contains("view-gallery") ? "gallery" : "index",
-            y: window.scrollY,
+          store.setItem("scroll:" + location.pathname, JSON.stringify({
+            view: viewName(),
+            y: main.scrollTop,
             list: list ? list.scrollTop : 0
           }));
         } catch (e) {}
       }
-      // Back on the Index / Gallery: same view, same scroll position
-      function restoreHomeScroll() {
+      function restoreScroll() {
         try {
-          var saved = JSON.parse(store.getItem("homeScroll") || "null");
-          var view = root.classList.contains("view-gallery") ? "gallery" : "index";
-          if (!saved || saved.view !== view) return;
-          window.scrollTo(0, saved.y);
+          var saved = JSON.parse(store.getItem("scroll:" + location.pathname) || "null");
+          var main = document.querySelector("main");
+          if (!saved || !main) return;
+          if (kind(location.href) === "home" && saved.view !== viewName()) return;
+          main.scrollTop = saved.y;
           var list = document.querySelector(".index");
           if (list) list.scrollTop = saved.list;
         } catch (e) {}
       }
 
+      window.addEventListener("pagehide", saveScroll);
+      // Browsers without page transition events: restore once the page is parsed
+      if (!("onpagereveal" in window)) {
+        document.addEventListener("DOMContentLoaded", function () {
+          var nav = performance.getEntriesByType && performance.getEntriesByType("navigation")[0];
+          var back = nav && nav.type === "back_forward";
+          var fromOther = document.referrer && kind(document.referrer) !== "home" && new URL(document.referrer).origin === location.origin;
+          if (back || (kind(location.href) === "home" && fromOther)) restoreScroll();
+        });
+      }
       window.addEventListener("pageswap", function (e) {
-        saveHomeScroll();
+        saveScroll();
         if (!e.viewTransition) return;
         if (motionOff) return e.viewTransition.skipTransition();
         var to = e.activation && e.activation.entry && e.activation.entry.url;
@@ -114,7 +133,8 @@
         var from = activation && activation.from && activation.from.url;
         var type = slideType(from, location.href);
         root.classList.remove("vt-enter", "vt-leave");
-        if (kind(location.href) === "home" && from && kind(from) !== "home") restoreHomeScroll();
+        var traverse = activation && activation.navigationType === "traverse";
+        if (traverse || (kind(location.href) === "home" && from && kind(from) !== "home")) restoreScroll();
         if (!e.viewTransition) return;
         if (motionOff) return e.viewTransition.skipTransition();
         root.classList.add("vt-arrival");
@@ -150,7 +170,6 @@
       <div class="about-overlay__content">
         {% include "partials/about-content.njk" %}
       </div>
-      {% include "partials/footer.njk" %}
     </div>
   </div>
   {% endif %}

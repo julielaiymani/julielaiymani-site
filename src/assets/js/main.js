@@ -237,7 +237,7 @@ function initViewToggle() {
 
   buttons.forEach((b) => b.addEventListener("click", () => {
     apply(b.dataset.view);
-    window.scrollTo({ top: 0 });
+    document.querySelector("main")?.scrollTo({ top: 0 });
   }));
   apply(root.classList.contains("view-gallery") ? "gallery" : "index");
   toggle.hidden = false;
@@ -258,7 +258,7 @@ function initMenu() {
     button.setAttribute("aria-expanded", String(open));
     label.textContent = open ? "Close menu" : "Open menu";
     root.classList.toggle("menu-open", open);
-    document.querySelectorAll("main, .site-footer").forEach((el) => (el.inert = open));
+    document.querySelectorAll("main").forEach((el) => (el.inert = open));
     if (open) menu.querySelector("a")?.focus();
   };
 
@@ -287,17 +287,33 @@ function initAboutOverlay() {
   const closeButton = overlay.querySelector("[data-about-close]");
   const aboutLinks = [...document.querySelectorAll('a[href="/about/"]')].filter((a) => !overlay.contains(a));
   const navLinks = [...document.querySelectorAll(".site-nav a")];
-  const background = [...document.querySelectorAll("body > main, body > .site-footer")];
+  const main = document.querySelector("body > main");
+  const footer = document.querySelector("body > .site-footer");
   const isHome = location.pathname === "/";
   const pageTitle = document.title;
   const activeBefore = navLinks.map((a) => [a, a.classList.contains("is-active"), a.getAttribute("aria-current")]);
   let lastFocus = null;
 
   const isOpen = () => root.classList.contains("about-open");
-  // Scroll reached underneath while About is open: kept when it closes (the
-  // browser would otherwise jump back to where the page was when it opened)
-  let scrollUnder = 0;
-  window.addEventListener("scroll", () => { if (isOpen()) scrollUnder = window.scrollY; }, { passive: true });
+  // The page underneath keeps scrolling: the wheel (and a swipe, when About
+  // itself has nothing to scroll) is passed on to <main>, which stays inert
+  // otherwise (no clicks, no focus).
+  const overlayScrolls = () => overlay.scrollHeight > overlay.clientHeight + 1;
+  const scrollUnder = (dy) => main?.scrollBy({ top: dy, behavior: "instant" });
+  document.addEventListener("wheel", (event) => {
+    if (!isOpen()) return;
+    if (overlay.contains(event.target) && overlayScrolls()) return;   // About scrolls first (small screens)
+    const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? window.innerHeight : 1;
+    scrollUnder(event.deltaY * unit);
+  }, { passive: true });
+  let touchY = null;
+  overlay.addEventListener("touchstart", (event) => { touchY = event.touches[0].clientY; }, { passive: true });
+  overlay.addEventListener("touchmove", (event) => {
+    if (!isOpen() || overlayScrolls() || touchY === null) return;
+    const y = event.touches[0].clientY;
+    scrollUnder(touchY - y);
+    touchY = y;
+  }, { passive: true });
 
   const setNav = (open) => {
     activeBefore.forEach(([a, wasActive, current]) => {
@@ -315,11 +331,10 @@ function initAboutOverlay() {
     // Starts under the header, whatever its real height (two rows on phones)
     const header = document.querySelector(".site-header");
     if (header) overlay.style.setProperty("--overlay-top", `${header.offsetHeight}px`);
-    scrollUnder = window.scrollY;
-    history.scrollRestoration = "manual";
+    if (footer) overlay.style.setProperty("--overlay-bottom", `${footer.offsetHeight}px`);
     root.classList.add("about-open");
     overlay.inert = false;
-    background.forEach((el) => (el.inert = true));
+    if (main) main.inert = true;
     setNav(true);
     document.title = overlay.dataset.aboutTitle;
     closeButton.focus({ preventScroll: true });
@@ -328,13 +343,8 @@ function initAboutOverlay() {
   const hide = () => {
     if (!isOpen()) return;
     root.classList.remove("about-open");
-    window.scrollTo(0, scrollUnder);
-    requestAnimationFrame(() => {
-      window.scrollTo(0, scrollUnder);
-      history.scrollRestoration = "auto";
-    });
     overlay.inert = true;
-    background.forEach((el) => (el.inert = false));
+    if (main) main.inert = false;
     setNav(false);
     document.title = pageTitle;
     lastFocus?.focus?.({ preventScroll: true });
