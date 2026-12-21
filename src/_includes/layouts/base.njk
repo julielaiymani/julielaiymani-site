@@ -3,7 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>{% if title %}{{ title }} — {{ site.name }}{% else %}{{ site.title }}{% endif %}</title>
+  {# Tab title: the name first. Before: {% raw %}{% if title %}{{ title }} — {{ site.name }}{% else %}{{ site.title }}{% endif %}{% endraw %} #}
+  <title>{% if title %}{{ site.name }} — {{ title }}{% else %}{{ site.name }}{% endif %}</title>
   <meta name="description" content="{{ description or site.description }}">
   <link rel="canonical" href="{{ site.url }}{{ page.url }}">
   <meta property="og:type" content="website">
@@ -251,7 +252,7 @@
      so the browser's Back button closes it. A click or tap outside the links,
      Escape, or About again closes it (main.js). Without JavaScript the link
      simply opens the About page. #}
-  <div class="about-overlay" id="about-overlay" role="dialog" aria-labelledby="about-overlay-title" tabindex="-1" inert data-about-overlay data-about-title="About — {{ site.name }}">
+  <div class="about-overlay" id="about-overlay" role="dialog" aria-labelledby="about-overlay-title" tabindex="-1" inert data-about-overlay data-about-title="{{ site.name }} — About">
     <div class="about-overlay__inner">
       {# Empty: keeps the room of the former Close button, so the layout doesn't move #}
       <div class="about-overlay__bar container" aria-hidden="true"></div>

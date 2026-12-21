@@ -58,31 +58,53 @@ function initVideos() {
 }
 
 /* 3. Text scramble on short labels ------------------------------------------
-   Characters shuffle, then resolve from left to right (mono font: no width jump).
+   Characters shuffle, then resolve from left to right, in 350 ms (header nav
+   and footer links, e-mail included). The labels are no longer in a mono font:
+   the link keeps its resting width during the shuffle (no width jump), and a
+   random character follows the case of the one it replaces. Off with "Reduce
+   motion" and on touch screens.
    The real label is kept in aria-label so screen readers never hear the noise. */
 function initScramble() {
   if (reduceMotion.matches || !finePointer.matches) return;
-  const glyphs = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/_-·";
-  const duration = 360;
+  const upper = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/_-·";
+  const lower = "abcdefghijklmnopqrstuvwxyz0123456789/_-·";
+  const duration = 350;                       // before: 360
 
   document.querySelectorAll("[data-scramble]").forEach((el) => {
     const label = el.textContent.trim();
     el.setAttribute("aria-label", label);
     let frame = 0;
+    const lock = () => {
+      if (el.style.width) return;
+      el.style.width = `${el.getBoundingClientRect().width}px`;
+      el.style.whiteSpace = "nowrap";
+      el.style.overflow = "hidden";
+    };
+    const unlock = () => {
+      el.style.width = "";
+      el.style.whiteSpace = "";
+      el.style.overflow = "";
+    };
+    const random = (char) => {
+      const set = char === char.toLowerCase() && char !== char.toUpperCase() ? lower : upper;
+      return set[(Math.random() * set.length) | 0];
+    };
 
     el.addEventListener("pointerenter", () => {
       cancelAnimationFrame(frame);
+      lock();
       const start = performance.now();
       const tick = (now) => {
         const progress = Math.min((now - start) / duration, 1);
         const settled = Math.floor(progress * label.length);
         el.textContent = [...label]
-          .map((char, i) =>
-            i < settled || char === " " ? char : glyphs[(Math.random() * glyphs.length) | 0]
-          )
+          .map((char, i) => (i < settled || char === " " ? char : random(char)))
           .join("");
         if (progress < 1) frame = requestAnimationFrame(tick);
-        else el.textContent = label;
+        else {
+          el.textContent = label;
+          unlock();
+        }
       };
       frame = requestAnimationFrame(tick);
     });
