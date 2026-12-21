@@ -1,14 +1,14 @@
 {# Site header: name + role on the left, main navigation on the right #}
 {% set isProject = "project" in (tags or []) %}
-<header class="site-header container">
+<header class="site-header container" data-enter>
   <a class="brand" href="/">
     <span class="brand__name">{{ site.name }}</span>
     <span class="brand__role">{{ site.role }}</span>
   </a>
   <nav class="site-nav" aria-label="Main">
     <ul>
-      <li><a href="/#projects"{% if isProject %} class="is-active" aria-current="true"{% endif %}>Projects</a></li>
-      <li><a href="/about/"{% if page.url == "/about/" %} class="is-active" aria-current="page"{% endif %}>About</a></li>
+      <li><a href="/#projects" data-scramble{% if isProject %} class="is-active" aria-current="true"{% endif %}>Projects</a></li>
+      <li><a href="/about/" data-scramble{% if page.url == "/about/" %} class="is-active" aria-current="page"{% endif %}>About</a></li>
     </ul>
   </nav>
 </header>

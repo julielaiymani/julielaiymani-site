@@ -74,6 +74,35 @@ disponible à l'adresse `/mon-projet/`.
 Si une image indiquée dans un fichier n'existe pas encore, le site affiche un cadre en pointillés
 avec le nom du fichier attendu, au lieu de planter.
 
+## Vidéos et animations
+
+**Vidéos du site** : les fichiers originaux restent dans `assets/projects/<projet>/`. Le site
+utilise des versions allégées (sans son, H.264) dans `assets/projects/<projet>/web/`, chacune
+avec une image fixe du même nom en `.jpg` (affichée avant la lecture ou si la vidéo est coupée).
+
+- **Cover animée** : dans le fichier projet, sous `cover:` ajoute
+  ```yaml
+  coverVideo:
+    file: web/coralium-video-logo.mp4
+    fit: cover      # cover = remplit le cadre, contain = vidéo entière sur fond noir
+  ```
+- **Vidéo dans la galerie** : une ligne de galerie avec un `.mp4` à la place d'une image :
+  `- layout: full` / `images: [web/coralium-video-posters.mp4]`.
+- Pour créer une nouvelle version web depuis un original (avec ffmpeg) :
+  `ffmpeg -i original.mp4 -an -vf scale=1600:-2 -c:v libx264 -crf 25 -movflags +faststart web/nom.mp4`
+  puis l'image fixe : `ffmpeg -ss 1 -i web/nom.mp4 -frames:v 1 -q:v 3 web/nom.jpg`.
+
+Les vidéos sont muettes, ne jouent que lorsqu'elles sont à l'écran, ont un bouton Pause, et
+restent à l'arrêt (image fixe) si l'ordinateur demande de réduire les animations.
+
+**Comparer avec et sans vidéos** : en local uniquement, un bouton « Videos: on/off » en bas à
+droite coupe toutes les vidéos (le choix est mémorisé). Il n'apparaît pas sur le site en ligne.
+
+**Animations** : toutes dans la section 12 de `src/assets/css/main.css` (durées et courbes dans
+les variables `--dur-*` et `--ease-*` en haut du fichier) et dans `src/assets/js/main.js`.
+Les transitions entre pages fonctionnent dans Chrome et Safari récents ; ailleurs, la page change
+normalement.
+
 ## Typographies
 
 - **Field Gothic No.83 Med XWide** : chargée depuis le kit Adobe Fonts `dpm0vji`

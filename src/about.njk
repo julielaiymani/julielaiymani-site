@@ -10,7 +10,7 @@ bodyClass: page-about
     <div class="about__text">
       <p>Julie Laiymani is an art director and graphic designer based in Paris. She builds visual identities and graphic systems for artists, labels, collectives and brands, with a focus on music and culture.</p>
       <p>Her work begins with a concept and takes shape through typography, structure and rhythm. She is also part of 129 BPM, an electronic music collective.</p>
-      <p>{{ site.availability }}. For project inquiries, email <a href="mailto:{{ site.email }}"><em>{{ site.email }}</em></a>.</p>
+      <p>{{ site.availability }}. For project inquiries, email <a class="link-line" href="mailto:{{ site.email }}"><em>{{ site.email }}</em></a>.</p>
     </div>
 
     <dl class="meta-list about__meta">
@@ -20,13 +20,13 @@ bodyClass: page-about
       </div>
       <div class="meta-list__row">
         <dt>Elsewhere</dt>
-        <dd><a href="{{ site.instagram.url }}" rel="noopener">Instagram, {{ site.instagram.handle }}</a></dd>
+        <dd><a class="link-line" href="{{ site.instagram.url }}" rel="noopener">Instagram, {{ site.instagram.handle }}</a></dd>
       </div>
     </dl>
   </div>
 
   <div class="about__portrait">
-    {# Portrait: add the file at assets/about/portrait.jpg — a placeholder is shown until then #}
-    {% image "assets/about/portrait.jpg", "Portrait of Julie Laiymani", "(min-width: 768px) 296px, 160px", { class: "about__portrait-img" } %}
+    {# Portrait: assets/images/portrait.jpg (replace the file to change the photo) #}
+    {% image "assets/images/portrait.jpg", "Portrait of Julie Laiymani", "(min-width: 768px) 296px, 160px", { class: "about__portrait-img" } %}
   </div>
 </section>

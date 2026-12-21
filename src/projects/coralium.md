@@ -12,6 +12,10 @@ cover:
   file: coralium-cover.jpg
   position: 50% 55%
 
+coverVideo:
+  file: web/coralium-video-logo.mp4
+  fit: cover
+
 home:
   module: full
 
@@ -20,6 +24,8 @@ gallery:
     images: [coralium-photo1.png]
   - layout: full
     images: [coralium-photo2.png]
+  - layout: full
+    images: [web/coralium-video-posters.mp4]   # video: muted, loops, can be paused
   - layout: full
     images: [coralium-photo3.png]
   - layout: full

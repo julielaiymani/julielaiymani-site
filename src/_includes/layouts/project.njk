@@ -5,13 +5,15 @@ bodyClass: page-project
 {% set slug = page.fileSlug %}
 <article class="project">
   <header class="project__head container">
-    <h1 class="project__title">{{ title }}</h1>
-    <div class="project__hero">
+    {# The title comes first for screen readers; CSS places it under the cover #}
+    <h1 class="project__title"><span style="view-transition-name: title-{{ slug }}">{{ title }}</span></h1>
+    <div class="project__hero" data-reveal style="view-transition-name: media-{{ slug }}">
       {% image cover.file | projectAsset(slug), cover.file | baseName, "(min-width: 1440px) 1376px, calc(100vw - 48px)", { class: "project__hero-img", position: cover.position, eager: true } %}
+      {% if coverVideo %}{% video coverVideo.file | projectAsset(slug), title + " — animated cover", { fit: coverVideo.fit, position: cover.position } %}{% endif %}
     </div>
   </header>
 
-  <section class="project__meta container grid" aria-label="About this project">
+  <section class="project__meta container grid" aria-label="About this project" data-reveal-text>
     <div class="project__description">
       {{ content | safe }}
     </div>
@@ -27,17 +29,25 @@ bodyClass: page-project
     </dl>
   </section>
 
-  <section class="gallery container" aria-label="Project images">
+  <section class="gallery container" aria-label="Project images" data-gallery>
     {% asyncEach row in gallery %}
-    <div class="gallery__row gallery__row--{{ row.layout or 'full' }}">
+    {% set rowHasVideo = (row.images | first) | isVideo %}
+    <div class="gallery__row gallery__row--{{ row.layout or 'full' }}{% if rowHasVideo %} gallery__row--video{% endif %}">
       {% asyncEach file in row.images %}
-      <figure class="gallery__item">
-        {% image file | projectAsset(slug), file | baseName, ("(min-width: 1440px) 680px, (min-width: 768px) 50vw, calc(100vw - 48px)" if row.layout == "pair" else "(min-width: 1440px) 1376px, calc(100vw - 48px)") %}
+      <figure class="gallery__item" data-reveal data-count>
+        {% if file | isVideo %}
+          {% video file | projectAsset(slug), file | baseName %}
+        {% else %}
+          {% image file | projectAsset(slug), file | baseName, ("(min-width: 1440px) 680px, (min-width: 768px) 50vw, calc(100vw - 48px)" if row.layout == "pair" else "(min-width: 1440px) 1376px, calc(100vw - 48px)") %}
+        {% endif %}
       </figure>
       {% endeach %}
     </div>
     {% endeach %}
   </section>
+
+  {# Position in the gallery, e.g. "03 / 09" (decorative) #}
+  <p class="gallery-counter" aria-hidden="true" data-counter><span data-counter-current>01</span> / <span data-counter-total></span></p>
 </article>
 
 {% include "partials/more-projects.njk" %}

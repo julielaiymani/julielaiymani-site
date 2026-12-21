@@ -55,11 +55,40 @@ async function imageShortcode(src, alt = "", sizes = "100vw", options = {}) {
   return Image.generateHTML(metadata, attributes);
 }
 
+/**
+ * {% video src, label, options %}
+ * src      path from the repository root to a web-ready MP4 (see assets/projects/<project>/web/)
+ *          A poster image with the same name and .jpg extension is used while loading,
+ *          when motion is reduced, or when the video cannot play.
+ * label    short description for screen readers
+ * options  { fit: "cover" | "contain", position, class }
+ *
+ * Videos are muted, never play sound, and only start when visible (see main.js).
+ * A Pause/Play button is always available (WCAG 2.2.2).
+ */
+function videoShortcode(src, label = "", options = {}) {
+  const { fit = "cover", position = "", class: className = "" } = options;
+  if (!fs.existsSync(src)) {
+    return `<div class="img-missing" role="img" aria-label="${escapeAttr(label)}"><span>${escapeAttr(path.basename(src))}</span></div>`;
+  }
+  const url = "/" + src;
+  const poster = url.replace(/\.mp4$/, ".jpg");
+  const style = `object-fit: ${fit};${position ? ` object-position: ${position};` : ""}`;
+  return `<div class="media-video ${escapeAttr(className)}" data-video>
+  <video class="media-video__el" muted loop playsinline preload="none" poster="${escapeAttr(poster)}" aria-label="${escapeAttr(label)}" style="${style}">
+    <source src="${escapeAttr(url)}" type="video/mp4">
+  </video>
+  <button class="video-toggle" type="button" aria-pressed="false" hidden>Pause</button>
+</div>`;
+}
+
 export default function (eleventyConfig) {
   // Static files copied as they are
   eleventyConfig.addPassthroughCopy({ "src/assets/fonts": "assets/fonts" });
   eleventyConfig.addPassthroughCopy({ "src/assets/css": "assets/css" });
   eleventyConfig.addPassthroughCopy({ "src/assets/js": "assets/js" });
+  eleventyConfig.addPassthroughCopy({ "src/assets/favicon": "assets/favicon" });
+  eleventyConfig.addPassthroughCopy("assets/projects/*/web"); // web-ready videos + posters
   eleventyConfig.addPassthroughCopy("CNAME"); // custom domain for GitHub Pages
 
   // Rebuild when CSS/JS or a project image changes
@@ -67,6 +96,10 @@ export default function (eleventyConfig) {
   eleventyConfig.addWatchTarget("assets/projects/");
 
   eleventyConfig.addAsyncShortcode("image", imageShortcode);
+  eleventyConfig.addShortcode("video", videoShortcode);
+
+  // True when a gallery file is a video
+  eleventyConfig.addFilter("isVideo", (file) => /\.mp4$/i.test(file));
 
   // Path of a file inside a project's image folder
   eleventyConfig.addFilter("projectAsset", (file, slug) => `assets/projects/${slug}/${file}`);

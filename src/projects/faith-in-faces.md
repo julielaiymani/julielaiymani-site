@@ -17,6 +17,12 @@ cover:
   file: faith-in-faces-cover.jpg
   position: 50% 50%           # framing when the image is cropped (x y)
 
+# Optional animated cover (web-ready file in the "web" folder).
+# Shown on the Home card and at the top of the project page.
+coverVideo:
+  file: web/faith-in-faces-video-covers.mp4
+  fit: contain                # contain = whole video visible on black, cover = fills the frame
+
 home:
   module: full                # full | portrait | landscape | offset
 

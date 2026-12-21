@@ -11,6 +11,8 @@
   <meta property="og:url" content="{{ site.url }}{{ page.url }}">
   {# Not indexed while the redesign is in progress #}
   <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon/favicon-32.png">
+  <link rel="apple-touch-icon" href="/assets/favicon/apple-touch-icon.png">
 
   {# Field Gothic (Adobe Fonts kit) #}
   <link rel="preconnect" href="https://use.typekit.net" crossorigin>
@@ -18,6 +20,17 @@
   {# IBM Plex Mono (self-hosted, SIL Open Font License) #}
   <link rel="preload" href="/assets/fonts/ibm-plex-mono/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/css/main.css">
+
+  <script>
+    // Runs before the first paint: enables JS-only styles, and skips the
+    // load animation when the page arrives through a view transition.
+    document.documentElement.classList.add("js");
+    if (localStorage.getItem("videos") === "off") document.documentElement.classList.add("videos-off");
+    window.addEventListener("pagereveal", function (e) {
+      if (e.viewTransition) document.documentElement.classList.add("vt-arrival");
+    });
+  </script>
+  <script type="module" src="/assets/js/main.js"></script>
 </head>
 <body class="{{ bodyClass }}">
   <a class="skip-link" href="#main">Skip to content</a>
