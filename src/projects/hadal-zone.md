@@ -12,8 +12,6 @@ cover:
   file: hadal-zone-cover.png
   position: 50% 30%
 
-home:
-  module: portrait
 
 gallery:
   - layout: full

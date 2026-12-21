@@ -16,8 +16,6 @@ coverVideo:
   file: web/coralium-video-logo.mp4
   fit: cover
 
-home:
-  module: full
 
 gallery:
   - layout: full

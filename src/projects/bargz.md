@@ -11,8 +11,6 @@ cover:
   file: bargz-cover.png
   position: 50% 38%
 
-home:
-  module: offset
 
 gallery:
   - layout: full

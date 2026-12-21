@@ -61,8 +61,7 @@ une ligne dans `gallery:` à l'endroit voulu :
 modifie `position:` sous `cover:`. Le premier chiffre est horizontal, le second vertical
 (`50% 0%` = haut, `50% 100%` = bas).
 
-**Changer le module d'un projet sur la Home** : `home: module:` accepte `full`, `portrait`,
-`landscape` (à placer juste après un `portrait`), `offset` ou `square`. Pour un cadre carré partout (Home et page projet), ajoute `ratio: 1 / 1` sous `cover:`.
+**Gallery de la Home** : deux colonnes de cadres carrés, la colonne de droite décalée vers le bas. L'image utilisée est `preview:` si elle existe, sinon la cover (recadrée au centre, ou selon `position:`). Pour un cadre carré en haut de la page projet, ajoute `ratio: 1 / 1` sous `cover:`.
 
 **Ajouter un projet** : duplique un fichier de `src/projects/`, renomme-le
 (par exemple `mon-projet.md`), crée le dossier `assets/projects/mon-projet/` avec
@@ -98,7 +97,7 @@ du visiteur demande de réduire les animations.
 
 **Home, Index / Gallery** : la Home s'ouvre sur l'Index (liste à la taille de l'écran) ; les
 boutons « Index » et « Gallery » dans l'en-tête basculent vers la grille de projets. Le choix
-est gardé pendant la visite. Les modules de la grille se règlent toujours avec `home: module:`.
+est gardé pendant la visite.
 
 **Aperçu dans l'index de la Home** : par défaut c'est la cover. Pour une autre image (par exemple
 un recadrage vertical), ajoute dans le fichier projet :

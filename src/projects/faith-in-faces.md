@@ -24,8 +24,6 @@ coverVideo:
   file: web/faith-in-faces-video-covers.mp4
   fit: cover                  # cover = fills the frame (cropped), contain = whole video on black
 
-home:
-  module: square              # full | square | portrait | landscape | offset
 
 # Gallery, in the order of your Figma template.
 # layout: full (12 columns) | pair (2 images side by side) | inset (centered, narrower)

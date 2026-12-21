@@ -11,12 +11,10 @@ cover:
   file: koolsa-cover.png
   position: 50% 50%
 
-# Vertical crop (copy of the cover, rotated) for the Home index preview
+# Vertical crop (copy of the cover, rotated) for the Home: index preview and Gallery frame
 preview:
   file: koolsa-cover-vertical.jpg
 
-home:
-  module: landscape
 
 gallery:
   - layout: full

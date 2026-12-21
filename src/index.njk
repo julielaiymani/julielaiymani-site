@@ -31,15 +31,15 @@ bodyClass: page-home
   </nav>
 </section>
 
-{# ── View 2, Gallery: 12-column grid, one module per project (home.module in each project file) ── #}
-<section id="projects" class="work container grid" aria-label="Project gallery" data-view-panel="gallery">
+{# ── View 2, Gallery: two even columns of square frames, the right one set lower ── #}
+<section id="projects" class="work container" aria-label="Project gallery" data-view-panel="gallery">
   {% asyncEach p in collections.projects %}
-  {% set module = p.data.home.module or "full" %}
   {% set slug = p.page.fileSlug %}
-  <article class="card card--{{ module }}">
-    <div class="card__media{% if p.data.cover.ratio %} has-ratio{% endif %}" data-reveal style="view-transition-name: media-{{ slug }};{% if p.data.cover.ratio %} --ratio: {{ p.data.cover.ratio }};{% endif %}">
-      {# alt is empty: the project title below already names the link #}
-      {% image p.data.cover.file | projectAsset(slug), "", ("(min-width: 1440px) 1376px, calc(100vw - 48px)" if module == "full" else "(min-width: 768px) 60vw, calc(100vw - 48px)"), { position: p.data.cover.position } %}
+  {% set img = p.data.preview or p.data.cover %}
+  <article class="card">
+    <div class="card__media" data-reveal style="view-transition-name: media-{{ slug }}">
+      {# alt is empty: the project title already names the link #}
+      {% image img.file | projectAsset(slug), "", "(min-width: 1024px) 30vw, (min-width: 768px) 45vw, calc(100vw - 48px)", { position: img.position } %}
       {% if p.data.coverVideo %}{% video p.data.coverVideo.file | projectAsset(slug), p.data.title + " — animated cover", { fit: p.data.coverVideo.fit, position: p.data.cover.position } %}{% endif %}
     </div>
     <div class="card__caption">
