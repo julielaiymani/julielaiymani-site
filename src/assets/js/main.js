@@ -243,38 +243,7 @@ function initViewToggle() {
   toggle.hidden = false;
 }
 
-/* 7. Phone menu -----------------------------------------------------------------
-   The menu button opens a full-screen menu under the fixed header. Escape or the
-   same button closes it; focus goes to the first link, then back to the button. */
-function initMenu() {
-  const button = document.querySelector("[data-menu-button]");
-  const menu = document.querySelector("[data-menu]");
-  if (!button || !menu) return;
-  const label = button.querySelector("[data-menu-label]");
-  const root = document.documentElement;
-
-  const setOpen = (open) => {
-    menu.hidden = !open;
-    button.setAttribute("aria-expanded", String(open));
-    label.textContent = open ? "Close menu" : "Open menu";
-    root.classList.toggle("menu-open", open);
-    document.querySelectorAll("main, .site-footer").forEach((el) => (el.inert = open));
-    if (open) menu.querySelector("a")?.focus();
-  };
-
-  button.hidden = false;
-  button.addEventListener("click", () => setOpen(menu.hidden));
-  document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && !menu.hidden) {
-      setOpen(false);
-      button.focus();
-    }
-  });
-  // Back to a wider screen: close it
-  window.matchMedia("(min-width: 768px)").addEventListener("change", (e) => e.matches && setOpen(false));
-}
-
-/* 8. About overlay ---------------------------------------------------------------
+/* 7. About overlay ---------------------------------------------------------------
    About opens over the current page with a fade (CSS, section 16), and the
    address becomes /about/: Back, Escape, the Close button or Projects (on the
    Index / Gallery) close it and the page underneath is exactly as it was
@@ -357,9 +326,6 @@ function initAboutOverlay() {
     link.addEventListener("click", (event) => {
       if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
       event.preventDefault();
-      // Phone menu open: close it first
-      const menuButton = document.querySelector('[data-menu-button][aria-expanded="true"]');
-      menuButton?.click();
       if (isOpen()) return;
       history.pushState({ aboutOverlay: true }, "", "/about/");
       show();
@@ -372,7 +338,7 @@ function initAboutOverlay() {
   });
   // On the Index / Gallery, Projects (and the name) simply close About
   if (isHome) {
-    document.querySelectorAll('.site-header a[href="/"], .mobile-menu a[href="/"]').forEach((link) =>
+    document.querySelectorAll('.site-header a[href="/"]').forEach((link) =>
       link.addEventListener("click", (event) => {
         if (!isOpen()) return;
         event.preventDefault();
@@ -398,5 +364,4 @@ initScramble();
 initIndexPreview();
 initCursor();
 initViewToggle();
-initMenu();
 initAboutOverlay();

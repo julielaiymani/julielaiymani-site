@@ -195,7 +195,7 @@ em { font-style: italic; }
 /* Active page: full-strength colour */
 .site-nav a.is-active { color: var(--c-fg); }
 
-/* Home view switch (Index / Gallery), between the name and the menu */
+/* Home view switch (Index / Gallery), at the top of the Projects page */
 .view-toggle {
   display: flex;
   gap: 1.5rem;
@@ -223,71 +223,9 @@ em { font-style: italic; }
 .js.view-gallery [data-view-panel="index"] { display: none; }
 .work { padding-top: clamp(1rem, 0.5rem + 2vw, 3rem); }
 
-/* Phones: menu button + full-screen menu (Figma "Menu Mobile") */
-.menu-button {
-  display: none;
-  position: relative;
-  width: var(--tap);
-  height: var(--tap);
-  margin-right: -0.75rem;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--c-fg);
-  cursor: pointer;
-}
-.menu-button__icon,
-.menu-button__icon::before {
-  position: absolute;
-  left: 50%;
-  width: 1.375rem;
-  height: 1px;
-  margin-left: -0.6875rem;
-  background: currentColor;
-  transition: transform var(--dur-ui) var(--ease-out);
-}
-.menu-button__icon { top: calc(50% - 4px); }
-.menu-button__icon::before { content: ""; top: 8px; left: 0; margin-left: 0; }
-.menu-button[aria-expanded="true"] .menu-button__icon { transform: translateY(4px) rotate(45deg); }
-.menu-button[aria-expanded="true"] .menu-button__icon::before { transform: translateY(-8px) rotate(-90deg); }
-
-.mobile-menu {
-  position: fixed;
-  inset: 0;
-  z-index: 45;                              /* under the header, which keeps the close button */
-  overflow-y: auto;
-  padding-top: calc(var(--header-h) + 3rem);
-  background: var(--c-bg);
-}
-.mobile-menu[hidden] { display: none; }
-.mobile-menu__list li { border-bottom: 1px solid var(--c-line); }
-.mobile-menu__link {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding-block: 1.75rem;
-  font-family: var(--font-display);
-  font-size: 1.25rem;
-  font-weight: 500;
-  letter-spacing: -0.03em;
-  text-transform: uppercase;
-  color: var(--c-muted);
-}
-.mobile-menu__link[aria-current] { color: var(--c-fg); }
-.mobile-menu__link .arrow { width: 1.25rem; height: auto; }
-.mobile-menu__contact { margin-top: 5rem; display: grid; gap: 1.25rem; }
-.mobile-menu__contact a { display: inline-flex; min-height: var(--tap); align-items: center; }
-.mobile-menu__contact,
-.mobile-menu__credit { font-size: var(--fs-small); text-transform: uppercase; color: var(--c-muted); }
-.mobile-menu__credit { margin-block: 2.5rem; }
-
+/* Phones: Projects / About stay visible in the header (no menu button) */
 @media (max-width: 767.98px) {
-  .js .site-nav { display: none; }
-  .js .menu-button { display: block; }
-  .menu-open .scroller { overflow: hidden; }   /* the page behind does not scroll */
-}
-@media (min-width: 768px) {
-  .mobile-menu { display: none !important; }
+  .site-nav ul { gap: 1.25rem; }
 }
 
 /* 6. Footer ---------------------------------------------------------------- */
@@ -974,7 +912,7 @@ main { flex: 1 0 auto; }
 .about-overlay {
   position: fixed;
   inset: 0;
-  z-index: 40;                              /* under the header (50) and the phone menu (45) */
+  z-index: 40;                              /* under the header (50) */
   /* The page underneath keeps scrolling while About stays still: the overlay
      only scrolls itself when its content is taller than the screen (phones,
      zoom); otherwise the wheel / swipe goes through to the page. */

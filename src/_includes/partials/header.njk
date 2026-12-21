@@ -1,6 +1,6 @@
 {# Site header, fixed at the top of the window on every page.
    Left: name + role.
-   Right: Projects / About (tablet and desktop) or the menu button (phones). #}
+   Right: Projects / About (on every screen size). #}
 {% set isProjects = page.url == "/" or "project" in (tags or []) %}
 <header class="site-header" data-enter>
   <div class="site-header__inner container">
@@ -14,26 +14,5 @@
         <li><a href="/about/" data-scramble{% if page.url == "/about/" %} class="is-active" aria-current="page"{% endif %}>About</a></li>
       </ul>
     </nav>
-    {# Phones: menu button (shown with JavaScript; without it the links above stay visible) #}
-    <button class="menu-button" type="button" aria-expanded="false" aria-controls="mobile-menu" hidden data-menu-button>
-      <span class="visually-hidden" data-menu-label>Open menu</span>
-      <span class="menu-button__icon" aria-hidden="true"></span>
-    </button>
   </div>
 </header>
-
-{# Phone menu (Figma "Menu Mobile"): large links with arrows, then contact links #}
-<div class="mobile-menu" id="mobile-menu" hidden data-menu>
-  <nav class="mobile-menu__nav container" aria-label="Menu">
-    <ul class="mobile-menu__list">
-      <li><a class="mobile-menu__link" href="/"{% if isProjects %} aria-current="true"{% endif %}>Projects {% include "partials/arrow.njk" %}</a></li>
-      <li><a class="mobile-menu__link" href="/about/"{% if page.url == "/about/" %} aria-current="page"{% endif %}>About {% include "partials/arrow.njk" %}</a></li>
-    </ul>
-    <ul class="mobile-menu__contact">
-      <li><a href="mailto:{{ site.email }}">{{ site.email }}</a></li>
-      <li><a href="{{ site.instagram.url }}" rel="noopener">Instagram</a></li>
-      <li><a href="{{ site.behance.url }}" rel="noopener">Behance</a></li>
-    </ul>
-    <p class="mobile-menu__credit">© {{ site.name }} — {{ site.year }}</p>
-  </nav>
-</div>

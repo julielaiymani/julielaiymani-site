@@ -134,7 +134,7 @@ chaque ligne ouverte et lui donne la plus grande hauteur comme minimum.
 prend la place restante). Sur About (≥ 768 px), texte et portrait sont centrés dans cet espace.
 
 **En-tête fixe** : il reste en haut sur toutes les pages (section 5 de `main.css`). Sur téléphone,
-le bouton menu ouvre le menu plein écran (dessin Figma « Menu Mobile »).
+Projects et About restent visibles dans le header (pas de menu burger).
 
 **Animations** : toutes dans la section 12 de `src/assets/css/main.css` (durées et courbes dans
 les variables `--dur-*` et `--ease-*` en haut du fichier) et dans `src/assets/js/main.js`.
