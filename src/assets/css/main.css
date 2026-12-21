@@ -46,7 +46,7 @@
 
   /* Type scale */
   --fs-display: clamp(2rem, 1.6rem + 1.65vw, 3.375rem);      /* 32 → 54  project titles, more projects */
-  --fs-index: min(clamp(1.75rem, 0.8rem + 3vw, 4.5rem), 8svh); /* 28 → 72  home index (also capped by screen height); Field Gothic XWide is wide */
+  --fs-index: min(clamp(1.5rem, 1rem + 1.6vw, 2.75rem), 6svh); /* 24 → 44  home index (also capped by screen height) */
   --fs-more: clamp(1rem, 0.9rem + 0.4vw, 1.375rem);          /* 16 → 22  more projects */
   --fs-card: clamp(1.125rem, 1rem + 0.5vw, 1.625rem);         /* 18 → 26  home card titles */
   --fs-brand: clamp(1rem, 0.89rem + 0.35vw, 1.375rem);        /* 16 → 22  header name */
@@ -588,15 +588,37 @@ em { font-style: italic; }
   }
   .js [data-reveal-text].is-in { opacity: 1; transform: none; }
 
-  /* Home cards (hover, mouse only): slight re-framing of the hovered image,
-     the other projects step back — an echo of the 2023 site's hover */
-  @media (hover: hover) and (pointer: fine) {
-    .card__media > picture img { transition: transform 900ms var(--ease-out); }
-    .card:hover .card__media > picture img { transform: scale(1.03); }
-    .card__media { transition: opacity var(--dur-ui) linear; }
-    .work:has(.card:hover) .card:not(:hover) .card__media,
-    .work:has(.card__link:focus-visible) .card:not(:focus-within) .card__media { opacity: 0.35; }
+  /* Gallery hover: slow fade, as on the 2023 site */
+  .card__media,
+  .card__caption { transition: opacity 1s var(--ease-out); }
+}
+
+/* Gallery hover (desktop, mouse) — taken from the 2023 site: the image fades
+   to 30 % and the title and roles appear, centred on it. Below 1024 px or on
+   touch screens the caption stays visible under the image. */
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+  .card { display: grid; }
+  .card__media,
+  .card__caption { grid-area: 1 / 1; }
+  .card__caption {
+    z-index: 2;
+    align-self: center;
+    justify-self: center;
+    padding: var(--space-s);
+    text-align: center;
+    opacity: 0;
   }
+  .card__title { justify-content: center; }
+  .card__roles {
+    margin-top: 0.5rem;
+    font-style: italic;
+    text-transform: none;
+    font-size: var(--fs-body);
+  }
+  .card:hover .card__media,
+  .card:focus-within .card__media { opacity: 0.3; }
+  .card:hover .card__caption,
+  .card:focus-within .card__caption { opacity: 1; }
 }
 
 @media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
