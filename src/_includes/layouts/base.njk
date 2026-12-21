@@ -24,9 +24,7 @@
   <link rel="preload" href="/assets/fonts/ibm-plex-mono/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   #}
   <link rel="preload" href="/assets/fonts/ApfelGrotezk-Regular.woff2" as="font" type="font/woff2" crossorigin>
-  {# Titles (Bricolage Grotesque): loaded at once, same URLs as the @font-face in main.css #}
-  <link rel="preload" href="/assets/fonts/BricolageGrotesque-Regular.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/assets/fonts/BricolageGrotesque-Medium.woff2" as="font" type="font/woff2" crossorigin>
+  {# (Bricolage Grotesque preloads removed: project titles are in Apfel Grotezk now) #}
   {# ?v= changes at every build: browsers (Safari above all) never keep an old stylesheet.
      Before: href="/assets/css/main.css" #}
   <link rel="stylesheet" href="/assets/css/main.css?v={{ build }}">
@@ -49,13 +47,15 @@
       //   ?veil=80           About overlay background, in %
       //   ?fade=600          About overlay fade, in ms
       //   ?cursor=rings      the previous cursor (two rings); ?cursor=dot the sober one
+      //   ?name=fixed        Index ⇄ project: the name fades instead of shrinking; ?name=morph to go back
       try {
         var params = new URLSearchParams(location.search);
-        ["motion", "slide", "right", "veil", "fade", "cursor"].forEach(function (key) {
+        ["motion", "slide", "right", "veil", "fade", "cursor", "name"].forEach(function (key) {
           var value = params.get(key);
           if (value) store.setItem(key, value);
         });
         if (store.getItem("motion") === "off") root.classList.add("motion-off");
+        if (store.getItem("name") === "fixed") root.classList.add("name-fixed");
         if (store.getItem("right")) root.style.setProperty("--vt-right", parseInt(store.getItem("right"), 10) + "ms");
         if (store.getItem("slide")) root.style.setProperty("--vt-slide", parseInt(store.getItem("slide"), 10) + "ms");
         if (store.getItem("veil")) root.style.setProperty("--about-veil", parseInt(store.getItem("veil"), 10) / 100);
@@ -63,7 +63,8 @@
       } catch (e) {}
       // Cursor variant (main.css, section 13). Default for the test: "dot".
       // To go back to the two rings for good, write "rings" here.
-      try { root.setAttribute("data-cursor", store.getItem("cursor") || "dot"); } catch (e) { root.setAttribute("data-cursor", "dot"); }
+      // Default: "ring" (thin outline, black or white). ?cursor=dot: the previous negative disc.
+      try { root.setAttribute("data-cursor", store.getItem("cursor") || "ring"); } catch (e) { root.setAttribute("data-cursor", "ring"); }
       // (Before: the Index intro played once per visit only, "introSeen" in
       // sessionStorage, so it was never seen again after the first page.
       // Now decided below, from how the page was reached.)
@@ -86,7 +87,8 @@
         var navEntry = performance.getEntriesByType && performance.getEntriesByType("navigation")[0];
         var navType = navEntry ? navEntry.type : "navigate";
         var from = document.referrer && new URL(document.referrer).origin === location.origin ? document.referrer : null;
-        var fromProject = from && (kind(from) === "project" || kind(from) === "slide");
+        // (a reload keeps the referrer of the first visit: it doesn't count as a return)
+        var fromProject = navType !== "reload" && from && (kind(from) === "project" || kind(from) === "slide");
         var here = kind(location.href);
         // With "Reduce motion" on, they keep only their fade (main.css, end of 12).
         // Before: && !(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)
@@ -123,7 +125,7 @@
       // Safari restores a page from its back / forward cache without a new
       // navigation entry: note it, so Back still closes the project.
       var restored = false;
-      window.addEventListener("pageshow", function (e) { restored = e.persisted; });
+      window.addEventListener("pageshow", function (e) { restored = e.persisted; root.classList.remove("vt-leaving"); });
       // During that movement the whole page moves as one block: the cover and
       // title don't travel on their own (their transition names are removed).
       function unname() {
@@ -184,6 +186,8 @@
         saveScroll();
         remember("lastUrl", location.href);
         if (!e.viewTransition) return;
+        // The cursor of the next page takes over (main.css, 13): no double cursor
+        root.classList.add("vt-leaving");
         if (motionOff) return e.viewTransition.skipTransition();
         var to = (e.activation && e.activation.entry && e.activation.entry.url) || recall("nextUrl");
         var leavingBy = e.activation && e.activation.navigationType === "traverse";
@@ -194,7 +198,7 @@
         var activation = window.navigation && navigation.activation;
         var from = (activation && activation.from && activation.from.url) || recall("lastUrl") || document.referrer;
         if (from && new URL(from, location.href).href === location.href) from = null;   // reload
-        root.classList.remove("vt-enter", "vt-leave", "vt-right");
+        root.classList.remove("vt-enter", "vt-leave", "vt-right", "vt-home");
         if (restored) root.classList.remove("page-fade");
         var nav = performance.getEntriesByType && performance.getEntriesByType("navigation")[0];
         var traverse = (activation && activation.navigationType === "traverse") || (nav && nav.type === "back_forward") || restored;
@@ -204,6 +208,11 @@
         if (!e.viewTransition) return;
         if (motionOff) return e.viewTransition.skipTransition();
         root.classList.add("vt-arrival");
+        // While pages move, the cursor stays still on top (main.css, 13)
+        root.classList.add("vt-running");
+        e.viewTransition.finished.finally(function () { root.classList.remove("vt-running"); });
+        // Index ⇄ project (or About): the name changes size (main.css, 12)
+        if (from && kind(from) !== kind(location.href) && (kind(from) === "home" || kind(location.href) === "home")) root.classList.add("vt-home");
         if (type) {
           unname();
           root.classList.add("vt-" + type);
@@ -215,6 +224,23 @@
   {% include "partials/open-transitions.njk" %}
 </head>
 <body class="{{ bodyClass }}">
+  {# Custom cursor (main.css 13, main.js initCursor): in the page from the start,
+     shown at once where the pointer was on the previous page (link, reload),
+     so it doesn't disappear while a page loads. Native cursor until then. #}
+  <div class="cursor" id="cursor" aria-hidden="true"><span class="cursor__halo"></span><span class="cursor__core"></span></div>
+  <script>
+    (function () {
+      try {
+        if (!matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+        var saved = JSON.parse(sessionStorage.getItem("cursor:xy") || "null");
+        if (!saved || Date.now() - saved[2] > 15000) return;   // too old: the pointer may be elsewhere
+        var cursor = document.getElementById("cursor");
+        cursor.style.transform = "translate(" + saved[0] + "px, " + saved[1] + "px)";
+        cursor.classList.add("is-visible");
+        document.documentElement.classList.add("has-cursor");
+      } catch (e) {}
+    })();
+  </script>
   <a class="skip-link" href="#main">Skip to content</a>
   {% include "partials/header.njk" %}
   {# The content scrolls in this area (when it has to: phones, short windows),

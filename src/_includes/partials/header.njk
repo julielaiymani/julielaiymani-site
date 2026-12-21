@@ -1,17 +1,21 @@
 {# Site header, fixed at the top of the window on every page.
-   Left: name + role.
+   Left: the signature, name + asterisk (Atlante Var: the name in italic, the
+   asterisk in roman), the link to the Index. Hidden on the Index, where the
+   big name stands for it; it morphs into it between the two (main.css, 12).
+   (Before: name + role, "Art direction & design", under it.)
    Right: Projects / About (on every screen size). #}
 {% set isProjects = page.url == "/" or "project" in (tags or []) %}
 <header class="site-header" data-enter>
   <div class="site-header__inner container">
     <a class="brand" href="/">
-      <span class="brand__name">{{ site.name }}</span>
-      <span class="brand__role">{{ site.role }}</span>
+      <span class="brand__name">{{ site.name }}</span><span class="brand__star star-mark" aria-hidden="true"></span>
+      {# Before: <span class="brand__role">{{ site.role }}</span> #}
     </a>
+    {# (Projects / About: letter shuffle on hover removed, data-scramble; colour fade only, main.css) #}
     <nav class="site-nav" aria-label="Main">
       <ul>
-        <li><a href="/" data-scramble{% if isProjects %} class="is-active" aria-current="{{ 'page' if page.url == '/' else 'true' }}"{% endif %}>Projects</a></li>
-        <li><a href="/about/" data-scramble{% if page.url == "/about/" %} class="is-active" aria-current="page"{% endif %}>About</a></li>
+        <li><a href="/"{% if isProjects %} class="is-active" aria-current="{{ 'page' if page.url == '/' else 'true' }}"{% endif %}>Projects</a></li>
+        <li><a href="/about/"{% if page.url == "/about/" %} class="is-active" aria-current="page"{% endif %}>About</a></li>
       </ul>
     </nav>
   </div>

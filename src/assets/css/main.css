@@ -13,57 +13,18 @@
    ========================================================================== */
 
 /* 1. Fonts ----------------------------------------------------------------
-   Field Gothic XWide comes from the Adobe Fonts kit linked in base.njk.
-   IBM Plex Mono is self-hosted (SIL Open Font License, see fonts folder).
-
-   TYPE TEST (Apfel Grotezk): every family token in section 2 points to
-   Apfel Grotezk Regular, the only weight and style used (no synthetic bold
-   or italic). The previous values are kept in comments next to each change
-   (search "Before Apfel"); the old font files stay in src/assets/fonts/. */
-/* Bricolage Grotesque Regular (static file, weight 400, roman, SIL OFL).
-   Header name and project titles: the Bricolage test (replaces Fraunces). */
-@font-face {
-  font-family: "Bricolage Grotesque";
-  src: url("/assets/fonts/BricolageGrotesque-Regular.woff2") format("woff2");
-  font-weight: 400; font-style: normal; font-display: swap;
-}
-/* Bricolage Grotesque Medium (static file, weight 500): project page titles only (test) */
-@font-face {
-  font-family: "Bricolage Grotesque";
-  src: url("/assets/fonts/BricolageGrotesque-Medium.woff2") format("woff2");
-  font-weight: 500; font-style: normal; font-display: swap;
-}
-/* Fraunces 9pt Light Italic (static file, weight 300, SIL OFL).
-   Header name and project titles only. */
-@font-face {
-  font-family: "Fraunces";
-  src: url("/assets/fonts/Fraunces9pt-LightItalic.woff2") format("woff2");
-  font-weight: 300; font-style: italic; font-display: swap;
-}
+   Two families only:
+   - Atlante Var (Adobe Fonts kit, base.njk): the name and the subtitle
+     ("atlante-variable", real italic and roman).
+   - Apfel Grotezk Regular (self-hosted, SIL OFL, assets/fonts): everything
+     else, project titles included. Regular only: no synthetic bold/italic.
+   Removed (files kept in assets/fonts and src/assets/fonts, @font-face in
+   git history): Bricolage Grotesque Regular/Medium (project titles before),
+   Fraunces 9pt Light Italic, IBM Plex Mono. */
 @font-face {
   font-family: "Apfel Grotezk";
   src: url("/assets/fonts/ApfelGrotezk-Regular.woff2") format("woff2");
   font-weight: 400; font-style: normal; font-display: swap;
-}
-@font-face {
-  font-family: "IBM Plex Mono";
-  src: url("/assets/fonts/ibm-plex-mono/ibm-plex-mono-latin-300-normal.woff2") format("woff2");
-  font-weight: 300; font-style: normal; font-display: swap;
-}
-@font-face {
-  font-family: "IBM Plex Mono";
-  src: url("/assets/fonts/ibm-plex-mono/ibm-plex-mono-latin-300-italic.woff2") format("woff2");
-  font-weight: 300; font-style: italic; font-display: swap;
-}
-@font-face {
-  font-family: "IBM Plex Mono";
-  src: url("/assets/fonts/ibm-plex-mono/ibm-plex-mono-latin-400-normal.woff2") format("woff2");
-  font-weight: 400; font-style: normal; font-display: swap;
-}
-@font-face {
-  font-family: "IBM Plex Mono";
-  src: url("/assets/fonts/ibm-plex-mono/ibm-plex-mono-latin-400-italic.woff2") format("woff2");
-  font-weight: 400; font-style: italic; font-display: swap;
 }
 
 /* 2. Tokens ---------------------------------------------------------------
@@ -85,7 +46,7 @@
   --font-apfel: "Apfel Grotezk", "Helvetica Neue", Arial, sans-serif;
   /* Header name + project titles only. Before: "field-gothic-xwide" (Adobe Fonts kit), weight 500 */
   /* Fraunces test: --font-display: "Fraunces", Georgia, serif; with --display-wght: 300 and italic */
-  --font-display: "Bricolage Grotesque", "Helvetica Neue", Arial, sans-serif;
+  --font-display: var(--font-apfel);        /* project titles: Apfel Grotezk. Before: "Bricolage Grotesque" */
   --display-wght: 400;                      /* Bricolage Grotesque Regular (Fraunces test: 300) */
   --font-mono: var(--font-apfel);
   --font-serif: var(--font-apfel);
@@ -211,7 +172,9 @@ em { font-style: normal; }                 /* Before Apfel: italic */
 
 .brand {
   display: flex;
-  flex-direction: column;
+  flex-direction: row;                      /* name + asterisk on one line. Before: column (name, role under it) */
+  align-items: baseline;
+  gap: 0.22em;                              /* small space between the name and the asterisk */
   color: var(--c-muted);
 }
 .brand__name {
@@ -224,6 +187,22 @@ em { font-style: normal; }                 /* Before Apfel: italic */
   letter-spacing: 0;                        /* Fraunces test: -2px. Originally -0.05em */
   line-height: 1.35;
 }
+/* The asterisk after the name: the same as the Index (favicon shape, .star-mark),
+   sized to the name; it turns 60° when the name is hovered (below, .star-mark).
+   Before: the * of Atlante Var Roman:
+.brand__star {
+  font-family: "atlante-variable", var(--font-display);
+  font-size: var(--fs-brand);
+  font-weight: 400;
+  font-style: normal;
+  line-height: 1.35;
+} */
+.brand__star {
+  --star-size: calc(var(--fs-brand) * 0.62);
+  align-self: center;
+  color: inherit;                           /* the colour of the name, hover included */
+}
+/* (Not shown any more: the role under the name, kept for a return) */
 .brand__role {
   font-family: var(--font-serif);
   font-size: 0.9375rem;                                      /* 15 px. Before: clamp(0.875rem, 0.83rem + 0.2vw, 1rem), 14 → 16 */
@@ -245,7 +224,7 @@ em { font-style: normal; }                 /* Before Apfel: italic */
   text-transform: uppercase;
   color: var(--c-muted);
 }
-.site-nav a:hover { color: var(--c-fg); }
+.site-nav a:hover { color: var(--c-bright); }   /* white. Before: var(--c-fg) */
 /* Active page: full-strength colour */
 .site-nav a.is-active { color: var(--c-fg); }
 
@@ -289,7 +268,7 @@ em { font-style: normal; }                 /* Before Apfel: italic */
   min-height: var(--tap);
 }
 .site-footer__links a:hover,
-.site-footer__mail:hover { color: var(--c-fg); }
+.site-footer__mail:hover { color: var(--c-bright); }   /* white, like the nav. Before: var(--c-fg) */
 
 /* 7. Home ------------------------------------------------------------------ */
 /* Index view: a compact typographic list. The active row (hover or keyboard
@@ -335,6 +314,12 @@ em { font-style: normal; }                 /* Before Apfel: italic */
   font-variant-numeric: tabular-nums;
   color: var(--c-muted);
 }
+/* The asterisk in place of the number: same column width, so the titles don't move */
+.index__star {
+  grid-column: 1;
+  grid-row: 1;
+  margin-right: calc(2.2 * 0.75rem - var(--star-size));   /* 2.2em of the 0.75rem numbers */
+}
 .index__title { grid-column: 2; grid-row: 1; }
 .index__more { grid-column: 2; min-height: 0; overflow: hidden; }   /* before: grid-column 1 */
 .index__roles {
@@ -377,12 +362,32 @@ em { font-style: normal; }                 /* Before Apfel: italic */
   .index__link .arrow-slot { transition: opacity 250ms linear, transform 300ms var(--ease-out); }
 }
 
-/* 7b. Editorial Index (test branch "test-index-editorial") ---------------------
-   The name large, the title "Art Direction & Graphic Design" and the list of
-   projects. Phones and short windows: stacked in that order (scrolls if
+/* 7b. Index (test branch "test-index-visual", from "test-index-editorial") -----
+   The name large, the subtitle "Art Direction * Graphic Design" just under
+   it, smaller and discreet, and the list of projects. Phones and short windows: stacked in that order (scrolls if
    needed). Desktop: section 15. The small name of the header is hidden on the
    Index only (the large one replaces it, and is the link to the Index). */
 .page-home .site-header .brand { visibility: hidden; }
+/* Page transitions (section 12): the big name and the small one are the same
+   element for the browser ("brand-name"), so it shrinks into the header when
+   a project opens and grows back on return. The subtitle fades out, the
+   asterisk fades in. Hidden copies keep no name (two names = no transition). */
+.brand__name { view-transition-name: brand-name; }
+.brand__star { view-transition-name: brand-star; }
+.page-home .brand__name,
+.page-home .brand__star { view-transition-name: none; }
+.page-home .index-hero__name { view-transition-name: brand-name; }
+.page-home .index-hero__title { view-transition-name: hero-sub; }
+/* back to the Index: the subtitle is uncovered by the falling page, not drawn over it */
+html.vt-leave .page-home .index-hero__title { view-transition-name: none; }
+/* Variant "header fixe" (?name=fixed, back with ?name=morph) and phones:
+   no morph, the big name fades out and the small one fades in */
+html.name-fixed .page-home .index-hero__name { view-transition-name: hero-name; }
+html.name-fixed.vt-leave .page-home .index-hero__name { view-transition-name: none; }
+@media (max-width: 767.98px) {
+  .page-home .index-hero__name { view-transition-name: hero-name; }
+  html.vt-leave .page-home .index-hero__name { view-transition-name: none; }
+}
 .index-view--editorial {
   row-gap: var(--space-m);
   align-items: start;
@@ -395,17 +400,19 @@ em { font-style: normal; }                 /* Before Apfel: italic */
   line-height: 0.92;
   letter-spacing: -0.02em;
   color: var(--c-fg);
-  justify-self: start;
+  display: block;
+  width: fit-content;                       /* the link is the name only */
 }
 .index-hero__stage { position: relative; }
 .index-hero__title {
+  margin-top: clamp(0.6rem, 0.4rem + 0.6vw, 1.1rem);
   font-family: "atlante-variable", var(--font-display);
   font-style: italic;                       /* real italic (kit). For the roman: normal */
   font-weight: 400;
-  font-size: clamp(1.75rem, 0.9rem + 2.6vw, 4rem);         /* 28 → 64 px (≈ 40 at 1280) */
-  line-height: 1.02;
-  letter-spacing: -0.01em;
-  color: var(--c-fg);
+  font-size: clamp(1.125rem, 0.95rem + 0.55vw, 1.5rem);    /* 18 → 24 px. test-index-editorial: 28 → 64 px, on the right */
+  line-height: 1.2;
+  letter-spacing: 0;
+  color: var(--c-muted);                    /* discreet */
 }
 .index-hero__star { font-style: normal; }   /* the asterisk in roman (the kit has the real roman) */
 .index-view--editorial .index { margin-top: var(--space-m); }
@@ -421,7 +428,7 @@ em { font-style: normal; }                 /* Before Apfel: italic */
 .project__title {
   font-family: var(--font-display);
   font-size: var(--fs-display);
-  font-weight: 500;                         /* Medium test (Regular: var(--display-wght), 400) */
+  font-weight: 400;                         /* Apfel Regular, the only weight. Before: 500 (Bricolage Medium) */
   font-style: normal;                       /* Fraunces test: italic */
   letter-spacing: 0;                        /* Fraunces test: -2px. Originally -0.05em */
   line-height: 1.1;
@@ -488,6 +495,36 @@ em { font-style: normal; }                 /* Before Apfel: italic */
 }
 .index__link .arrow { width: clamp(0.875rem, 0.75rem + 0.5vw, 1.25rem); }
 .more__link .arrow { width: 1rem; }
+/* More projects: the asterisk, then the title, the arrow on the right */
+.more__star + .more__title { margin-right: auto; }
+
+/* Project asterisk (Index and More projects): exactly the favicon's shape
+   (its own file used as a mask), in the colour of the text around it.
+   Still at rest; on hover / keyboard focus of its project only, a 60° turn
+   in 350 ms, and back the same way when the pointer leaves. Never in a loop.
+   No turn with "Reduce motion", nor on touch screens (no hover). */
+:root { --star-size: 0.875rem; }            /* 14 px box, the star itself ≈ 11 px */
+.star-mark {
+  flex: none;
+  display: block;
+  width: var(--star-size);
+  height: var(--star-size);
+  color: var(--c-muted);
+  background-color: currentColor;
+  -webkit-mask: url("/assets/favicon/apple-touch-icon.png") center / contain no-repeat;
+          mask: url("/assets/favicon/apple-touch-icon.png") center / contain no-repeat;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .star-mark { transition: transform 350ms cubic-bezier(0.33, 1, 0.68, 1); }
+  .index__link:focus-visible .star-mark,
+  .more__link:focus-visible .star-mark,
+  .brand:focus-visible .star-mark { transform: rotate(60deg); }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .index__item.is-active .star-mark,      /* the hovered row (main.js, mouse only) */
+  .more__link:hover .star-mark,
+  .brand:hover .star-mark { transform: rotate(60deg); }   /* header: the whole name area */
+}
 .more__link:hover { color: var(--c-bright); }
 
 /* 9. About ----------------------------------------------------------------- */
@@ -630,18 +667,25 @@ main { flex: 1 0 auto; }
    Everything below is cancelled when the visitor asks for reduced motion. */
 
 /* Links: a line drawn from left to right */
+/* Email link (About): no line on hover, only the colour change.
+   Before (animated underline):
 .link-line {
   background: linear-gradient(currentColor, currentColor) no-repeat 0 100% / 0 1px;
   transition: background-size var(--dur-ui) var(--ease-out), color var(--dur-micro);
 }
 .link-line:hover,
-.link-line:focus-visible { background-size: 100% 1px; }
+.link-line:focus-visible { background-size: 100% 1px; } */
+.link-line { transition: color var(--dur-micro) linear; }
+.about__text a.link-line:hover { text-decoration: none; }   /* no line at all on the email, colour change only */
 
-.site-nav a,
 .brand,
-.more__link,
+.more__link { transition: color var(--dur-micro) linear; }
+/* Nav and footer: the same hover everywhere, the text fades to white and
+   back, 350 ms. No letter shuffle, no movement. (Before: var(--dur-micro),
+   180 ms, and a letter shuffle on Projects / About.) */
+.site-nav a,
 .site-footer__links a,
-.site-footer__mail { transition: color var(--dur-micro) linear; }   /* footer: colour change only (before: letter shuffle) */
+.site-footer__mail { transition: color 350ms linear; }
 
 @media (prefers-reduced-motion: no-preference) {
   /* Arrows: on hover the arrow moves forward, exits right and comes back from the left */
@@ -722,6 +766,34 @@ main { flex: 1 0 auto; }
   html.vt-right::view-transition-old(site-footer) { animation: none; opacity: 0; }
   /* Phones: a shorter way to go, a bit quicker */
   @media (max-width: 767.98px) { :root { --vt-slide: 650ms; } }
+  /* The cursor (section 13) doesn't move with the pages: only the new one, still */
+  ::view-transition-group(cursor),
+  ::view-transition-new(cursor) { animation: none; }
+  ::view-transition-old(cursor) { animation: none; opacity: 0; }
+
+  /* The name (section 7b): between the Index and a project (html.vt-home),
+     it shrinks / grows and moves on its own, 350 ms, no bounce, while the
+     page rises or falls. Subtitle out, asterisk in. Between two projects
+     the signature doesn't move nor blend: it stays as it is. */
+  :root { --name-dur: 350ms; --name-ease: cubic-bezier(0.33, 1, 0.68, 1); }
+  html.vt-home::view-transition-group(brand-name),
+  html.vt-home::view-transition-old(brand-name),
+  html.vt-home::view-transition-new(brand-name) {
+    animation-duration: var(--name-dur);
+    animation-timing-function: var(--name-ease);
+  }
+  html.vt-home::view-transition-old(hero-sub) { animation: vt-out 200ms linear both; }
+  html.vt-home::view-transition-old(hero-name),
+  html.vt-home::view-transition-old(brand-star) { animation: vt-out 250ms linear both; }
+  html.vt-home::view-transition-new(hero-name),
+  html.vt-home::view-transition-new(brand-star) { animation: fade-in var(--name-dur) var(--name-ease) both; }
+  html:not(.vt-home)::view-transition-group(brand-name),
+  html:not(.vt-home)::view-transition-new(brand-name),
+  html:not(.vt-home)::view-transition-group(brand-star),
+  html:not(.vt-home)::view-transition-new(brand-star) { animation: none; }
+  html:not(.vt-home)::view-transition-old(brand-name),
+  html:not(.vt-home)::view-transition-old(brand-star) { animation: none; opacity: 0; }
+  @keyframes vt-out { to { opacity: 0; } }
 
   /* Load: the main elements settle in, staggered */
   .js:not(.vt-arrival) [data-enter] {
@@ -740,6 +812,9 @@ main { flex: 1 0 auto; }
   /* Editorial Index: the name, then the title, fade in (links usable at once) */
   html.intro .index-hero__name { animation: fade-in 700ms var(--ease-out) backwards; }
   html.intro .index-hero__title { animation: fade-in 800ms var(--ease-out) 120ms backwards; }
+  /* the cover appears once the last row is in: 250 ms + rows × 100 ms + 500 ms
+     (--n = number of projects, index.njk); hovering earlier shows it at once (main.js) */
+  html.intro .index-preview { animation: fade-in 250ms var(--ease-out) calc(250ms + (var(--n, 5) - 1) * 100ms + 500ms) backwards; }
   @keyframes intro-item { from { opacity: 0; transform: translateY(5px); } }
   @keyframes enter {
     from { opacity: 0; transform: translateY(0.75rem); }
@@ -778,11 +853,13 @@ main { flex: 1 0 auto; }
 
 }
 
-@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
-  /* Index: the cover of the hovered project, in place of the title (right
-     half). A stable zone: every cover keeps its proportions inside it
-     (contain), against the right edge. The title fades out meanwhile.
-     (Before: preview on the left, 4 columns, cropped to 4:5 on black.) */
+@media (min-width: 1024px) and (min-height: 600px) {
+  /* Index: on the right half, a cover from the start (the first project's),
+     then the one of the hovered / focused project; the last one shown stays.
+     A stable zone: every cover keeps its whole image (contain, no crop),
+     against the right and bottom edges (level with the bottom of the list).
+     Shown on every desktop screen, mouse or not (same media as section 15).
+     (test-index-editorial: on hover only, in place of the title, mouse only.) */
   .index-preview {
     display: block;
     position: absolute;
@@ -797,20 +874,21 @@ main { flex: 1 0 auto; }
   .index-preview__item picture,
   .index-preview__item img { display: block; width: 100%; height: 100%; object-fit: contain; }
   /* against the right edge, whatever crop position the image has elsewhere (inline style) */
-  .index-preview__item img { object-position: 100% 50% !important; }
-  .index-hero__title { transition: opacity 250ms linear; }
-  .is-previewing .index-hero__title { opacity: 0; }
-  .index-preview__item.is-active,
-  .index-preview__item.is-prev { opacity: 1; }   /* the previous cover stays opaque underneath */
-
-  /* Cross-fade, 250 ms: the new cover fades in on top of the previous one,
-     which stays opaque underneath until the end (no dark gap in between),
-     then is hidden (main.js). No zoom, no mask, no movement. The first cover
-     fades in on arrival and the last one shown stays when the pointer leaves
-     the list. (Before: vertical mask + zoom, animated in main.js.) */
-  .index-preview__item { transition: opacity 250ms linear; }
+  .index-preview__item img { object-position: 100% 50% !important; }   /* right, centred in height (level with the list). Before: 100% 100% (bottom) */
+  /* Cross-fade, sharper: the new cover fades in on top (260 ms, fast start)
+     and the previous one fades out faster (160 ms, after 100 ms, when the new
+     one is already about 3/4 in: no dark dip on quick hovers), so two visuals are never both
+     clearly visible, and the edges of a larger previous cover don't linger
+     around a smaller one. Quick hovers: each fade starts again from where
+     it is (CSS transitions), nothing piles up. No zoom, no mask, no movement.
+     (Before: the new cover faded in over 250 ms on top of the previous ones,
+     which stayed fully opaque underneath ("is-prev") for 300 ms, then
+     disappeared at once: that was the ghost.) */
+  .index-preview__item { transition: opacity 160ms linear 100ms; }           /* fading out, once the new one is mostly in */
+  .index-preview__item.is-active { opacity: 1; transition: opacity 260ms cubic-bezier(0.33, 1, 0.68, 1); }  /* fading in */
   @media (prefers-reduced-motion: reduce) {
-    .index-preview__item { transition-duration: 150ms; }
+    .index-preview__item,
+    .index-preview__item.is-active { transition-duration: 150ms; }
   }
 }
 
@@ -827,6 +905,9 @@ html.page-fade main { animation: fade-in 450ms cubic-bezier(0.22, 1, 0.36, 1) ba
   html.intro .index__item { animation: fade-in 500ms var(--ease-out) calc(250ms + var(--i, 0) * 100ms) backwards; }
   html.intro .index-hero__name { animation: fade-in 700ms var(--ease-out) backwards; }
   html.intro .index-hero__title { animation: fade-in 800ms var(--ease-out) 120ms backwards; }
+  /* the cover appears once the last row is in: 250 ms + rows × 100 ms + 500 ms
+     (--n = number of projects, index.njk); hovering earlier shows it at once (main.js) */
+  html.intro .index-preview { animation: fade-in 250ms var(--ease-out) calc(250ms + (var(--n, 5) - 1) * 100ms + 500ms) backwards; }
 }
 
 /* 13. Custom cursor ---------------------------------------------------------
@@ -835,15 +916,33 @@ html.page-fade main { animation: fade-in 450ms cubic-bezier(0.22, 1, 0.36, 1) ba
    on light and dark images. The native cursor comes back if JavaScript is off. */
 .cursor { display: none; }
 @media (hover: hover) and (pointer: fine) {
-  .has-cursor,
-  .has-cursor a,
-  .has-cursor button { cursor: none; }
+  /* Once the custom cursor is shown (html.has-cursor, main.js / base.njk),
+     it is the only one: no native arrow, hand, text or grab cursor anywhere,
+     whatever an element asks for (links, text, buttons, images, the strip
+     while dragged, the page transitions). Text stays selectable and every
+     click works: only the native pointer image is hidden. Until then (and
+     without JavaScript, touch screens) the native cursor stays.
+     Before: .has-cursor, .has-cursor a, .has-cursor button { cursor: none; } */
+  html.has-cursor,
+  html.has-cursor *,
+  html.has-cursor *::before,
+  html.has-cursor *::after { cursor: none !important; }
+  html.has-cursor::view-transition,
+  html.has-cursor::view-transition-group(*),
+  html.has-cursor::view-transition-image-pair(*),
+  html.has-cursor::view-transition-old(*),
+  html.has-cursor::view-transition-new(*) { cursor: none !important; }
 
   .cursor {
     display: block;
     position: fixed;
     top: 0;
     left: 0;
+    /* a real box around the pointer (centred on it), so the page transitions
+       can carry it (a 0 × 0 box would be captured empty). Before: no size */
+    width: 48px;
+    height: 48px;
+    margin: -24px 0 0 -24px;
     z-index: 100;
     pointer-events: none;
     color: #fff;
@@ -856,6 +955,8 @@ html.page-fade main { animation: fade-in 450ms cubic-bezier(0.22, 1, 0.36, 1) ba
   .cursor__core,
   .cursor__halo {
     position: absolute;
+    left: 50%;                              /* the pointer: the centre of the box */
+    top: 50%;
     border: 1px solid currentColor;
     border-radius: 50%;
     transition: transform var(--dur-ui) var(--ease-out), opacity var(--dur-ui) linear;
@@ -893,6 +994,47 @@ html.page-fade main { animation: fade-in 450ms cubic-bezier(0.22, 1, 0.36, 1) ba
      Before: hidden over p / dd, with the native text cursor instead:
   [data-cursor="dot"] .cursor.is-text { opacity: 0; }
   .has-cursor[data-cursor="dot"] :is(p, dd) { cursor: text; } */
+  /* Ring (html[data-cursor="ring"], the default): an empty circle, thin
+     outline, nothing in the middle. The outline is the page under it seen
+     in black or white only: grey, blurred a little, inverted and pushed to
+     the extremes (backdrop-filter), so white on dark, black on light, never
+     a colour (no blend mode: "difference" turned yellow into blue).
+     Over a link the circle opens a little, 350 ms. ?cursor=dot: the disc above. */
+  [data-cursor="ring"] .cursor { mix-blend-mode: normal; }
+  [data-cursor="ring"] .cursor__core { display: none; }
+  [data-cursor="ring"] .cursor__halo {
+    width: 20px; height: 20px; margin: 0;
+    border: 0;
+    opacity: 1;
+    translate: -50% -50%;
+    background: transparent;
+    -webkit-backdrop-filter: grayscale(1) blur(1.5px) invert(1) contrast(12);
+            backdrop-filter: grayscale(1) blur(1.5px) invert(1) contrast(12);
+    /* outline ≈ 1.5 px. Before: ≈ 1 px (transparent 100% - 1.5px, #000 100% - 1px) */
+    -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px), #000 calc(100% - 0.5px), transparent 100%);
+            mask: radial-gradient(closest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px), #000 calc(100% - 0.5px), transparent 100%);
+    transition: width 350ms var(--ease-out), height 350ms var(--ease-out);
+  }
+  [data-cursor="ring"] .cursor.is-link .cursor__halo { width: 30px; height: 30px; transform: none; }
+  [data-cursor="ring"] .cursor.is-down .cursor__halo { transform: none; }
+  /* During a page transition (html.vt-running, base.njk) the cursor is set
+     apart and stays still on top of the moving pages. The browser can't read
+     the page under it then, so for that moment only the outline is drawn
+     white with a black edge (still no colour). */
+  /* (named only then: a named element can't see the page under it, the ring
+     would be empty; the leaving page hides its own cursor, html.vt-leaving) */
+  html.vt-running .cursor { view-transition-name: cursor; }
+  html.vt-leaving .cursor { visibility: hidden; }
+  html.vt-running[data-cursor="ring"] .cursor__halo {
+    -webkit-backdrop-filter: none;
+            backdrop-filter: none;
+    -webkit-mask: none;
+            mask: none;
+    border-radius: 50%;
+    border: 1px solid #fff;
+    box-shadow: 0 0 0 0.75px #000, inset 0 0 0 0.75px #000;
+  }
+
   /* Strip arrows at the start / end: no native cursor on top of the dot */
   .has-cursor .strip-nav__btn[aria-disabled="true"] { cursor: none; }
 }
@@ -932,21 +1074,28 @@ html.page-fade main { animation: fade-in 450ms cubic-bezier(0.22, 1, 0.36, 1) ba
     padding-inline: 0;                      /* corners: the header / footer margins, not the 2-column inset of the pages */
     padding-bottom: clamp(1rem, 3dvh, 2rem);
   }
-  .page-home .index-hero__name { grid-column: 1 / span 8; grid-row: 1; }
+  .page-home .index-hero__head { grid-column: 1 / span 8; grid-row: 1; }
+  /* The cover: right half, from under the name down to the bottom of the
+     list; one empty column between the list and the image. */
   .page-home .index-hero__stage {
     grid-column: 7 / -1;
     grid-row: 2 / 4;
     align-self: stretch;
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    margin-block: clamp(2rem, 6dvh, 4rem) 0;
+    margin-top: clamp(1.5rem, 4dvh, 3rem);
+    margin-bottom: var(--index-lift);        /* its bottom stays level with the bottom of the list */
   }
-  .page-home .index-hero__title { text-align: right; }
+  /* The list (and the bottom of the cover) a little higher: less empty space
+     under the name, still asymmetric. 24 → 40 px. Before: 0 (list on the bottom margin) */
+  .page-home .index-view { --index-lift: clamp(1.5rem, 4dvh, 2.5rem); }
+  /* The list centred on the cover: same rows and same margins as the stage,
+     centred in that height (the cover is centred in it too, below), so the
+     middle of the list is level with the middle of the image, whatever the
+     screen. Before: grid-row: 3; align-self: end; (on the bottom, under the name) */
   .page-home .index {
     grid-column: 1 / span 5;
-    grid-row: 3;
-    align-self: end;
+    grid-row: 2 / 4;
+    align-self: center;
+    margin-bottom: var(--index-lift);
     margin-top: clamp(1.5rem, 4dvh, 3rem);
     max-height: 60dvh;
     overflow-y: auto;

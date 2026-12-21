@@ -4,24 +4,27 @@ bodyClass: page-home
 ---
 <h1 class="visually-hidden">{{ site.name }} — selected projects</h1>
 
-{# Index, editorial composition (test branch "test-index-editorial").
-   Desktop: the name large at the top left, the title on the right half,
-   the list of projects at the bottom left; Projects / About, Instagram and
-   the e-mail stay in the corners (header and footer). Hovering a project
-   shows its cover in place of the title. Phones: everything stacked.
-   (Before: the list centred on the right, the cover of the first project
-   on the left, the small name in the header.) #}
-<section id="index" class="index-view index-view--editorial container grid" aria-label="Project index" data-index-view>
-  <a class="index-hero__name" href="/">{{ site.name }}</a>
+{# Index, visual composition (test branch "test-index-visual", from
+   "test-index-editorial"). Desktop: the name large at the top left with the
+   subtitle just under it, the list of projects at the bottom left, and on
+   the right a cover, shown from the start (the first project's), changed by
+   hovering or focusing a project. Projects / About, Instagram and the e-mail
+   stay in the corners (header and footer). Phones: name, subtitle, list.
+   (test-index-editorial: the subtitle large on the right, replaced by the
+   cover on hover only.) #}
+<section id="index" class="index-view index-view--editorial container grid" aria-label="Project index" style="--n: {{ collections.projects | length }}">
+  <div class="index-hero__head">
+    <a class="index-hero__name" href="/">{{ site.name }}</a>
+    <p class="index-hero__title">Art Direction <span class="index-hero__star">*</span> Graphic Design</p>
+  </div>
 
   <div class="index-hero__stage">
-    <p class="index-hero__title">Art Direction<br><span class="index-hero__star">*</span> Graphic Design</p>{# before: Art Direction<br>&amp; Graphic Design #}
-    {# Cover of the hovered/focused project, in place of the title. Decorative only — desktop with a mouse. #}
+    {# Cover of the first project on arrival, then of the hovered / focused one. Decorative only — desktop. #}
     <div class="index-preview" aria-hidden="true">
       {% asyncEach p in collections.projects %}
       <div class="index-preview__item" data-preview="{{ p.page.fileSlug }}">
         {% set preview = p.data.preview or p.data.cover %}
-        {% image preview.file | projectAsset(p.page.fileSlug), "", "(min-width: 1024px) 45vw, 1px", { position: preview.position } %}
+        {% image preview.file | projectAsset(p.page.fileSlug), "", "(min-width: 1024px) 45vw, 1px", { position: preview.position, eager: loop.first } %}
       </div>
       {% endeach %}
     </div>
@@ -32,7 +35,8 @@ bodyClass: page-home
       {% for p in collections.projects %}
       <li class="index__item" style="--i: {{ loop.index0 }}">
         <a class="index__link" href="{{ p.url }}" data-preview-target="{{ p.page.fileSlug }}">
-          <span class="index__num" aria-hidden="true">{% if loop.index < 10 %}0{% endif %}{{ loop.index }}</span>
+          <span class="index__star star-mark" aria-hidden="true"></span>
+          {# Before (numbers): <span class="index__num" aria-hidden="true">{% if loop.index < 10 %}0{% endif %}{{ loop.index }}</span> #}
           <span class="index__title">{{ p.data.title }}</span>
           <span class="index__more"><span class="index__roles">{{ p.data.roles | join(", ") }}</span></span>
           <span class="arrow-slot">{% include "partials/arrow.njk" %}</span>

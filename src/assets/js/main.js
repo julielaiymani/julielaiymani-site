@@ -112,12 +112,12 @@ function initScramble() {
 }
 
 /* 4. Index (Home) ----------------------------------------------------------
-   Hovering or focusing a project opens its row (roles + arrow, see CSS) and
-   shows its cover on the right, in place of the title "Art Direction &
-   Graphic Design". Leaving the row closes it again; moving to another row
-   cross-fades to its cover (250 ms); leaving the whole list brings the title
-   back. Nothing shows on arrival but the title. ↑ / ↓ move between projects
-   from the keyboard. (The cover only exists with a mouse, ≥ 1024 px: CSS.) */
+   The cover of the first project shows on the right as soon as the page
+   opens. Hovering or focusing a project opens its row (roles + arrow, see
+   CSS) and cross-fades to its cover (250 ms). Leaving the row closes it; the
+   last cover shown stays until another project is hovered or focused.
+   ↑ / ↓ move between projects from the keyboard. (The cover only exists on
+   desktop screens: CSS.) */
 function initIndexPreview() {
   const links = [...document.querySelectorAll("[data-preview-target]")];
   const items = [...document.querySelectorAll("[data-preview]")];
@@ -134,8 +134,6 @@ function initIndexPreview() {
   });
 
   const list = document.querySelector(".index__list");
-  const nav = document.querySelector("nav.index");
-  const view = document.querySelector("[data-index-view]");
   let current = null;
   let layer = 1;
 
@@ -146,46 +144,36 @@ function initIndexPreview() {
     list?.classList.toggle("has-active", index > -1);
   };
 
-  // Cover on the left: changes only when another project is shown.
-  // Cross-fade (250 ms, CSS): the new cover fades in on top; every cover
-  // shown before stays opaque underneath ("is-prev"), so there is never a
-  // dark gap, even when the pointer runs quickly over several projects.
-  // They are hidden once the latest one has fully appeared.
-  // (Before: a vertical mask whose direction followed the list, + a zoom.)
-  let settle = 0;
+  // Cover on the right: changes only when another project is shown.
+  // Cross-fade (CSS): the new cover fades in on top, the previous one fades
+  // out at the same time, a bit faster. Quick hovers simply redirect the
+  // fades already running (no queue, no flicker).
+  // (Before: the previous covers stayed opaque underneath ("is-prev") until
+  // the new one had fully appeared, then vanished at once: ghosting.)
   const showCover = (slug) => {
     if (slug === current) return;
     const next = items.find((item) => item.dataset.preview === slug);
     if (!next) return;
-    items.forEach((item) => {
-      if (item !== next && item.classList.contains("is-active")) item.classList.replace("is-active", "is-prev");
-    });
-    if (next.classList.contains("is-prev")) {
-      // Already opaque underneath: it fades in again from transparent
-      next.classList.remove("is-prev");
-      next.style.transition = "none";
-      next.style.opacity = "0";
-      next.offsetHeight;                              // apply before the fade starts
-      next.style.transition = "";
-      next.style.opacity = "";
-    }
-    next.style.zIndex = String(++layer);
-    next.classList.add("is-active");
-    view?.classList.add("is-previewing");        // the title fades out (CSS)
-    clearTimeout(settle);
-    settle = setTimeout(() => items.forEach((item) => item.classList.remove("is-prev")), 300);
+    items.forEach((item) => item.classList.toggle("is-active", item === next));
+    next.style.zIndex = String(++layer);               // the new cover on top
     current = slug;
   };
 
-  // Out of the list: the cover fades out and the title comes back
-  const hideCover = () => {
-    clearTimeout(settle);
-    items.forEach((item) => item.classList.remove("is-active", "is-prev"));
-    view?.classList.remove("is-previewing");
-    current = null;
-  };
+  // Every cover loaded (and decoded) once the page is in: no blank frame on
+  // the first hover of a project. Only the first one is loaded first (index.njk).
+  const preload = () => items.forEach((item) => {
+    const img = item.querySelector("img");
+    if (!img) return;
+    img.loading = "eager";
+    img.decode?.().catch(() => {});
+  });
+  if (document.readyState === "complete") preload();
+  else window.addEventListener("load", preload, { once: true });
 
+  // Hovered or focused during the load animation: the cover shows at once
+  const preview = document.querySelector(".index-preview");
   const show = (slug) => {
+    preview?.getAnimations().forEach((animation) => animation.finish());
     setRow(slug);
     showCover(slug);
   };
@@ -207,17 +195,13 @@ function initIndexPreview() {
     link.addEventListener("focus", () => {
       if (link.matches(":focus-visible")) show(link.dataset.previewTarget);
     });
-    link.addEventListener("blur", () => requestAnimationFrame(() => {      // after the next row got the focus
-      release();
-      if (!nav?.contains(document.activeElement)) hideCover();
-    }));
+    link.addEventListener("blur", () => requestAnimationFrame(release));   // after the next row got the focus
   });
-  // Moving from row to row keeps the cover (no flicker); leaving the whole
-  // list hides it. (Before: the first cover showed on arrival and the last
-  // one stayed when the pointer left the list.)
-  nav?.addEventListener("pointerleave", (event) => {
-    if (event.pointerType === "mouse" && !nav.contains(document.activeElement)) hideCover();
-  });
+
+  // On arrival: the first project's cover (Faith In Faces), no row open.
+  // The last cover shown stays when the pointer or the focus leaves the list.
+  // (test-index-editorial: nothing on arrival, the cover hidden out of the list.)
+  showCover(links[0].dataset.previewTarget);
 
   if (list) reserveListHeight(list);
 }
@@ -260,15 +244,35 @@ function reserveListHeight(list) {
    Two outlined circles that follow the pointer; the halo opens over links and buttons.
    The page keeps the native cursor until the first mouse move. */
 function initCursor() {
-  if (!finePointer.matches) return;
-  const cursor = document.createElement("div");
-  cursor.className = "cursor";
-  cursor.setAttribute("aria-hidden", "true");
-  cursor.innerHTML = '<span class="cursor__halo"></span><span class="cursor__core"></span>';
-  document.body.append(cursor);
+  // The element is already in the page (base.njk), shown at the last known
+  // position from the start; created here only if it is missing.
+  let cursor = document.getElementById("cursor");
+  if (!finePointer.matches) { cursor?.remove(); return; }
+  if (!cursor) {
+    cursor = document.createElement("div");
+    cursor.className = "cursor";
+    cursor.setAttribute("aria-hidden", "true");
+    cursor.innerHTML = '<span class="cursor__halo"></span><span class="cursor__core"></span>';
+    document.body.append(cursor);
+  }
 
   const interactive = "a, button, [role='button'], label, summary";
-  let ready = false;
+  let ready = document.documentElement.classList.contains("has-cursor");
+  let last = null;
+  if (ready) {
+    // Shown at the previous page's position (base.njk): it is still the
+    // current one until the mouse moves (reload, another link right away)
+    try { const saved = JSON.parse(sessionStorage.getItem("cursor:xy")); if (saved) last = [saved[0], saved[1]]; } catch (error) {}
+  }
+  // Where the pointer is when the page is left: the next page shows the cursor there at once
+  const save = () => {
+    try {
+      if (last) sessionStorage.setItem("cursor:xy", JSON.stringify([last[0], last[1], Date.now()]));
+      else sessionStorage.removeItem("cursor:xy");
+    } catch (error) {}
+  };
+  window.addEventListener("pagehide", save);
+  window.addEventListener("pageswap", save);
 
   window.addEventListener("pointermove", (event) => {
     if (event.pointerType !== "mouse") return;
@@ -277,6 +281,7 @@ function initCursor() {
       ready = true;
     }
     cursor.style.transform = `translate(${event.clientX}px, ${event.clientY}px)`;
+    last = [event.clientX, event.clientY];
     cursor.classList.add("is-visible");
     const onLink = Boolean(event.target.closest?.(interactive));
     cursor.classList.toggle("is-link", onLink);
@@ -285,7 +290,10 @@ function initCursor() {
     // (Before: hidden over running text, "is-text". It now stays visible everywhere.)
   }, { passive: true });
 
-  document.documentElement.addEventListener("pointerleave", () => cursor.classList.remove("is-visible"));
+  document.documentElement.addEventListener("pointerleave", () => {
+    cursor.classList.remove("is-visible");
+    last = null;                                     // out of the window: nothing to restore
+  });
   window.addEventListener("pointerdown", () => cursor.classList.add("is-down"));
   window.addEventListener("pointerup", () => cursor.classList.remove("is-down"));
 }
