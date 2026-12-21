@@ -14,7 +14,37 @@
 
 /* 1. Fonts ----------------------------------------------------------------
    Field Gothic XWide comes from the Adobe Fonts kit linked in base.njk.
-   IBM Plex Mono is self-hosted (SIL Open Font License, see fonts folder). */
+   IBM Plex Mono is self-hosted (SIL Open Font License, see fonts folder).
+
+   TYPE TEST (Apfel Grotezk): every family token in section 2 points to
+   Apfel Grotezk Regular, the only weight and style used (no synthetic bold
+   or italic). The previous values are kept in comments next to each change
+   (search "Before Apfel"); the old font files stay in src/assets/fonts/. */
+/* Bricolage Grotesque Regular (static file, weight 400, roman, SIL OFL).
+   Header name and project titles: the Bricolage test (replaces Fraunces). */
+@font-face {
+  font-family: "Bricolage Grotesque";
+  src: url("/assets/fonts/BricolageGrotesque-Regular.woff2") format("woff2");
+  font-weight: 400; font-style: normal; font-display: swap;
+}
+/* Bricolage Grotesque Medium (static file, weight 500): project page titles only (test) */
+@font-face {
+  font-family: "Bricolage Grotesque";
+  src: url("/assets/fonts/BricolageGrotesque-Medium.woff2") format("woff2");
+  font-weight: 500; font-style: normal; font-display: swap;
+}
+/* Fraunces 9pt Light Italic (static file, weight 300, SIL OFL).
+   Header name and project titles only. */
+@font-face {
+  font-family: "Fraunces";
+  src: url("/assets/fonts/Fraunces9pt-LightItalic.woff2") format("woff2");
+  font-weight: 300; font-style: italic; font-display: swap;
+}
+@font-face {
+  font-family: "Apfel Grotezk";
+  src: url("/assets/fonts/ApfelGrotezk-Regular.woff2") format("woff2");
+  font-weight: 400; font-style: normal; font-display: swap;
+}
 @font-face {
   font-family: "IBM Plex Mono";
   src: url("/assets/fonts/ibm-plex-mono/ibm-plex-mono-latin-300-normal.woff2") format("woff2");
@@ -48,10 +78,17 @@
   --c-bright: #ffffff;
 
   /* Families */
-  --font-display: "field-gothic-xwide", "Helvetica Neue", Arial, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
-  /* Serif italic of the 2023 site, same Adobe Fonts kit (dpm0vji). Header subtitle only. */
-  --font-serif: "atlante-variable", Georgia, serif;
+  /* Before Apfel:
+     --font-display: "field-gothic-xwide", "Helvetica Neue", Arial, sans-serif;
+     --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+     --font-serif: "atlante-variable", Georgia, serif;   (serif italic of the 2023 site, header subtitle only) */
+  --font-apfel: "Apfel Grotezk", "Helvetica Neue", Arial, sans-serif;
+  /* Header name + project titles only. Before: "field-gothic-xwide" (Adobe Fonts kit), weight 500 */
+  /* Fraunces test: --font-display: "Fraunces", Georgia, serif; with --display-wght: 300 and italic */
+  --font-display: "Bricolage Grotesque", "Helvetica Neue", Arial, sans-serif;
+  --display-wght: 400;                      /* Bricolage Grotesque Regular (Fraunces test: 300) */
+  --font-mono: var(--font-apfel);
+  --font-serif: var(--font-apfel);
 
   /* Type scale */
   --fs-display: clamp(2rem, 1.6rem + 1.65vw, 3.375rem);      /* 32 → 54  project titles, more projects */
@@ -87,6 +124,7 @@
 * { margin: 0; padding: 0; }
 
 html {
+  font-synthesis: none;                     /* Apfel test: never fake a bold or an italic */
   background: var(--c-bg);
   color: var(--c-fg);
   -webkit-text-size-adjust: 100%;
@@ -122,7 +160,7 @@ a:hover { color: var(--c-bright); }
   outline-offset: 4px;
 }
 
-em { font-style: italic; }
+em { font-style: normal; }                 /* Before Apfel: italic */
 
 /* 4. Layout ---------------------------------------------------------------- */
 .container {
@@ -179,18 +217,19 @@ em { font-style: italic; }
 .brand__name {
   font-family: var(--font-display);
   font-size: var(--fs-brand);
-  font-weight: 500;
-  letter-spacing: -0.05em;
+  font-weight: var(--display-wght);         /* Fraunces Italic (Field Gothic: 500) */
+  font-style: normal;                       /* Fraunces test: italic */
+  letter-spacing: 0;                        /* Fraunces test: -2px. Originally -0.05em */
   line-height: 1.35;
 }
 .brand__role {
   font-family: var(--font-serif);
-  font-size: clamp(0.875rem, 0.83rem + 0.2vw, 1rem);         /* 14 → 16: the serif reads smaller than the mono */
-  font-weight: 300;
-  font-variation-settings: "opsz" 12, "wght" 300;            /* 2023 site: wght 100, a bit heavier for the fixed header */
-  font-style: italic;
+  font-size: 0.9375rem;                                      /* 15 px. Before: clamp(0.875rem, 0.83rem + 0.2vw, 1rem), 14 → 16 */
+  font-weight: 400;                                          /* Before Apfel: 300 */
+  /* Before Apfel: font-variation-settings: "opsz" 12, "wght" 300; (2023 site: wght 100, a bit heavier for the fixed header) */
+  font-style: normal;                                        /* Before Apfel: italic */
   line-height: 1.2;
-  text-transform: lowercase;
+  /* Before: text-transform: lowercase; now as written in site.json ("Art direction & design") */
 }
 .brand:hover { color: var(--c-fg); }
 
@@ -241,19 +280,22 @@ em { font-style: italic; }
   flex-wrap: wrap;
   column-gap: clamp(2rem, 1rem + 5vw, 7.7rem);                 /* 123 px in Figma */
 }
-.site-footer__links a {
+.site-footer__links a,
+.site-footer__mail {
   display: inline-flex;
   align-items: center;
   min-height: var(--tap);
 }
-.site-footer__links a:hover { color: var(--c-fg); }
+.site-footer__links a:hover,
+.site-footer__mail:hover { color: var(--c-fg); }
 
 /* 7. Home ------------------------------------------------------------------ */
-/* Index view: a compact typographic list. The active row (hover, focus, or the
-   last one hovered) opens: more height, a slightly larger title, the roles
-   revealed under it and the arrow on the right. Only the active row changes
-   size, the title grows with a transform (no reflow), and the active row stays
-   open when the pointer leaves the list, so nothing jumps around. */
+/* Index view: a compact typographic list. The active row (hover or keyboard
+   focus) opens: more height, a slightly larger title, the roles revealed under
+   it and the arrow on the right. Only the active row changes size, the title
+   grows with a transform (no reflow), and the list keeps the height of an open
+   row (main.js, reserveListHeight), so nothing around it moves. Leaving the
+   row closes it; the cover on the left stays (main.js, initIndexPreview). */
 .index-view {
   padding-block: clamp(1.5rem, 1rem + 3vw, 4rem) var(--pad);
   align-items: start;
@@ -274,11 +316,12 @@ em { font-style: italic; }
 }
 .index__title {
   font-family: var(--font-display);
-  font-size: var(--fs-index);
-  font-weight: 500;
-  letter-spacing: -0.05em;
+  font-size: 1.875rem;                      /* 30 px, Bricolage test. Before: var(--fs-index) (16 → 26) */
+  font-weight: var(--display-wght);         /* Fraunces Italic (Field Gothic: 500) */
+  font-style: normal;                       /* Fraunces test: italic */
+  letter-spacing: 0;                        /* Fraunces test: -2px. Originally -0.05em */
   line-height: 1;
-  text-transform: uppercase;
+  text-transform: capitalize;   /* Before title-case test: uppercase. Capitalize only raises first letters: acronyms (DMEXCO) stay as written */
   text-wrap: balance;
   transform-origin: 0 50%;
 }
@@ -286,8 +329,8 @@ em { font-style: italic; }
 .index__roles {
   display: block;
   padding-top: 0.75rem;
-  font-size: var(--fs-small);
-  text-transform: uppercase;
+  font-size: 0.9375rem;                     /* 15 px, Bricolage test. Before: var(--fs-small) (12) */
+  text-transform: capitalize;   /* Before: uppercase. Each word starts with a capital, the rest as written (BPM stays) */
   color: var(--c-muted);
   opacity: 0;
   transform: translateY(-0.4rem);
@@ -333,15 +376,18 @@ em { font-style: italic; }
 .project__title {
   font-family: var(--font-display);
   font-size: var(--fs-display);
-  font-weight: 500;
-  letter-spacing: -0.05em;
+  font-weight: 500;                         /* Medium test (Regular: var(--display-wght), 400) */
+  font-style: normal;                       /* Fraunces test: italic */
+  letter-spacing: 0;                        /* Fraunces test: -2px. Originally -0.05em */
   line-height: 1.1;
-  text-transform: uppercase;
+  text-transform: capitalize;   /* Before title-case test: uppercase. Capitalize only raises first letters: acronyms (DMEXCO) stay as written */
 }
 .project__description p { max-width: 42rem; }
 .project__description p + p { margin-top: 1em; }
 
 /* Label / value rows separated by thin lines (project meta and About) */
+/* Roles: one item never breaks inside, lines break only between roles */
+.meta-list__item { white-space: nowrap; }
 .meta-list__row {
   display: flex;
   justify-content: space-between;
@@ -352,16 +398,16 @@ em { font-style: italic; }
   border-bottom: 1px solid var(--c-line);
 }
 .meta-list dt { text-transform: uppercase; flex: none; }
-.meta-list dd { text-transform: uppercase; text-align: right; max-width: 26rem; }
+.meta-list dd { text-transform: capitalize; text-align: right; max-width: 26rem; } /* Before: uppercase */
 .meta-list a:hover { text-decoration: underline; text-underline-offset: 0.2em; }
 
 .more { flex: none; }
 .more__label {
   padding-top: var(--space-m);
-  border-top: 1px solid var(--c-line);
-  font-size: 1rem;
+  /* Before: border-top: 1px solid var(--c-line); (line removed, the label keeps its place) */
+  font-size: 0.9375rem;                     /* 15 px. Before: 1rem */
   font-weight: 400;
-  letter-spacing: 0.12em;
+  letter-spacing: 0;  /* Before tracking test: 0.12em */
   text-transform: uppercase;
 }
 .more__list { margin-top: var(--space-m); }
@@ -375,11 +421,12 @@ em { font-style: italic; }
 }
 .more__title {
   font-family: var(--font-display);
-  font-size: var(--fs-more);
-  font-weight: 500;
-  letter-spacing: -0.05em;
+  font-size: calc(var(--fs-more) * 1.2);    /* +20 %: 19.2 → 26.4 px. Before: var(--fs-more) */
+  font-weight: var(--display-wght);         /* Fraunces Italic (Field Gothic: 500) */
+  font-style: normal;                       /* Fraunces test: italic */
+  letter-spacing: 0;                        /* Fraunces test: -2px. Originally -0.05em */
   line-height: 1.2;
-  text-transform: uppercase;
+  text-transform: capitalize;   /* Before title-case test: uppercase. Capitalize only raises first letters: acronyms (DMEXCO) stay as written */
 }
 /* Arrow (index and More projects). The slot clips the arrow so it can
    leave on the right and come back from the left on hover (section 12). */
@@ -403,7 +450,7 @@ em { font-style: italic; }
   row-gap: var(--space-l);
   padding-block: clamp(2rem, 1rem + 4vw, 6rem) var(--space-l);
 }
-.about__text { font-weight: 300; max-width: 41rem; }
+.about__text { font-weight: 400; max-width: 41rem; } /* Before Apfel: font-weight 300 */
 .about__text p + p { margin-top: 1.5em; }
 .about__text a:hover { text-decoration: underline; text-underline-offset: 0.2em; }
 .about__portrait img,
@@ -486,6 +533,23 @@ main { flex: 1 0 auto; }
   .meta-list dd { text-align: left; }
 }
 
+/* Client / Roles from 768 px: labels in one column (as wide as the longest
+   label), values in a second column that starts at the same place on every
+   row, left-aligned so long role lists wrap under each other. */
+@media (min-width: 768px) {
+  .meta-list {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    column-gap: var(--space-m);             /* 32 px, was 16 px minimum */
+  }
+  .meta-list__row {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+  }
+  .meta-list dd { text-align: left; max-width: none; text-wrap: pretty; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
 }
@@ -510,6 +574,8 @@ main { flex: 1 0 auto; }
 
 /* Index preview (prototype C) — desktop with a mouse only */
 .index-preview { display: none; }
+/* Intro background: only during the first arrival (section 12) */
+.intro-bg { display: none; }
 
 
 /* 12. Motion ---------------------------------------------------------------
@@ -553,10 +619,10 @@ main { flex: 1 0 auto; }
   ::view-transition-old(root),
   ::view-transition-new(root) { animation-duration: 400ms; }
 
-  /* Project page rising from the bottom (projects with "pageTransition: slide").
+  /* Project page rising from the bottom (every project; before: only "pageTransition: slide").
      enter: the whole new page (cover, title, text) rises and covers the previous
             one, which darkens a little underneath. Soft landing.
-     leave: back to the Index / Gallery, the page goes down and reveals it.
+     leave: back to the Index, or Back, the page goes down and reveals the previous one.
      The header has its own transition name, so it stays on top, still.
      Speed: --vt-slide (test it with ?slide=700 … ?slide=900 in the address). */
   :root {
@@ -581,6 +647,9 @@ main { flex: 1 0 auto; }
   html.vt-leave::view-transition-new(root) {
     animation: vt-dim var(--vt-slide) var(--vt-ease-out) reverse both;
   }
+  /* (Removed: the horizontal openings "vt-right", the new page arriving from
+     the right, then "enter-right", the content coming in from the right
+     48 px. Every project now rises from the bottom: vt-enter / vt-leave above.) */
   @keyframes vt-rise { from { transform: translateY(100%); } to { transform: none; } }
   @keyframes vt-fall { from { transform: none; } to { transform: translateY(100%); } }
   @keyframes vt-dim  { from { filter: none; } to { filter: brightness(0.45); } }
@@ -590,16 +659,22 @@ main { flex: 1 0 auto; }
      they change at once and stay still. */
   html.vt-enter::view-transition-group(site-header),
   html.vt-leave::view-transition-group(site-header),
+  html.vt-right::view-transition-group(site-header),
   html.vt-enter::view-transition-new(site-header),
   html.vt-leave::view-transition-new(site-header),
+  html.vt-right::view-transition-new(site-header),
   html.vt-enter::view-transition-group(site-footer),
   html.vt-leave::view-transition-group(site-footer),
+  html.vt-right::view-transition-group(site-footer),
   html.vt-enter::view-transition-new(site-footer),
-  html.vt-leave::view-transition-new(site-footer) { animation: none; }
+  html.vt-leave::view-transition-new(site-footer),
+  html.vt-right::view-transition-new(site-footer) { animation: none; }
   html.vt-enter::view-transition-old(site-header),
   html.vt-leave::view-transition-old(site-header),
+  html.vt-right::view-transition-old(site-header),
   html.vt-enter::view-transition-old(site-footer),
-  html.vt-leave::view-transition-old(site-footer) { animation: none; opacity: 0; }
+  html.vt-leave::view-transition-old(site-footer),
+  html.vt-right::view-transition-old(site-footer) { animation: none; opacity: 0; }
   /* Phones: a shorter way to go, a bit quicker */
   @media (max-width: 767.98px) { :root { --vt-slide: 650ms; } }
 
@@ -608,6 +683,30 @@ main { flex: 1 0 auto; }
     animation: enter 700ms var(--ease-out) both;
   }
   .js:not(.vt-arrival) .index[data-enter] { animation-delay: 80ms; }
+
+  /* First arrival on the site (html.intro, once per visit, set in base.njk):
+     the project names come in one by one (fade + small rise, 70 ms apart,
+     ≈ 800 ms in all) instead of the whole list at once, over a very dark,
+     blurred version of the first project's visual that fades out to the
+     usual background. Links work at once (nothing blocks the pointer). */
+  html.intro.js .index[data-enter] { animation: none; }
+  /* (Before: once per visit. Now on every load of the Index, except Back /
+     Forward and a return from a project: base.njk) */
+  html.intro .index__item { animation: intro-item 520ms var(--ease-out) calc(var(--i, 0) * 70ms) both; }
+  @keyframes intro-item { from { opacity: 0; transform: translateY(0.75rem); } }
+  html.intro .intro-bg {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+    animation: intro-bg 1100ms var(--ease-in-out) 150ms both;
+  }
+  .intro-bg picture,
+  .intro-bg img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .intro-bg img { filter: blur(28px) brightness(0.18);   /* very dark: tune here */ transform: scale(1.12); }
+  @keyframes intro-bg { from { opacity: 1; } to { opacity: 0; } }
   @keyframes enter {
     from { opacity: 0; transform: translateY(0.75rem); }
   }
@@ -632,6 +731,8 @@ main { flex: 1 0 auto; }
     transition: transform 1200ms var(--ease-out);
   }
   .js [data-reveal].is-in picture img { transform: scale(1); }
+  /* About open: the images scrolling underneath appear without the zoom */
+  .js.about-open [data-reveal] picture img { transform: none; transition: none; }
 
   /* Project text: fades in */
   .js [data-reveal-text] {
@@ -669,13 +770,39 @@ main { flex: 1 0 auto; }
   .index-preview__item.is-prev { opacity: 1; }   /* the previous cover stays under the mask */
 
   /* The vertical mask itself is animated in main.js (direction follows the list).
-     Leaving the list: the cover fades out. Reduced motion: short fades only. */
+     The first cover fades in on arrival and the last one shown stays when the
+     pointer leaves the list. Reduced motion: short fades only. */
   .index-preview__item { transition: opacity 250ms linear; }
   @media (prefers-reduced-motion: reduce) {
     .index-preview__item { transition-duration: 150ms; }
   }
 }
 
+
+/* Opening / closing a project when the page can't rise or fall ("Reduce
+   motion" on, or a browser without page transitions): a soft fade of the
+   content instead (html.page-fade, set in base.njk). Header and footer still. */
+html.page-fade main { animation: fade-in 450ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+@keyframes fade-in { from { opacity: 0; } }
+
+/* "Reduce motion" on (system setting): the entrances keep only their fade,
+   nothing moves. Same durations and stagger as above. */
+@media (prefers-reduced-motion: reduce) {
+  html.intro .index__item { animation: fade-in 520ms var(--ease-out) calc(var(--i, 0) * 70ms) backwards; }
+  html.intro .intro-bg {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+    animation: intro-bg 1100ms var(--ease-in-out) 150ms both;
+  }
+  .intro-bg picture,
+  .intro-bg img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .intro-bg img { filter: blur(28px) brightness(0.18); transform: scale(1.12); }
+  @keyframes intro-bg { from { opacity: 1; } to { opacity: 0; } }
+}
 
 /* 13. Custom cursor ---------------------------------------------------------
    Mouse only. Two outlined circles: a small core and a faint halo. Over a link
@@ -714,6 +841,35 @@ main { flex: 1 0 auto; }
   .cursor.is-link .cursor__core { transform: scale(0.4); }
   .cursor.is-link .cursor__halo { transform: scale(1.4); opacity: 1; }
   .cursor.is-down .cursor__halo { transform: scale(0.8); }
+
+  /* Sober variant (html[data-cursor="dot"], the default for the test; the
+     two rings above come back with ?cursor=rings, or "rings" in base.njk):
+     a small disc in negative (it inverts whatever is under it), a tiny
+     centre point for precision (black in the group = shows the page through),
+     a slightly bigger disc over links, 180 ms. Over running text the native
+     text cursor shows instead (selection). */
+  [data-cursor="dot"] .cursor__halo {
+    width: 14px; height: 14px; margin: -7px 0 0 -7px;
+    border: 0;
+    background: currentColor;
+    opacity: 1;
+    transition: transform 180ms var(--ease-out), opacity 180ms linear;
+  }
+  [data-cursor="dot"] .cursor__core {
+    width: 4px; height: 4px; margin: -2px 0 0 -2px;   /* before: 2px */
+    border: 0;
+    background: #000;
+    transition: opacity 180ms linear;
+  }
+  [data-cursor="dot"] .cursor.is-link .cursor__halo { transform: scale(1.7); opacity: 1; }
+  [data-cursor="dot"] .cursor.is-link .cursor__core { transform: none; }
+  [data-cursor="dot"] .cursor.is-down .cursor__halo { transform: scale(0.85); }
+  /* The dot stays visible everywhere (text included); text stays selectable.
+     Before: hidden over p / dd, with the native text cursor instead:
+  [data-cursor="dot"] .cursor.is-text { opacity: 0; }
+  .has-cursor[data-cursor="dot"] :is(p, dd) { cursor: text; } */
+  /* Strip arrows at the start / end: no native cursor on top of the dot */
+  .has-cursor .strip-nav__btn[aria-disabled="true"] { cursor: none; }
 }
 
 /* 14. Comparison switch ------------------------------------------------------
@@ -765,10 +921,12 @@ main { flex: 1 0 auto; }
    About opens over the current page (Index or project) with a fade.
    The dark background is semi-transparent so the page underneath shows
    through; text and portrait end at full opacity. The header stays on top and
-   usable. Test values in the address: ?veil=85 … ?veil=95 and ?fade=500 … 700. */
+   usable. Test values in the address: ?veil=85 … ?veil=95 and ?fade=500 … 700.
+   No Close button: a click or tap outside the links closes it (main.js).
+   The custom round cursor stays visible above it. */
 :root {
-  --about-veil: 0.9;                        /* background opacity */
-  --about-fade: 600ms;
+  --about-veil: 0.92;                       /* background opacity */
+  --about-fade: 350ms;                      /* opening and closing. Before: 300ms, 600ms */
 }
 .about-overlay {
   position: fixed;
@@ -795,23 +953,13 @@ main { flex: 1 0 auto; }
   padding-top: var(--overlay-top, var(--header-h));
   padding-bottom: var(--frame-bottom, var(--footer-h));   /* clear of the fixed footer */
 }
-.about-overlay__bar {
-  display: flex;
-  justify-content: flex-end;
-}
-.about-overlay__close {
-  min-height: var(--tap);
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--c-muted);
-  font: inherit;
-  font-size: 0.75rem;
-  text-transform: uppercase;
-  cursor: pointer;
-}
-.about-overlay__close:hover,
-.about-overlay__close:focus-visible { color: var(--c-fg); }
+.about-overlay:focus { outline: none; }    /* focused on opening, for the keyboard (Escape, Tab) */
+/* Former Close button row, kept empty so the text and portrait stay in place */
+.about-overlay__bar { min-height: var(--tap); }
+
+/* The custom cursor (section 13, z-index 100) stays above About and keeps
+   its link state. The page underneath is inert and covered, so no hover or
+   zoom effect of the projects can start while About is open. */
 .about-overlay__content { flex: 1 0 auto; display: flex; flex-direction: column; }
 @media (min-width: 768px) {
   .about-overlay__content { justify-content: center; }   /* same layout as the About page */
@@ -821,10 +969,12 @@ main { flex: 1 0 auto; }
     padding-inline: calc((min(var(--content-max), 100% - 2 * var(--pad)) + var(--gutter)) / 6);
   }
 }
+/* "Reduce motion" on: the About fade is kept (an opacity change, no movement).
+   Before:
 @media (prefers-reduced-motion: reduce) {
   .about-overlay,
   .about-open .about-overlay { transition-duration: 1ms; }
-}
+} */
 .motion-off .about-overlay { transition: none; }
 
 
@@ -857,6 +1007,9 @@ main { flex: 1 0 auto; }
 }
 .strip::-webkit-scrollbar { display: none; }
 .strip.is-dragging { cursor: grabbing; user-select: none; }
+/* While the strip glides fast, the links passing under a still mouse don't
+   light up or animate (More projects); they react again as soon as it slows. */
+.strip.is-moving a { pointer-events: none; }
 
 .strip__track {
   /* Left edge of the text above: page padding, centred content, and the two
@@ -908,19 +1061,44 @@ main { flex: 1 0 auto; }
 .project__hero.has-ratio img { width: 100%; }
 
 /* More projects: last panel, aligned with the top of the images */
+/* Same width as Client / Roles above it (grid columns 8 to 12 from 768 px,
+   full width below), so at the end of the strip both blocks share their left
+   and right edges. 100cqw = the strip = the page width.
+   --cw: width of .container; from 1024 px, --inner: the container minus its
+   two columns of margin on each side (see "main .container").
+   5 of 12 columns = (5 × width − 7 × gutter) / 12.
+   Before: width: clamp(16rem, 12rem + 12vw, 26rem); */
 .strip .more {
-  width: clamp(16rem, 12rem + 12vw, 26rem);
+  --cw: min(var(--content-max), 100cqw - 2 * var(--pad));
+  width: var(--cw);
   white-space: normal;
+}
+@media (min-width: 768px) {
+  .strip .more { width: calc((5 * var(--cw) - 7 * var(--gutter)) / 12); }
+}
+@media (min-width: 1024px) {
+  .strip .more {
+    --inner: calc(var(--cw) - (var(--cw) + var(--gutter)) / 3);
+    width: calc((5 * var(--inner) - 7 * var(--gutter)) / 12);
+  }
 }
 .strip .more__label { padding-top: var(--space-s); }
 .strip .more__list { margin-top: var(--space-s); }
 
 /* Position line, as wide as the text above: the thumb is the visible part
-   of the strip (--thumb = its share, --offset = where it is; set in main.js) */
-.strip-progress { flex: none; margin-top: var(--space-s); }
+   of the strip (--thumb = its share, --offset = where it is; set in main.js).
+   Previous / next arrows at its right end. */
+.strip-progress {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--space-s);
+  margin-top: var(--space-s);
+}
 .strip-progress[hidden] { display: none; }
 .strip-progress__line {
   display: block;
+  flex: 1 1 auto;
   position: relative;
   height: 1px;
   background: var(--c-line);
@@ -933,6 +1111,33 @@ main { flex: 1 0 auto; }
   background: var(--c-muted);
   transform: translateX(calc(var(--offset, 0) * 100%));
 }
+
+/* Previous / next arrows: small outline arrows, like the index ones.
+   The touch area is 44 px but the negative margins keep the row as thin as
+   the line, so nothing around it moves. At the start or the end of the strip
+   the arrow that can't go further fades (it stays focusable). */
+.strip-nav {
+  display: flex;
+  flex: none;
+  margin-block: calc((var(--tap) - 1px) / -2);
+  margin-right: calc((var(--tap) - 1rem) / -2);   /* arrow lines up with the text's right edge */
+}
+.strip-nav__btn {
+  display: grid;
+  place-items: center;
+  width: var(--tap);
+  height: var(--tap);
+  border: 0;
+  background: none;
+  color: var(--c-muted);
+  cursor: pointer;
+  transition: color var(--dur-micro) linear, opacity var(--dur-ui) linear;
+}
+.strip-nav__btn .arrow { width: 1rem; height: auto; }
+.strip-nav__btn--prev .arrow { transform: scaleX(-1); }
+.strip-nav__btn:hover { color: var(--c-bright); }
+.strip-nav__btn[aria-disabled="true"] { opacity: 0.25; cursor: default; }
+.strip-nav__btn[aria-disabled="true"]:hover { color: var(--c-muted); }
 
 /* Touch screens: each swipe settles on an image */
 @media (hover: none) and (pointer: coarse) {
@@ -957,4 +1162,66 @@ main { flex: 1 0 auto; }
   /* Shorter label / value rows, so the images get more height */
   .project__head .meta-list__row { padding-bottom: 0.6rem; margin-bottom: 0.6rem; }
   .project__head .meta-list__row:last-child { margin-bottom: 0; }
+}
+
+
+/* 18. Phones (< 768 px) -----------------------------------------------------
+   Everything here applies below 768 px only; tablets and desktop keep the
+   layout above unchanged (the env() safe areas are 0 outside iPhones).
+   - The scrolling area sits between the header and the footer (margins, not
+     padding): content never slides behind them.
+   - Index: the list is centred in that area, with the same space above and
+     below. Touch: one tap opens the project (main.js ignores touch hovers).
+   - Project pages: no horizontal strip. The cover, the gallery and More
+     projects are stacked in their order and scroll with the page; every
+     visual takes the width of the text and keeps its proportions.
+   - About: a slightly darker veil, so the page underneath doesn't mix with
+     the text. */
+
+/* iPhone safe areas (notch, home indicator; viewport-fit=cover in base.njk).
+   All sizes: env() is 0 where there is nothing to avoid. */
+.site-header {
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px);
+}
+.site-footer {
+  padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px);
+  padding-bottom: calc(clamp(0.5rem, 0.3rem + 0.6vw, 1rem) + env(safe-area-inset-bottom, 0px));
+}
+.scroller { padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px); }
+
+@media (max-width: 767.98px) {
+  .scroller {
+    padding-top: 0;
+    padding-bottom: 0;
+    margin-top: var(--frame-top, var(--header-h));
+    margin-bottom: var(--frame-bottom, var(--footer-h));
+  }
+
+  /* Index */
+  .page-home main { flex: 1 0 auto; display: flex; flex-direction: column; }
+  .page-home .index-view { margin-block: auto; padding-block: var(--space-m); }
+
+  /* Project pages: one vertical scroll */
+  .strip {
+    height: auto;
+    overflow: visible;
+    container-type: inline-size;            /* 100cqw stays the page width; no height containment */
+    scroll-snap-type: none;
+  }
+  .strip__track {
+    flex-direction: column;
+    align-items: stretch;
+    width: auto;
+    height: auto;
+    padding-bottom: var(--space-m);
+  }
+  .strip__item { --w-max: 100%; max-height: none; scroll-snap-align: none; }
+  .strip__item img,
+  .gallery__item > .media-video,
+  .project__hero.has-ratio { width: 100%; }
+  .strip-progress { display: none; }        /* line and arrows: desktop only */
+
+  /* About */
+  :root { --about-veil: 0.97; }              /* Before: 0.92 on every size */
 }

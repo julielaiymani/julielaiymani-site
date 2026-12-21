@@ -108,6 +108,9 @@ function videoShortcode(src, label = "", options = {}) {
 export default function (eleventyConfig) {
   // Static files copied as they are
   eleventyConfig.addPassthroughCopy({ "src/assets/fonts": "assets/fonts" });
+  eleventyConfig.addPassthroughCopy("assets/fonts/*.woff2"); // type tests: Apfel Grotezk, Fraunces
+  // Build number for ?v= on main.css / main.js (base.njk): a new one at every build
+  eleventyConfig.addGlobalData("build", () => Date.now());
   eleventyConfig.addPassthroughCopy({ "src/assets/css": "assets/css" });
   eleventyConfig.addPassthroughCopy({ "src/assets/js": "assets/js" });
   eleventyConfig.addPassthroughCopy({ "src/assets/favicon": "assets/favicon" });

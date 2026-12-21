@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>{% if title %}{{ title }} — {{ site.name }}{% else %}{{ site.title }}{% endif %}</title>
   <meta name="description" content="{{ description or site.description }}">
   <link rel="canonical" href="{{ site.url }}{{ page.url }}">
@@ -11,21 +11,28 @@
   <meta property="og:url" content="{{ site.url }}{{ page.url }}">
   {# Not indexed while the redesign is in progress #}
   <meta name="robots" content="noindex, nofollow">
-  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon/favicon-32.png">
-  <link rel="apple-touch-icon" href="/assets/favicon/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon/favicon-32.png?v={{ build }}">
+  <link rel="apple-touch-icon" href="/assets/favicon/apple-touch-icon.png?v={{ build }}">
 
-  {# Field Gothic (Adobe Fonts kit) #}
+  {# Field Gothic XWide (Adobe Fonts kit), not used during the Fraunces test. To bring it back:
   <link rel="preconnect" href="https://use.typekit.net" crossorigin>
   <link rel="stylesheet" href="https://use.typekit.net/dpm0vji.css">
-  {# IBM Plex Mono (self-hosted, SIL Open Font License) #}
+  #}
+  {# Type test: Apfel Grotezk Regular everywhere else (self-hosted, SIL Open Font License).
+     Before Apfel, IBM Plex Mono was preloaded instead:
   <link rel="preload" href="/assets/fonts/ibm-plex-mono/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/assets/css/main.css">
+  #}
+  <link rel="preload" href="/assets/fonts/ApfelGrotezk-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  {# Titles (Bricolage Grotesque): loaded at once, same URLs as the @font-face in main.css #}
+  <link rel="preload" href="/assets/fonts/BricolageGrotesque-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/BricolageGrotesque-Medium.woff2" as="font" type="font/woff2" crossorigin>
+  {# ?v= changes at every build: browsers (Safari above all) never keep an old stylesheet.
+     Before: href="/assets/css/main.css" #}
+  <link rel="stylesheet" href="/assets/css/main.css?v={{ build }}">
   {# First paint waits for the whole page frame (scroll position restored before it shows) #}
   <link rel="expect" href="#page-frame" blocking="render">
 
-  {# Projects that open with the "page rises from the bottom" transition (pageTransition: slide) #}
-  {% set slideSlugs = [] %}
-  {% for p in collections.projects %}{% if p.data.pageTransition == "slide" %}{% set slideSlugs = (slideSlugs.push(p.page.fileSlug), slideSlugs) %}{% endif %}{% endfor %}
+  {# (Before: the list of projects with "pageTransition: slide". Now every project rises.) #}
   <script>
     // Runs before the first paint: enables JS-only styles, and sets up the
     // page transitions (main.css, section 12) before the page is shown.
@@ -37,39 +44,85 @@
       // Test settings, kept for the rest of the visit (no visible control):
       //   ?motion=off / on   all animations off / on
       //   ?slide=800         project page transition, in ms
+      //   ?right=400         project arriving from the right, in ms
       //   ?veil=80           About overlay background, in %
       //   ?fade=600          About overlay fade, in ms
+      //   ?cursor=rings      the previous cursor (two rings); ?cursor=dot the sober one
       try {
         var params = new URLSearchParams(location.search);
-        ["motion", "slide", "veil", "fade"].forEach(function (key) {
+        ["motion", "slide", "right", "veil", "fade", "cursor"].forEach(function (key) {
           var value = params.get(key);
           if (value) store.setItem(key, value);
         });
         if (store.getItem("motion") === "off") root.classList.add("motion-off");
+        if (store.getItem("right")) root.style.setProperty("--vt-right", parseInt(store.getItem("right"), 10) + "ms");
         if (store.getItem("slide")) root.style.setProperty("--vt-slide", parseInt(store.getItem("slide"), 10) + "ms");
         if (store.getItem("veil")) root.style.setProperty("--about-veil", parseInt(store.getItem("veil"), 10) / 100);
         if (store.getItem("fade")) root.style.setProperty("--about-fade", parseInt(store.getItem("fade"), 10) + "ms");
       } catch (e) {}
+      // Cursor variant (main.css, section 13). Default for the test: "dot".
+      // To go back to the two rings for good, write "rings" here.
+      try { root.setAttribute("data-cursor", store.getItem("cursor") || "dot"); } catch (e) { root.setAttribute("data-cursor", "dot"); }
+      // (Before: the Index intro played once per visit only, "introSeen" in
+      // sessionStorage, so it was never seen again after the first page.
+      // Now decided below, from how the page was reached.)
       var motionOff = root.classList.contains("motion-off");
 
-      // Page kinds: "home" (Index), "about", "slide" (a project that
-      // rises from the bottom) or "project" (the other projects, for now).
-      var slideSlugs = {{ slideSlugs | dump | safe }};
+      // Page kinds: "home" (Index), "about", or "slide": every project page,
+      // present and future, rises from the bottom (the Koolsa test, main.css 12).
+      // (Before: only projects with "pageTransition: slide" were "slide",
+      // the others were "project".)
       function kind(url) {
         if (!url) return null;
         var path = new URL(url, location.href).pathname;
         if (path === "/") return "home";
         if (path === "/about/") return "about";
-        return slideSlugs.indexOf(path.split("/")[1]) > -1 ? "slide" : "project";
+        return "slide";
       }
-      // "enter": the project page rises over the previous page.
-      // "leave": it goes back down and reveals the Index.
-      function slideType(from, to) {
+      // Load animations, decided here, before the first paint, from how the
+      // page was reached: "navigate" (a link), "reload" or "back_forward".
+      try {
+        var navEntry = performance.getEntriesByType && performance.getEntriesByType("navigation")[0];
+        var navType = navEntry ? navEntry.type : "navigate";
+        var from = document.referrer && new URL(document.referrer).origin === location.origin ? document.referrer : null;
+        var fromProject = from && (kind(from) === "project" || kind(from) === "slide");
+        var here = kind(location.href);
+        // With "Reduce motion" on, they keep only their fade (main.css, end of 12).
+        // Before: && !(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)
+        var animate = !motionOff;
+        // Opening a project by a link, or coming back from one to the Index,
+        // when the page can't rise / fall (main.css, "page-fade"): a soft fade
+        // instead, if the visitor reduces motion (system setting) or the
+        // browser has no page transitions (Firefox, Safari before 18.2).
+        // (Before: "enter-right", the content came in from the right, 48 px.)
+        var opening = navType === "navigate" && here === "slide" && from && new URL(from).pathname !== location.pathname;
+        var closing = here === "home" && fromProject;
+        var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (animate && (opening || closing) && (reduce || !("onpagereveal" in window))) {
+          root.classList.add("page-fade", "vt-arrival");
+        }
+        // The Index: the names come in one by one (main.css, 12, "intro"),
+        // on every load except Back / Forward and a return from a project.
+        if (animate && here === "home" && navType !== "back_forward" && !fromProject) root.classList.add("intro");
+      } catch (e) {}
+      // Leaving the page ends them (Back restores the page as it was, without them)
+      window.addEventListener("pagehide", function () { root.classList.remove("intro", "page-fade"); });
+      // "enter": opening a project (from the Index, More projects, another
+      //          project, or Forward): the page rises from the bottom and
+      //          covers the previous one (main.css, 12).
+      // "leave": closing a project (back to the Index, or Back to any page):
+      //          the page goes down and reveals the previous one.
+      // (Before: "right", the new page arrived from the right.)
+      function slideType(from, to, traverse) {
         var a = kind(from), b = kind(to);
-        if (b === "slide" && a && a !== "slide") return "enter";
-        if (a === "slide" && b === "home") return "leave";
+        if (a === "slide" && b && (b === "home" || traverse)) return "leave";
+        if (a && b === "slide" && from !== to) return "enter";
         return null;
       }
+      // Safari restores a page from its back / forward cache without a new
+      // navigation entry: note it, so Back still closes the project.
+      var restored = false;
+      window.addEventListener("pageshow", function (e) { restored = e.persisted; });
       // During that movement the whole page moves as one block: the cover and
       // title don't travel on their own (their transition names are removed).
       function unname() {
@@ -132,17 +185,19 @@
         if (!e.viewTransition) return;
         if (motionOff) return e.viewTransition.skipTransition();
         var to = (e.activation && e.activation.entry && e.activation.entry.url) || recall("nextUrl");
+        var leavingBy = e.activation && e.activation.navigationType === "traverse";
         // Unknown destination (Back in Safari): leaving a rising page, it goes down
-        if (slideType(location.href, to) || (!e.activation && kind(location.href) === "slide")) unname();
+        if (slideType(location.href, to, leavingBy) || (!e.activation && kind(location.href) === "slide")) unname();
       });
       window.addEventListener("pagereveal", function (e) {
         var activation = window.navigation && navigation.activation;
         var from = (activation && activation.from && activation.from.url) || recall("lastUrl") || document.referrer;
         if (from && new URL(from, location.href).href === location.href) from = null;   // reload
-        var type = slideType(from, location.href);
-        root.classList.remove("vt-enter", "vt-leave");
+        root.classList.remove("vt-enter", "vt-leave", "vt-right");
+        if (restored) root.classList.remove("page-fade");
         var nav = performance.getEntriesByType && performance.getEntriesByType("navigation")[0];
-        var traverse = (activation && activation.navigationType === "traverse") || (nav && nav.type === "back_forward");
+        var traverse = (activation && activation.navigationType === "traverse") || (nav && nav.type === "back_forward") || restored;
+        var type = slideType(from, location.href, traverse);
         if (traverse || (kind(location.href) === "home" && from && kind(from) !== "home")) restoreScroll();
         try { store.removeItem("nextUrl"); } catch (err) {}
         if (!e.viewTransition) return;
@@ -155,7 +210,7 @@
       });
     })();
   </script>
-  <script type="module" src="/assets/js/main.js"></script>
+  <script type="module" src="/assets/js/main.js?v={{ build }}"></script>
   {% include "partials/open-transitions.njk" %}
 </head>
 <body class="{{ bodyClass }}">
@@ -193,13 +248,13 @@
   {% ifAsync page.url != "/about/" %}
   {# About overlay: opens over the current page (Index or a project)
      when About is clicked, without leaving it. The address becomes /about/,
-     so the browser's Back button closes it. Without JavaScript the link simply
-     opens the About page. #}
-  <div class="about-overlay" id="about-overlay" role="dialog" aria-labelledby="about-overlay-title" inert data-about-overlay data-about-title="About — {{ site.name }}">
+     so the browser's Back button closes it. A click or tap outside the links,
+     Escape, or About again closes it (main.js). Without JavaScript the link
+     simply opens the About page. #}
+  <div class="about-overlay" id="about-overlay" role="dialog" aria-labelledby="about-overlay-title" tabindex="-1" inert data-about-overlay data-about-title="About — {{ site.name }}">
     <div class="about-overlay__inner">
-      <div class="about-overlay__bar container">
-        <button class="about-overlay__close" type="button" data-about-close>Close</button>
-      </div>
+      {# Empty: keeps the room of the former Close button, so the layout doesn't move #}
+      <div class="about-overlay__bar container" aria-hidden="true"></div>
       {% set aboutHeading = "h2" %}{% set aboutHeadingId = "about-overlay-title" %}
       <div class="about-overlay__content">
         {% include "partials/about-content.njk" %}

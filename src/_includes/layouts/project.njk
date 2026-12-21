@@ -27,7 +27,7 @@ bodyClass: page-project
       </div>
       <div class="meta-list__row">
         <dt>Roles</dt>
-        <dd>{{ roles | join(", ") }}</dd>
+        <dd>{% for role in roles %}<span class="meta-list__item">{{ role }}{% if not loop.last %},{% endif %}</span>{% if not loop.last %} {% endif %}{% endfor %}</dd>
       </div>
     </dl>
   </header>
@@ -57,8 +57,12 @@ bodyClass: page-project
     </div>
   </section>
 
-  {# Position in the strip: a thin line (decorative; the strip itself is the control) #}
-  <div class="strip-progress container" aria-hidden="true" data-strip-progress>
-    <span class="strip-progress__line"><span class="strip-progress__thumb"></span></span>
+  {# Position in the strip: a thin line (decorative), then previous / next arrows (initStrip) #}
+  <div class="strip-progress container" data-strip-progress>
+    <span class="strip-progress__line" aria-hidden="true"><span class="strip-progress__thumb"></span></span>
+    <div class="strip-nav">
+      <button type="button" class="strip-nav__btn strip-nav__btn--prev" aria-controls="strip" aria-label="Previous image" data-strip-prev>{% include "partials/arrow.njk" %}</button>
+      <button type="button" class="strip-nav__btn strip-nav__btn--next" aria-controls="strip" aria-label="Next image" data-strip-next>{% include "partials/arrow.njk" %}</button>
+    </div>
   </div>
 </article>

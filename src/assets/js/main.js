@@ -90,12 +90,14 @@ function initScramble() {
 }
 
 /* 4. Index (Home) ----------------------------------------------------------
-   Hovering or focusing a project makes its row active (the row opens, see CSS)
-   and shows its cover on the left. The row stays active until another one is
-   hovered or focused, so leaving the list never makes it jump. The new cover is
-   revealed over the previous one by a vertical mask whose direction follows the
-   movement in the list: going down, it opens from the top; going up, from the
-   bottom. ↑ / ↓ move between projects from the keyboard. */
+   The cover of the first project in the list shows as soon as the page opens.
+   Hovering or focusing a project opens its row (roles + arrow, see CSS) and
+   shows its cover on the left. Leaving the row closes it again, but the cover
+   stays: the last one shown remains until another project is hovered or
+   focused. The new cover is revealed over the previous one by a vertical mask
+   whose direction follows the movement in the list: going down, it opens from
+   the top; going up, from the bottom. ↑ / ↓ move between projects from the
+   keyboard. (The cover column only exists with a mouse, ≥ 1024 px: section 12.) */
 function initIndexPreview() {
   const links = [...document.querySelectorAll("[data-preview-target]")];
   const items = [...document.querySelectorAll("[data-preview]")];
@@ -116,11 +118,17 @@ function initIndexPreview() {
   let currentIndex = -1;
   let layer = 1;
 
-  const show = (slug) => {
-    if (slug === current) return;
+  // Open row: only the hovered or focused one (null = all closed)
+  const setRow = (slug) => {
     const index = links.findIndex((l) => l.dataset.previewTarget === slug);
     links.forEach((l, i) => l.parentElement.classList.toggle("is-active", i === index));
     list?.classList.toggle("has-active", index > -1);
+  };
+
+  // Cover on the left: changes only when another project is shown
+  const showCover = (slug) => {
+    if (slug === current) return;
+    const index = links.findIndex((l) => l.dataset.previewTarget === slug);
     const next = items.find((item) => item.dataset.preview === slug);
     const previous = items.find((item) => item.dataset.preview === current);
     const goingDown = index > currentIndex;
@@ -146,10 +154,33 @@ function initIndexPreview() {
     currentIndex = index;
   };
 
+  const show = (slug) => {
+    setRow(slug);
+    showCover(slug);
+  };
+  // Leaving a row closes it, unless the keyboard focus is on a row: that one stays open
+  const release = () => {
+    const focused = links.find((l) => l.matches(":focus-visible"));
+    setRow(focused ? focused.dataset.previewTarget : null);
+  };
+
+  // Mouse hover and keyboard focus only: on a touch screen one tap simply
+  // opens the project (no row opening first, no second tap needed)
   links.forEach((link) => {
-    link.addEventListener("pointerenter", () => show(link.dataset.previewTarget));
-    link.addEventListener("focus", () => show(link.dataset.previewTarget));
+    link.addEventListener("pointerenter", (event) => {
+      if (event.pointerType === "mouse") show(link.dataset.previewTarget);
+    });
+    link.addEventListener("pointerleave", (event) => {
+      if (event.pointerType === "mouse") release();
+    });
+    link.addEventListener("focus", () => {
+      if (link.matches(":focus-visible")) show(link.dataset.previewTarget);
+    });
+    link.addEventListener("blur", () => requestAnimationFrame(release));   // after the next row got the focus
   });
+
+  // On arrival: the first project's cover (Faith In Faces), no row open
+  showCover(links[0].dataset.previewTarget);
 
   if (list) reserveListHeight(list);
 }
@@ -210,7 +241,11 @@ function initCursor() {
     }
     cursor.style.transform = `translate(${event.clientX}px, ${event.clientY}px)`;
     cursor.classList.add("is-visible");
-    cursor.classList.toggle("is-link", Boolean(event.target.closest?.(interactive)));
+    const onLink = Boolean(event.target.closest?.(interactive));
+    cursor.classList.toggle("is-link", onLink);
+    // Running text (descriptions, About, Client / Roles): the sober cursor
+    // gives way to the native text cursor (CSS, section 13)
+    // (Before: hidden over running text, "is-text". It now stays visible everywhere.)
   }, { passive: true });
 
   document.documentElement.addEventListener("pointerleave", () => cursor.classList.remove("is-visible"));
@@ -238,6 +273,8 @@ function initStrip() {
   const track = strip.firstElementChild;
   const items = [...strip.querySelectorAll("[data-strip-item]")];
   const progress = document.querySelector("[data-strip-progress]");
+  const prevButton = document.querySelector("[data-strip-prev]");
+  const nextButton = document.querySelector("[data-strip-next]");
   const scroller = document.getElementById("scroller");
   // Same condition as the "everything in one screen" layout in main.css
   const oneScreen = window.matchMedia("(min-width: 768px) and (min-height: 540px)");
@@ -247,23 +284,67 @@ function initStrip() {
   const aboutOpen = () => root.classList.contains("about-open");
   const pageScrolls = () => scroller && scroller.scrollHeight > scroller.clientHeight + 1;
 
-  /* Glide: the strip moves towards `target`, a little closer on each frame */
+  /* Glide: the strip moves towards `target`. Its speed is proportional to
+     the distance left (the same feel as before: quick start, soft landing),
+     with three refinements:
+     - Drawer with a damper: in the last ~¾ of a screen before the end, going
+       forwards, the strip brakes earlier and more gently (GLIDE_END instead of
+       GLIDE), so the last image and More projects slide in and settle.
+       Going back it is as quick as everywhere else.
+     - It never crawls: the last pixels are covered at a small minimum speed
+       and the position is rounded to the screen's pixels, so it arrives in a
+       finite time, exactly, without the 1 px stutter of an endless ease.
+     - The speed itself changes smoothly (no jump when the wheel adds to the
+       target, never past the target), and the wheel is never blocked.
+     While it moves fast the strip gets .is-moving: links under a still mouse
+     don't light up as they pass (see CSS, section 17). */
+  const GLIDE = 9;          // per second: share of the distance covered (≈ the former 0.14 per frame)
+  const GLIDE_END = 4;      // per second, at the very end (softer, longer landing)
+  const MIN_SPEED = 90;     // px per second: the last pixels
+  const RESPONSE = 30;      // per second: how fast the speed follows (no jerk, no lag)
   let pos = strip.scrollLeft;
   let target = pos;
+  let speed = 0;            // px per second
   let frame = 0;
-  const step = () => {
-    pos += (target - pos) * 0.14;
-    if (Math.abs(target - pos) < 0.5) pos = target;
-    strip.scrollLeft = pos;
-    frame = pos === target ? 0 : requestAnimationFrame(step);
+  let lastTime = 0;
+  const pixel = () => 1 / (window.devicePixelRatio || 1);
+  const damperZone = () => strip.clientWidth * 0.75;
+  const step = (now) => {
+    const dt = Math.min(lastTime ? (now - lastTime) / 1000 : 1 / 60, 1 / 20);
+    lastTime = now;
+    const distance = target - pos;
+    // 0 far from the end, 1 at the end; only going forwards
+    const toEnd = distance > 0 ? Math.max(0, 1 - (maxScroll() - pos) / damperZone()) : 0;
+    const ease = toEnd * toEnd * (3 - 2 * toEnd);              // smoothstep
+    const rate = GLIDE + (GLIDE_END - GLIDE) * ease;
+    const wanted = Math.sign(distance) * Math.max(Math.abs(distance) * rate, MIN_SPEED);
+    speed += (wanted - speed) * Math.min(1, dt * RESPONSE);
+    let next = pos + speed * dt;
+    if ((distance > 0 && next >= target) || (distance < 0 && next <= target) || Math.abs(distance) < pixel()) {
+      next = target;                                           // arrives, never beyond
+      speed = 0;
+    }
+    pos = next;
+    strip.scrollLeft = Math.round(pos / pixel()) * pixel();
+    strip.classList.toggle("is-moving", Math.abs(speed) > 600);
+    if (pos === target) {
+      frame = 0;
+      lastTime = 0;
+      strip.classList.remove("is-moving");
+    } else {
+      frame = requestAnimationFrame(step);
+    }
   };
   const stop = () => {
     cancelAnimationFrame(frame);
     frame = 0;
+    lastTime = 0;
+    speed = 0;
+    strip.classList.remove("is-moving");
   };
   const glideTo = (x) => {
     target = clamp(x);
-    if (!motionAllowed()) {
+    if (!motionAllowed()) {                                    // reduced motion: straight there
       stop();
       pos = target;
       strip.scrollLeft = target;
@@ -282,20 +363,25 @@ function initStrip() {
     return true;
   };
 
-  /* Position line */
+  /* Position line, and the arrows' state at the start / end */
   const update = () => {
     if (!progress) return;
     const visible = strip.clientWidth / strip.scrollWidth;
     progress.hidden = visible >= 0.999;
     progress.style.setProperty("--thumb", visible.toFixed(4));
     progress.style.setProperty("--offset", (strip.scrollLeft / strip.clientWidth).toFixed(4));
+    prevButton?.setAttribute("aria-disabled", String(strip.scrollLeft <= 1));
+    nextButton?.setAttribute("aria-disabled", String(strip.scrollLeft >= maxScroll() - 1));
   };
   strip.addEventListener("scroll", () => {
     if (!frame) pos = target = strip.scrollLeft;   // moved by touch, keys, restore…
     update();
   }, { passive: true });
+  // Size change (window, an image or a font arriving): keep a glide going
+  // towards its (re-clamped) target instead of stopping it short
   new ResizeObserver(() => {
-    target = pos = clamp(strip.scrollLeft);
+    target = clamp(target);
+    if (!frame) pos = target = clamp(strip.scrollLeft);
     update();
   }).observe(track);
   update();
@@ -325,6 +411,10 @@ function initStrip() {
     if (next === undefined) next = direction > 0 ? maxScroll() : 0;
     glideTo(next);
   };
+  /* Arrows under the strip: previous / next image, same glide as the keys */
+  prevButton?.addEventListener("click", () => goTo(-1));
+  nextButton?.addEventListener("click", () => goTo(1));
+
   document.addEventListener("keydown", (event) => {
     if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || aboutOpen()) return;
     if (event.target.closest?.("input, textarea, select, [contenteditable]")) return;
@@ -371,7 +461,10 @@ function initStrip() {
       blockClick = true;                                    // releasing on a link doesn't open it
       setTimeout(() => (blockClick = false), 0);
       const still = event.timeStamp - drag.lastT > 80;      // stopped before releasing
-      if (!still && motionAllowed()) glideTo(strip.scrollLeft - drag.speed * 300);
+      if (!still && motionAllowed()) {
+        glideTo(strip.scrollLeft - drag.speed * 300);
+        speed = -drag.speed * 1000;                        // the throw continues at the hand's speed
+      }
     }
     drag = null;
   };
@@ -391,14 +484,14 @@ function initStrip() {
 
 /* 7. About overlay ---------------------------------------------------------------
    About opens over the current page with a fade (CSS, section 16), and the
-   address becomes /about/: Back, Escape, the Close button or Projects (on the
-   Index) close it and the page underneath is exactly as it was. The page underneath keeps scrolling while About stays still,
+   address becomes /about/: Back, Escape, a click or tap outside the links,
+   About again, or Projects (on the Index) close it and the page underneath is
+   exactly as it was. Clicks never reach the page underneath (it is inert). The page underneath keeps scrolling while About stays still,
    and keeps that new position on close. Opening the link in a new tab still works. */
 function initAboutOverlay(scrollStrip) {
   const overlay = document.querySelector("[data-about-overlay]");
   if (!overlay) return;
   const root = document.documentElement;
-  const closeButton = overlay.querySelector("[data-about-close]");
   const aboutLinks = [...document.querySelectorAll('a[href="/about/"]')].filter((a) => !overlay.contains(a));
   const navLinks = [...document.querySelectorAll(".site-nav a")];
   const scroller = document.getElementById("scroller");
@@ -452,7 +545,7 @@ function initAboutOverlay(scrollStrip) {
     background.forEach((el) => (el.inert = true));
     setNav(true);
     document.title = overlay.dataset.aboutTitle;
-    closeButton.focus({ preventScroll: true });
+    overlay.focus({ preventScroll: true });   // Escape and Tab work at once
   };
 
   const hide = () => {
@@ -473,13 +566,30 @@ function initAboutOverlay(scrollStrip) {
     link.addEventListener("click", (event) => {
       if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
       event.preventDefault();
-      if (isOpen()) return;
+      if (isOpen()) return close();            // About again: closes
       history.pushState({ aboutOverlay: true }, "", "/about/");
       show();
     })
   );
 
-  closeButton.addEventListener("click", close);
+  /* Click or tap on anything that isn't a link: closes, with the same fade.
+     Not after selecting text, nor after a swipe or a long press on a touch
+     screen (scrolling, selecting), so only a real tap counts. */
+  const interactive = "a, button, input, textarea, select, label, summary, [role='button']";
+  let press = null;
+  overlay.addEventListener("pointerdown", (event) => {
+    press = { x: event.clientX, y: event.clientY, t: event.timeStamp, touch: event.pointerType !== "mouse" };
+  });
+  overlay.addEventListener("click", (event) => {
+    if (!isOpen() || event.target.closest(interactive)) return;
+    if (String(window.getSelection()).trim()) return;
+    if (press) {
+      const moved = Math.hypot(event.clientX - press.x, event.clientY - press.y) > 10;
+      const long = press.touch && event.timeStamp - press.t > 500;
+      if (moved || long) return;
+    }
+    close();
+  });
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && isOpen()) close();
   });

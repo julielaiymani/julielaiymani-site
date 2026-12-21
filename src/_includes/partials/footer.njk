@@ -1,8 +1,9 @@
 <footer class="site-footer container" id="site-footer">
+  {# Instagram bottom left, email bottom right (same side margins as the header).
+     Before: email, Instagram, Behance on the left and
+     <p class="site-footer__credit">© {{ site.name }} — {{ site.year }}</p> on the right. #}
   <ul class="site-footer__links">
-    <li><a href="mailto:{{ site.email }}" data-scramble>{{ site.email }}</a></li>
     <li><a href="{{ site.instagram.url }}" rel="noopener" data-scramble>Instagram</a></li>
-    <li><a href="{{ site.behance.url }}" rel="noopener" data-scramble>Behance</a></li>
   </ul>
-  <p class="site-footer__credit">© {{ site.name }} — {{ site.year }}</p>
+  <a class="site-footer__mail" href="mailto:{{ site.email }}" data-scramble>{{ site.email }}</a>
 </footer>

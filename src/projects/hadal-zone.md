@@ -13,7 +13,7 @@ cover:
   position: 50% 30%
 
 # Page transition when opening the project (see README)
-openTransition: true
+# openTransition: true   (cover mask: off, every project now rises from the bottom)
 
 
 gallery:
