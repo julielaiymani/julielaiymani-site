@@ -62,7 +62,7 @@ modifie `position:` sous `cover:`. Le premier chiffre est horizontal, le second 
 (`50% 0%` = haut, `50% 100%` = bas).
 
 **Changer le module d'un projet sur la Home** : `home: module:` accepte `full`, `portrait`,
-`landscape` (à placer juste après un `portrait`) ou `offset`.
+`landscape` (à placer juste après un `portrait`), `offset` ou `square`. Pour un cadre carré partout (Home et page projet), ajoute `ratio: 1 / 1` sous `cover:`.
 
 **Ajouter un projet** : duplique un fichier de `src/projects/`, renomme-le
 (par exemple `mon-projet.md`), crée le dossier `assets/projects/mon-projet/` avec

@@ -7,7 +7,7 @@ bodyClass: page-project
   <header class="project__head container">
     {# The title comes first for screen readers; CSS places it under the cover #}
     <h1 class="project__title"><span style="view-transition-name: title-{{ slug }}">{{ title }}</span></h1>
-    <div class="project__hero" data-reveal style="view-transition-name: media-{{ slug }}">
+    <div class="project__hero{% if cover.ratio %} has-ratio{% endif %}" data-reveal style="view-transition-name: media-{{ slug }};{% if cover.ratio %} --ratio: {{ cover.ratio }};{% endif %}">
       {% image cover.file | projectAsset(slug), cover.file | baseName, "(min-width: 1440px) 1376px, calc(100vw - 48px)", { class: "project__hero-img", position: cover.position, eager: true } %}
       {% if coverVideo %}{% video coverVideo.file | projectAsset(slug), title + " — animated cover", { fit: coverVideo.fit, position: cover.position } %}{% endif %}
     </div>

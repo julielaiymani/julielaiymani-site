@@ -16,6 +16,7 @@ roles:
 cover:
   file: faith-in-faces-cover.jpg
   position: 50% 50%           # framing when the image is cropped (x y)
+  ratio: 1 / 1                # optional: frame shape on the Home and project page (here square, like the video)
 
 # Optional animated cover (web-ready file in the "web" folder).
 # Shown on the Home card and at the top of the project page.
@@ -24,7 +25,7 @@ coverVideo:
   fit: cover                  # cover = fills the frame (cropped), contain = whole video on black
 
 home:
-  module: full                # full | portrait | landscape | offset
+  module: square              # full | square | portrait | landscape | offset
 
 # Gallery, in the order of your Figma template.
 # layout: full (12 columns) | pair (2 images side by side) | inset (centered, narrower)

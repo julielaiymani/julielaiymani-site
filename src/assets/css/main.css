@@ -465,6 +465,17 @@ em { font-style: italic; }
   }
 }
 
+/* Covers with their own shape (cover.ratio in the project file, e.g. square).
+   On the project page the frame never gets taller than the screen. */
+.has-ratio { aspect-ratio: var(--ratio) !important; }
+.has-ratio > picture,
+.has-ratio > picture img { width: 100%; height: 100%; object-fit: cover; }
+.project__hero.has-ratio { width: min(100%, (100svh - var(--header-h) - 2rem) * var(--ratio)); }
+@media (min-width: 768px) {
+  .card--square { grid-column: 1 / span 7; }
+  .card--square .card__media { aspect-ratio: 1; }
+}
+
 @media (max-width: 767.98px) {
   .meta-list__row { flex-direction: column; gap: 0.25rem; }
   .meta-list dd { text-align: left; }
