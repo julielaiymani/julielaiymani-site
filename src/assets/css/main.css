@@ -274,10 +274,14 @@ html { scroll-padding-top: calc(var(--header-h) + 1rem); }   /* anchors and focu
 }
 
 /* 6. Footer ---------------------------------------------------------------- */
+/* One line: links on the left, credit on the right (wraps on phones) */
 .site-footer {
-  display: grid;
-  gap: var(--space-m);
-  padding-block: var(--space-l) var(--space-m);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem var(--space-m);
+  padding-block: var(--space-l) 1.25rem;
   font-size: var(--fs-small);
   text-transform: uppercase;
   color: var(--c-muted);
@@ -873,11 +877,6 @@ html { scroll-padding-top: calc(var(--header-h) + 1rem); }   /* anchors and focu
     scrollbar-color: var(--c-line) transparent;
   }
   .js:not(.view-gallery) .page-home .index-preview { max-height: 100%; }
-  /* Compact footer on this screen: links left, credit right, one line */
-  .js:not(.view-gallery) .page-home .site-footer {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding-block: 0.75rem 1.25rem;
-  }
+  /* Footer close to the list on this screen */
+  .js:not(.view-gallery) .page-home .site-footer { padding-top: 0.75rem; }
 }
