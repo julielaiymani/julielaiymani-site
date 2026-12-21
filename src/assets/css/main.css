@@ -85,15 +85,13 @@ html {
   text-size-adjust: 100%;
 }
 
-/* Page frame: header at the top and footer at the bottom of the window, always
-   visible; only the middle (main) scrolls. Header and footer are transparent:
-   the content never goes under them, it is cut at the edges of main. */
+/* Every page is at least one screen tall: header at the top, footer at the
+   bottom of the screen on short pages, after the content on long ones. */
 body {
   display: flex;
   flex-direction: column;
-  height: 100vh;                            /* fallback */
-  height: 100dvh;
-  overflow: hidden;
+  min-height: 100vh;                        /* fallback */
+  min-height: 100dvh;
   font-family: var(--font-mono);
   font-size: var(--fs-body);
   font-weight: 400;
@@ -131,14 +129,17 @@ em { font-style: italic; }
 .grid > * { grid-column: 1 / -1; }
 
 /* 5. Header ---------------------------------------------------------------- */
-/* Always at the top of the window (the page itself never scrolls, see body),
-   transparent, above the About overlay. */
+/* Fixed at the top of the window on every page, above the About overlay.
+   Plain site background (no transparency, no blur): content scrolls under it
+   and disappears cleanly at its lower edge. */
 .site-header {
-  position: relative;
+  position: sticky;
+  top: 0;
   z-index: 50;
-  flex: none;
+  background: var(--c-bg);
   view-transition-name: site-header;      /* stays still during page transitions */
 }
+html { scroll-padding-top: calc(var(--header-h) + 1rem); }   /* anchors and focus land below it */
 .site-header__inner {
   display: flex;
   align-items: center;
@@ -204,10 +205,9 @@ em { font-style: italic; }
 }
 .view-toggle button:hover,
 .view-toggle button[aria-pressed="true"] { color: var(--c-fg); }
-@media (max-width: 767.98px) {
-  .site-header__inner { flex-wrap: wrap; row-gap: 0; padding-top: 0.5rem; }
-  .view-toggle { order: 3; flex-basis: 100%; }
-}
+/* On the Projects page the switch sits at the top of the content and
+   scrolls with it (Gallery). */
+.home-bar { padding-top: clamp(0.5rem, 0.25rem + 1vw, 1.25rem); }
 /* With JavaScript only one view is shown; without it, both */
 .js:not(.view-gallery) [data-view-panel="gallery"],
 .js.view-gallery [data-view-panel="index"] { display: none; }
@@ -274,7 +274,7 @@ em { font-style: italic; }
 @media (max-width: 767.98px) {
   .js .site-nav { display: none; }
   .js .menu-button { display: block; }
-  .menu-open .site-footer { visibility: hidden; }   /* the menu has its own contact links */
+  .menu-open { overflow: hidden; }          /* the page behind does not scroll */
 }
 @media (min-width: 768px) {
   .mobile-menu { display: none !important; }
@@ -282,18 +282,14 @@ em { font-style: italic; }
 
 /* 6. Footer ---------------------------------------------------------------- */
 /* One line: links on the left, credit on the right (wraps on phones) */
-/* Always at the bottom of the window, transparent, above the About overlay */
+/* After the content (at the bottom of the screen on short pages) */
 .site-footer {
-  position: relative;
-  z-index: 50;
-  flex: none;
-  view-transition-name: site-footer;      /* stays still during page transitions */
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  gap: 0 var(--space-m);
-  padding-block: 0.5rem 1rem;
+  gap: 0.5rem var(--space-m);
+  padding-block: var(--space-l) 1.25rem;
   font-size: var(--fs-small);
   text-transform: uppercase;
   color: var(--c-muted);
@@ -530,22 +526,8 @@ em { font-style: italic; }
   filter: grayscale(1);
 }
 
-/* Main takes the space left between header and footer and is the only part
-   that scrolls. Its padding keeps images and text clear of the header and
-   footer edges. */
-main {
-  flex: 1 1 auto;
-  min-height: 0;
-  overflow-y: auto;
-  overflow-x: hidden;
-  padding-bottom: var(--space-l);
-  scroll-padding-top: 1rem;                 /* anchors and focus */
-  /* Soft edges: content fades out over a few pixels under the header and
-     above the footer instead of being cut sharply */
-  --edge: clamp(0.75rem, 2dvh, 1.5rem);
-  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 var(--edge), #000 calc(100% - var(--edge)), transparent);
-  mask-image: linear-gradient(to bottom, transparent, #000 var(--edge), #000 calc(100% - var(--edge)), transparent);
-}
+/* Main takes the space left between header and footer (see body). */
+main { flex: 1 0 auto; }
 
 /* 10. Utilities ------------------------------------------------------------ */
 .visually-hidden {
@@ -622,7 +604,7 @@ main {
 .has-ratio { aspect-ratio: var(--ratio) !important; }
 .has-ratio > picture,
 .has-ratio > picture img { width: 100%; height: 100%; object-fit: cover; }
-.project__hero.has-ratio { width: min(100%, (100svh - var(--header-h) - 6rem) * var(--ratio)); }   /* fits between header and footer */
+.project__hero.has-ratio { width: min(100%, (100svh - var(--header-h) - 2rem) * var(--ratio)); }
 
 @media (max-width: 767.98px) {
   .meta-list__row { flex-direction: column; gap: 0.25rem; }
@@ -737,15 +719,9 @@ main {
   html.vt-enter::view-transition-group(site-header),
   html.vt-leave::view-transition-group(site-header),
   html.vt-enter::view-transition-new(site-header),
-  html.vt-leave::view-transition-new(site-header),
-  html.vt-enter::view-transition-group(site-footer),
-  html.vt-leave::view-transition-group(site-footer),
-  html.vt-enter::view-transition-new(site-footer),
-  html.vt-leave::view-transition-new(site-footer) { animation: none; }
+  html.vt-leave::view-transition-new(site-header) { animation: none; }
   html.vt-enter::view-transition-old(site-header),
-  html.vt-leave::view-transition-old(site-header),
-  html.vt-enter::view-transition-old(site-footer),
-  html.vt-leave::view-transition-old(site-footer) { animation: none; opacity: 0; }
+  html.vt-leave::view-transition-old(site-header) { animation: none; opacity: 0; }
   /* Phones: a shorter way to go, a bit quicker */
   @media (max-width: 767.98px) { :root { --vt-slide: 650ms; } }
 
@@ -940,8 +916,12 @@ main {
    longer than the space (more projects, short window), the list scrolls on its
    own; keyboard focus scrolls it too. Phones and short windows scroll normally. */
 @media (min-width: 1024px) and (min-height: 600px) {
+  .js:not(.view-gallery) .page-home {
+    height: 100dvh;                         /* exactly one screen */
+  }
   .js:not(.view-gallery) .page-home main {
-    padding-bottom: 0;
+    flex: 1;
+    min-height: 0;
     display: flex;
     flex-direction: column;
   }
@@ -949,12 +929,16 @@ main {
     flex: 1;
     min-height: 0;
     grid-template-rows: minmax(0, 1fr);
-    padding-block: clamp(1.25rem, 4dvh, 3.5rem);   /* equal: true vertical centre */
+    padding-block: max(4rem, 5dvh);         /* equal: true vertical centre; room for the switch */
   }
   /* List and preview centred in the space between header and footer. The list
      keeps a fixed height (JS reserves room for an open row, --list-h), so
      opening a row never moves the whole list. */
   .js:not(.view-gallery) .page-home .index-view { align-items: center; }
+  /* The Index / Gallery switch stays at the top of the content without
+     shifting the centre: the list is centred between header and footer. */
+  .js:not(.view-gallery) .page-home main { position: relative; }
+  .js:not(.view-gallery) .page-home .home-bar { position: absolute; inset: 0 0 auto; z-index: 1; }
   .js:not(.view-gallery) .page-home .index-preview { align-self: center; }
   .js:not(.view-gallery) .page-home .index {
     align-self: center;
@@ -966,6 +950,8 @@ main {
     scrollbar-color: var(--c-line) transparent;
   }
   .js:not(.view-gallery) .page-home .index-preview { max-height: 100%; }
+  /* Footer close to the list on this screen */
+  .js:not(.view-gallery) .page-home .site-footer { padding-top: 0.75rem; }
 }
 
 
@@ -973,11 +959,10 @@ main {
    About opens over the current page (Index, Gallery or project) with a fade.
    The dark background is semi-transparent so the page underneath shows
    through; text and portrait end at full opacity. The header stays on top and
-   usable. Test values in the address: ?veil=75 … ?veil=85 and ?fade=500 … 700. */
+   usable. Test values in the address: ?veil=85 … ?veil=95 and ?fade=500 … 700. */
 :root {
   --about-veil: 0.9;                        /* background opacity */
   --about-fade: 600ms;
-  --about-blur: 0px;                        /* optional, ?blur=6 to test */
 }
 .about-overlay {
   position: fixed;
@@ -988,8 +973,6 @@ main {
      zoom); otherwise the wheel / swipe goes through to the page. */
   overflow-y: auto;
   background: rgb(11 11 12 / var(--about-veil));
-  -webkit-backdrop-filter: blur(var(--about-blur));
-  backdrop-filter: blur(var(--about-blur));
   opacity: 0;
   visibility: hidden;
   transition: opacity var(--about-fade) var(--ease-in-out), visibility 0s linear var(--about-fade);
@@ -1004,7 +987,7 @@ main {
   flex-direction: column;
   min-height: 100%;
   padding-top: var(--overlay-top, var(--header-h));
-  padding-bottom: var(--overlay-bottom, 4rem);
+  padding-bottom: var(--space-l);
 }
 .about-overlay__bar {
   display: flex;

@@ -1,5 +1,5 @@
 {# Site header, fixed at the top of the window on every page.
-   Left: name + role. Middle (Projects page only): Index / Gallery switch.
+   Left: name + role.
    Right: Projects / About (tablet and desktop) or the menu button (phones). #}
 {% set isProjects = page.url == "/" or "project" in (tags or []) %}
 <header class="site-header" data-enter>
@@ -8,13 +8,6 @@
       <span class="brand__name">{{ site.name }}</span>
       <span class="brand__role">{{ site.role }}</span>
     </a>
-    {% if page.url == "/" %}
-    {# Home view switch: Index (default) or Gallery. Shown only with JavaScript. #}
-    <div class="view-toggle" role="group" aria-label="Projects view" hidden data-view-toggle>
-      <button type="button" data-view="index" aria-pressed="true">Index</button>
-      <button type="button" data-view="gallery" aria-pressed="false">Gallery</button>
-    </div>
-    {% endif %}
     <nav class="site-nav" aria-label="Main">
       <ul>
         <li><a href="/" data-scramble{% if isProjects %} class="is-active" aria-current="{{ 'page' if page.url == '/' else 'true' }}"{% endif %}>Projects</a></li>

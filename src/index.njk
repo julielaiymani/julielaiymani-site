@@ -4,6 +4,14 @@ bodyClass: page-home
 ---
 <h1 class="visually-hidden">{{ site.name }} — selected projects</h1>
 
+{# Index / Gallery switch: part of the page, scrolls with the Gallery. Shown only with JavaScript. #}
+<div class="home-bar container">
+  <div class="view-toggle" role="group" aria-label="Projects view" hidden data-view-toggle>
+    <button type="button" data-view="index" aria-pressed="true">Index</button>
+    <button type="button" data-view="gallery" aria-pressed="false">Gallery</button>
+  </div>
+</div>
+
 {# ── View 1, Index (default): the list of projects, sized to the screen ── #}
 <section id="index" class="index-view container grid" aria-label="Project index" data-view-panel="index">
   {# Cover of the hovered/focused project. Decorative only — desktop with a mouse. #}

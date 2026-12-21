@@ -171,15 +171,14 @@ l'Index / Gallery. Ouvrir /about/ directement affiche toujours la page About nor
 
 **Réglages à tester dans l'adresse** (gardés pendant la visite, aucun bouton visible) :
 `?slide=800` (durée de la montée en ms), `?veil=90` (opacité du fond About en %),
-`?fade=600` (durée du fondu About en ms), `?blur=6` (flou léger sous About, en px, 0 par défaut).
+`?fade=600` (durée du fondu About en ms).
 Exemple : `http://localhost:8080/?slide=900&veil=75&fade=500`. Valeurs par défaut dans `main.css`
 (sections 12 et 16). Sur téléphone la montée dure 650 ms. Avec « réduire les animations », pas de
 mouvement.
 
 ## Cadre de page
 
-Le header et le footer restent fixes en haut et en bas de la fenêtre, sans fond. Seule la zone
-centrale (`<main>`) défile. Le contenu s'estompe sur quelques pixels sous le header et au-dessus
-du footer (`--edge` dans `main`). La position de défilement de cette zone est gardée quand on quitte
-une page, puis remise au retour (bouton Retour, ou retour à l'Index / Gallery). Quand About est
-ouvert, la molette fait défiler la page en dessous.
+Le header reste fixe en haut de toutes les pages, sur le fond uni du site (ni transparence, ni
+flou, ni dégradé). La page défile normalement ; le footer arrive en fin de contenu (en bas de
+l'écran sur les pages courtes). Sur ordinateur, la vue Index tient exactement dans l'écran.
+Le sélecteur Index / Gallery fait partie du contenu de la page Projects et défile avec la Gallery.

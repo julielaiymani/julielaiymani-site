@@ -41,17 +41,15 @@
       //   ?slide=800         project page transition, in ms
       //   ?veil=80           About overlay background, in %
       //   ?fade=600          About overlay fade, in ms
-      //   ?blur=6            About overlay: blur of the page underneath, in px
       try {
         var params = new URLSearchParams(location.search);
-        ["motion", "slide", "veil", "fade", "blur"].forEach(function (key) {
+        ["motion", "slide", "veil", "fade"].forEach(function (key) {
           var value = params.get(key);
           if (value) store.setItem(key, value);
         });
         if (store.getItem("motion") === "off") root.classList.add("motion-off");
         if (store.getItem("slide")) root.style.setProperty("--vt-slide", parseInt(store.getItem("slide"), 10) + "ms");
         if (store.getItem("veil")) root.style.setProperty("--about-veil", parseInt(store.getItem("veil"), 10) / 100);
-        if (store.getItem("blur")) root.style.setProperty("--about-blur", parseInt(store.getItem("blur"), 10) + "px");
         if (store.getItem("fade")) root.style.setProperty("--about-fade", parseInt(store.getItem("fade"), 10) + "ms");
       } catch (e) {}
       var motionOff = root.classList.contains("motion-off");
@@ -81,20 +79,17 @@
           el.style.viewTransitionName = "none";
         });
       }
-      // Scroll positions. Only <main> scrolls (the header and footer stay put),
-      // so its position is saved when leaving a page and set again on return:
-      // Back / Forward on any page, and any way back to the Index / Gallery.
+      // Scroll positions: saved when leaving a page and set again on return
+      // (Back / Forward, and any way back to the Index / Gallery).
       function viewName() {
         return root.classList.contains("view-gallery") ? "gallery" : "index";
       }
       function saveScroll() {
-        var main = document.querySelector("main");
         var list = document.querySelector(".index");
-        if (!main) return;
         try {
           store.setItem("scroll:" + location.pathname, JSON.stringify({
             view: viewName(),
-            y: main.scrollTop,
+            y: window.scrollY,
             list: list ? list.scrollTop : 0
           }));
         } catch (e) {}
@@ -102,10 +97,9 @@
       function restoreScroll() {
         try {
           var saved = JSON.parse(store.getItem("scroll:" + location.pathname) || "null");
-          var main = document.querySelector("main");
-          if (!saved || !main) return;
+          if (!saved) return;
           if (kind(location.href) === "home" && saved.view !== viewName()) return;
-          main.scrollTop = saved.y;
+          window.scrollTo(0, saved.y);
           var list = document.querySelector(".index");
           if (list) list.scrollTop = saved.list;
         } catch (e) {}
