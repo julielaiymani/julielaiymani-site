@@ -407,6 +407,7 @@ em { font-style: normal; }                 /* Before Apfel: italic */
   letter-spacing: -0.01em;
   color: var(--c-fg);
 }
+.index-hero__star { font-style: normal; }   /* the asterisk in roman (the kit has the real roman) */
 .index-view--editorial .index { margin-top: var(--space-m); }
 .index-view--editorial .index__list { border-top: 1px solid var(--c-line); }
 
