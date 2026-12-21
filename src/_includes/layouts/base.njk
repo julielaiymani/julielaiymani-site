@@ -25,7 +25,6 @@
     // Runs before the first paint: enables JS-only styles, and skips the
     // load animation when the page arrives through a view transition.
     document.documentElement.classList.add("js");
-    if (localStorage.getItem("videos") === "off") document.documentElement.classList.add("videos-off");
     window.addEventListener("pagereveal", function (e) {
       if (e.viewTransition) document.documentElement.classList.add("vt-arrival");
     });

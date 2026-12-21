@@ -30,53 +30,23 @@ function initReveal() {
 }
 
 /* 2. Videos -----------------------------------------------------------------
-   Muted, play only while visible, never with reduced motion.
-   The Pause/Play button lets anyone stop the movement (WCAG 2.2.2). */
+   Muted and looping: they play whenever they are on screen and pause off screen
+   (saves battery, invisible to the visitor). If the visitor's system asks to
+   reduce motion, they stay on their poster image. */
 function initVideos() {
   const blocks = document.querySelectorAll("[data-video]");
-  if (!blocks.length) return;
-
-  const play = (video) => {
-    if (document.documentElement.classList.contains("videos-off")) return;
-    video.play().catch(() => {}); // autoplay refused: the poster stays visible
-  };
+  if (!blocks.length || reduceMotion.matches) return;
 
   const observer = new IntersectionObserver((entries) => {
     entries.forEach(({ target, isIntersecting }) => {
       const video = target.querySelector("video");
-      if (target.dataset.paused === "true") return;
-      if (isIntersecting) play(video);
+      if (isIntersecting) video.play().catch(() => {}); // autoplay refused: poster stays
       else video.pause();
     });
-  }, { threshold: 0.25 });
+  }, { threshold: 0.1 });
 
   blocks.forEach((block) => {
-    const video = block.querySelector("video");
-    const button = block.querySelector(".video-toggle");
-    video.preload = "metadata";
-
-    if (reduceMotion.matches) {
-      block.dataset.paused = "true"; // poster only; the visitor can still press Play
-    }
-
-    if (button) {
-      const sync = () => {
-        const paused = block.dataset.paused === "true";
-        button.textContent = paused ? "Play" : "Pause";
-        button.setAttribute("aria-pressed", String(paused));
-        button.setAttribute("aria-label", `${paused ? "Play" : "Pause"} video`);
-      };
-      button.hidden = false;
-      sync();
-      button.addEventListener("click", (event) => {
-        event.preventDefault();
-        const paused = block.dataset.paused === "true";
-        block.dataset.paused = String(!paused);
-        if (paused) play(video);
-        else video.pause();
-        sync();
-      });
-    }
+    block.querySelector("video").preload = "metadata";
     observer.observe(block);
   });
 }
@@ -156,36 +126,9 @@ function initCounter() {
   items.forEach((el) => observer.observe(el));
 }
 
-/* 6. Video comparison switch (local preview only) ---------------------------
-   Lets you compare the site with and without videos. Not shown online. */
-function initDevSwitch() {
-  const local = ["localhost", "127.0.0.1"].includes(location.hostname);
-  if (!local || !document.querySelector("[data-video], .gallery__row--video, .card")) return;
-
-  const root = document.documentElement;
-  const button = document.createElement("button");
-  button.type = "button";
-  button.className = "dev-switch";
-  const sync = () => {
-    const off = root.classList.contains("videos-off");
-    button.textContent = off ? "Videos: off" : "Videos: on";
-    button.setAttribute("aria-pressed", String(!off));
-  };
-  button.addEventListener("click", () => {
-    const off = !root.classList.contains("videos-off");
-    root.classList.toggle("videos-off", off);
-    localStorage.setItem("videos", off ? "off" : "on");
-    document.querySelectorAll("[data-video] video").forEach((v) => (off ? v.pause() : null));
-    if (!off) initVideos();
-    sync();
-  });
-  sync();
-  document.body.append(button);
-}
 
 initReveal();
 initVideos();
 initScramble();
 initIndexPreview();
 initCounter();
-initDevSwitch();

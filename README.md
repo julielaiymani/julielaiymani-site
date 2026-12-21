@@ -92,11 +92,16 @@ avec une image fixe du même nom en `.jpg` (affichée avant la lecture ou si la 
   `ffmpeg -i original.mp4 -an -vf scale=1600:-2 -c:v libx264 -crf 25 -movflags +faststart web/nom.mp4`
   puis l'image fixe : `ffmpeg -ss 1 -i web/nom.mp4 -frames:v 1 -q:v 3 web/nom.jpg`.
 
-Les vidéos sont muettes, ne jouent que lorsqu'elles sont à l'écran, ont un bouton Pause, et
-restent à l'arrêt (image fixe) si l'ordinateur demande de réduire les animations.
+Les vidéos sont muettes, tournent en boucle dès qu'elles sont à l'écran (elles se mettent en
+pause hors écran pour économiser la batterie) et restent sur leur image fixe si l'ordinateur
+du visiteur demande de réduire les animations.
 
-**Comparer avec et sans vidéos** : en local uniquement, un bouton « Videos: on/off » en bas à
-droite coupe toutes les vidéos (le choix est mémorisé). Il n'apparaît pas sur le site en ligne.
+**Aperçu dans l'index de la Home** : par défaut c'est la cover. Pour une autre image (par exemple
+un recadrage vertical), ajoute dans le fichier projet :
+```yaml
+preview:
+  file: koolsa-cover-vertical.jpg
+```
 
 **Animations** : toutes dans la section 12 de `src/assets/css/main.css` (durées et courbes dans
 les variables `--dur-*` et `--ease-*` en haut du fichier) et dans `src/assets/js/main.js`.

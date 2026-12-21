@@ -64,7 +64,6 @@ async function imageShortcode(src, alt = "", sizes = "100vw", options = {}) {
  * options  { fit: "cover" | "contain", position, class }
  *
  * Videos are muted, never play sound, and only start when visible (see main.js).
- * A Pause/Play button is always available (WCAG 2.2.2).
  */
 function videoShortcode(src, label = "", options = {}) {
   const { fit = "cover", position = "", class: className = "" } = options;
@@ -78,7 +77,6 @@ function videoShortcode(src, label = "", options = {}) {
   <video class="media-video__el" muted loop playsinline preload="none" poster="${escapeAttr(poster)}" aria-label="${escapeAttr(label)}" style="${style}">
     <source src="${escapeAttr(url)}" type="video/mp4">
   </video>
-  <button class="video-toggle" type="button" aria-pressed="false" hidden>Pause</button>
 </div>`;
 }
 

@@ -13,7 +13,8 @@ bodyClass: page-home
     <div class="index-preview" aria-hidden="true">
       {% asyncEach p in collections.projects %}
       <div class="index-preview__item" data-preview="{{ p.page.fileSlug }}">
-        {% image p.data.cover.file | projectAsset(p.page.fileSlug), "", "320px", { position: p.data.cover.position } %}
+        {% set preview = p.data.preview or p.data.cover %}
+        {% image preview.file | projectAsset(p.page.fileSlug), "", "320px", { position: preview.position } %}
       </div>
       {% endeach %}
     </div>
