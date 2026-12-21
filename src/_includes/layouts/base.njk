@@ -25,6 +25,8 @@
     // Runs before the first paint: enables JS-only styles, and skips the
     // load animation when the page arrives through a view transition.
     document.documentElement.classList.add("js");
+    // Home view chosen earlier in this visit (Index by default)
+    try { if (sessionStorage.getItem("homeView") === "gallery") document.documentElement.classList.add("view-gallery"); } catch (e) {}
     window.addEventListener("pagereveal", function (e) {
       if (e.viewTransition) document.documentElement.classList.add("vt-arrival");
     });

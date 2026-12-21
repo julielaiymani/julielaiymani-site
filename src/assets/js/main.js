@@ -103,14 +103,14 @@ function initIndexPreview() {
 
 
 /* 5. Custom cursor (mouse only) -------------------------------------------------
-   A ring that follows the pointer and opens up over links and buttons.
+   Two outlined circles that follow the pointer; the halo opens over links and buttons.
    The page keeps the native cursor until the first mouse move. */
 function initCursor() {
   if (!finePointer.matches) return;
   const cursor = document.createElement("div");
   cursor.className = "cursor";
   cursor.setAttribute("aria-hidden", "true");
-  cursor.innerHTML = '<span class="cursor__ring"></span>';
+  cursor.innerHTML = '<span class="cursor__halo"></span><span class="cursor__core"></span>';
   document.body.append(cursor);
 
   const interactive = "a, button, [role='button'], label, summary";
@@ -132,8 +132,32 @@ function initCursor() {
   window.addEventListener("pointerup", () => cursor.classList.remove("is-down"));
 }
 
+/* 6. Home view switch: Index (default) / Gallery ------------------------------
+   The choice is kept for the rest of the visit, so "back" from a project
+   returns to the same view. Without JavaScript both views are shown. */
+function initViewToggle() {
+  const toggle = document.querySelector("[data-view-toggle]");
+  if (!toggle) return;
+  const root = document.documentElement;
+  const buttons = toggle.querySelectorAll("[data-view]");
+
+  const apply = (view) => {
+    root.classList.toggle("view-gallery", view === "gallery");
+    buttons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.view === view)));
+    try { sessionStorage.setItem("homeView", view); } catch (e) {}
+  };
+
+  buttons.forEach((b) => b.addEventListener("click", () => {
+    apply(b.dataset.view);
+    window.scrollTo({ top: 0 });
+  }));
+  apply(root.classList.contains("view-gallery") ? "gallery" : "index");
+  toggle.hidden = false;
+}
+
 initReveal();
 initVideos();
 initScramble();
 initIndexPreview();
 initCursor();
+initViewToggle();

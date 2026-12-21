@@ -46,10 +46,10 @@
 
   /* Type scale */
   --fs-display: clamp(2rem, 1.6rem + 1.65vw, 3.375rem);      /* 32 → 54  project titles, more projects */
-  --fs-index: clamp(1.25rem, 1.05rem + 0.85vw, 2rem);         /* 20 → 32  home index */
+  --fs-index: min(clamp(1.75rem, 0.8rem + 3vw, 4.5rem), 8svh); /* 28 → 72  home index (also capped by screen height); Field Gothic XWide is wide */
+  --fs-more: clamp(1rem, 0.9rem + 0.4vw, 1.375rem);          /* 16 → 22  more projects */
   --fs-card: clamp(1.125rem, 1rem + 0.5vw, 1.625rem);         /* 18 → 26  home card titles */
   --fs-brand: clamp(1rem, 0.89rem + 0.35vw, 1.375rem);        /* 16 → 22  header name */
-  --fs-statement: clamp(1.125rem, 1rem + 0.5vw, 1.5rem);      /* 18 → 24  home statement */
   --fs-body: clamp(0.875rem, 0.85rem + 0.1vw, 0.9375rem);     /* 14 → 15  running text */
   --fs-small: 0.75rem;                                         /* 12       labels, footer (minimum) */
 
@@ -67,6 +67,7 @@
   --ease-out: cubic-bezier(0.2, 0, 0, 1);       /* reveals: fast start, soft landing */
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1); /* page transitions */
 
+  --header-h: clamp(3.8rem, 3.2rem + 2.6vw, 6.7rem);           /* 61 → 107 */
   --content-max: 86rem;                                        /* 1376 px */
   --tap: 2.75rem;                                              /* 44 px minimum touch target */
 }
@@ -129,7 +130,7 @@ em { font-style: italic; }
   align-items: center;
   justify-content: space-between;
   gap: var(--space-s);
-  min-height: clamp(3.8rem, 3.2rem + 2.6vw, 6.7rem);           /* 61 → 107 */
+  min-height: var(--header-h);
 }
 
 .brand {
@@ -166,6 +167,35 @@ em { font-style: italic; }
 /* Active page: full-strength colour */
 .site-nav a.is-active { color: var(--c-fg); }
 
+/* Home view switch (Index / Gallery), between the name and the menu */
+.view-toggle {
+  display: flex;
+  gap: 1.5rem;
+  font-size: clamp(0.8125rem, 0.78rem + 0.13vw, 0.9375rem);
+  text-transform: uppercase;
+}
+.view-toggle[hidden] { display: none; }
+.view-toggle button {
+  min-height: var(--tap);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--c-muted);
+  font: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+}
+.view-toggle button:hover,
+.view-toggle button[aria-pressed="true"] { color: var(--c-fg); }
+@media (max-width: 767.98px) {
+  .site-header { flex-wrap: wrap; row-gap: 0; padding-top: 0.5rem; }
+  .view-toggle { order: 3; flex-basis: 100%; }
+}
+/* With JavaScript only one view is shown; without it, both */
+.js:not(.view-gallery) [data-view-panel="gallery"],
+.js.view-gallery [data-view-panel="index"] { display: none; }
+.work { padding-top: clamp(1rem, 0.5rem + 2vw, 3rem); }
+
 /* 6. Footer ---------------------------------------------------------------- */
 .site-footer {
   display: grid;
@@ -188,29 +218,24 @@ em { font-style: italic; }
 .site-footer__links a:hover { color: var(--c-fg); }
 
 /* 7. Home ------------------------------------------------------------------ */
-.intro {
-  row-gap: var(--space-m);
-  padding-block: clamp(2rem, 1rem + 4vw, 6rem) var(--space-l);
-  align-items: start;
+/* Index view: fills the screen under the header */
+.index-view {
+  min-height: calc(100svh - var(--header-h));
+  padding-bottom: var(--pad);
 }
-.intro__statement {
-  font-family: var(--font-mono);
-  font-size: var(--fs-statement);
-  font-weight: 300;
-  line-height: 1.4;
-  max-width: 30ch;
+.index { display: flex; flex-direction: column; }
+.index__list {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--c-line);
 }
-.intro__meta {
-  margin-top: var(--space-s);
-  font-size: var(--fs-small);
-  text-transform: uppercase;
-  color: var(--c-muted);
-}
-
-.index__list { border-top: 1px solid var(--c-line); }
+.index__list li { flex: 1; display: flex; }
 .index__link {
+  flex: 1;
   display: grid;
   grid-template-columns: 1fr auto;
+  align-content: center;
   align-items: baseline;
   column-gap: var(--space-s);
   padding-block: 0.75rem;
@@ -221,8 +246,9 @@ em { font-style: italic; }
   font-size: var(--fs-index);
   font-weight: 500;
   letter-spacing: -0.05em;
-  line-height: 1.1;
+  line-height: 1;
   text-transform: uppercase;
+  text-wrap: balance;
 }
 .index__roles {
   font-size: var(--fs-small);
@@ -332,7 +358,7 @@ em { font-style: italic; }
 }
 .more__title {
   font-family: var(--font-display);
-  font-size: var(--fs-display);
+  font-size: var(--fs-more);
   font-weight: 500;
   letter-spacing: -0.05em;
   line-height: 1.2;
@@ -350,6 +376,7 @@ em { font-style: italic; }
   height: auto;
 }
 .index__link .arrow { width: clamp(0.875rem, 0.75rem + 0.5vw, 1.25rem); }
+.more__link .arrow { width: 1rem; }
 .more__link:hover { color: var(--c-bright); }
 
 /* 9. About ----------------------------------------------------------------- */
@@ -401,13 +428,7 @@ em { font-style: italic; }
 
 /* Responsive: tablet and desktop ------------------------------------------- */
 @media (min-width: 768px) {
-  /* Home intro: statement left, index right */
-  .intro__text { grid-column: 1 / span 5; }
-  .index { grid-column: 7 / -1; }
-  .index__link { grid-template-columns: auto 1fr auto; align-items: center; }
-  .index__link .arrow-slot { grid-column: auto; grid-row: auto; }
-  .index__title { white-space: nowrap; }
-  .index__roles { grid-column: auto; text-align: right; }
+  .index__roles { margin-top: 0.5rem; }
 
   /* Home modules — cropped to a fixed ratio on larger screens */
   .card__media > picture,
@@ -434,6 +455,14 @@ em { font-style: italic; }
   /* About */
   .about__content  { grid-column: 1 / span 7; }
   .about__portrait { grid-column: 9 / -1; align-self: start; margin-top: clamp(0rem, -2rem + 6vw, 4.6rem); }
+}
+
+@media (min-width: 1024px) {
+  /* 100% = the page width here, so this equals two grid columns of the container */
+  .page-project .project > .container,
+  .page-project .more {
+    padding-inline: calc((min(var(--content-max), 100% - 2 * var(--pad)) + var(--gutter)) / 6);
+  }
 }
 
 @media (max-width: 767.98px) {
@@ -516,8 +545,7 @@ em { font-style: italic; }
   .js:not(.vt-arrival) [data-enter] {
     animation: enter 700ms var(--ease-out) both;
   }
-  .js:not(.vt-arrival) .intro__meta[data-enter] { animation-delay: 80ms; }
-  .js:not(.vt-arrival) .index[data-enter]       { animation-delay: 160ms; }
+  .js:not(.vt-arrival) .index[data-enter] { animation-delay: 80ms; }
   @keyframes enter {
     from { opacity: 0; transform: translateY(0.75rem); }
   }
@@ -561,14 +589,18 @@ em { font-style: italic; }
 }
 
 @media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
-  .intro__text { position: relative; }
+  /* Index view: preview on the left (4 columns), list on the right */
   .index-preview {
     display: block;
+    grid-column: 1 / span 4;
+    grid-row: 1;
     position: relative;
-    width: min(20rem, 70%);
+    align-self: center;
+    width: 100%;
+    max-height: calc(100svh - var(--header-h) - 2 * var(--pad));
     aspect-ratio: 4 / 5;
-    margin-top: var(--space-l);
   }
+  .index-view .index { grid-column: 5 / -1; grid-row: 1; }
   .index-preview__item {
     position: absolute;
     inset: 0;
@@ -593,9 +625,9 @@ em { font-style: italic; }
 
 
 /* 13. Custom cursor ---------------------------------------------------------
-   Mouse only. A small ring that follows the pointer; over a link it opens up,
-   shows four crosshair ticks and turns slowly. Blend mode keeps it readable on
-   light and dark images. The native cursor comes back if JavaScript is off. */
+   Mouse only. Two outlined circles: a small core and a faint halo. Over a link
+   the halo opens and brightens, the core closes. Blend mode keeps it readable
+   on light and dark images. The native cursor comes back if JavaScript is off. */
 .cursor { display: none; }
 @media (hover: hover) and (pointer: fine) {
   .has-cursor,
@@ -608,9 +640,6 @@ em { font-style: italic; }
     top: 0;
     left: 0;
     z-index: 100;
-    width: 2.25rem;                       /* drawn at hover size, scaled down at rest */
-    height: 2.25rem;
-    margin: -1.125rem 0 0 -1.125rem;      /* centred on the pointer */
     pointer-events: none;
     color: #fff;
     mix-blend-mode: difference;
@@ -619,51 +648,17 @@ em { font-style: italic; }
   }
   .cursor.is-visible { opacity: 1; }
 
-  .cursor__ring {
+  .cursor__core,
+  .cursor__halo {
     position: absolute;
-    inset: 0;
     border: 1px solid currentColor;
     border-radius: 50%;
-    transform: scale(0.33);
-    transition: transform var(--dur-ui) var(--ease-out);
+    transition: transform var(--dur-ui) var(--ease-out), opacity var(--dur-ui) linear;
   }
-  /* Centre dot */
-  .cursor__ring::before {
-    content: "";
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    width: 6px;
-    height: 6px;
-    margin: -3px 0 0 -3px;
-    border-radius: 50%;
-    background: currentColor;
-    transform: scale(1);
-    transition: transform var(--dur-ui) var(--ease-out);
-  }
-  /* Crosshair ticks, hidden at rest */
-  .cursor__ring::after {
-    content: "";
-    position: absolute;
-    inset: -5px;
-    background:
-      linear-gradient(currentColor, currentColor) 50% 0    / 1px 5px no-repeat,
-      linear-gradient(currentColor, currentColor) 50% 100% / 1px 5px no-repeat,
-      linear-gradient(currentColor, currentColor) 0 50%    / 5px 1px no-repeat,
-      linear-gradient(currentColor, currentColor) 100% 50% / 5px 1px no-repeat;
-    opacity: 0;
-    transition: opacity var(--dur-micro) linear;
-  }
+  .cursor__core { width: 10px; height: 10px; margin: -5px 0 0 -5px; }
+  .cursor__halo { width: 30px; height: 30px; margin: -15px 0 0 -15px; opacity: 0.35; }
 
-  .cursor.is-link .cursor__ring { transform: scale(1); }
-  .cursor.is-link .cursor__ring::before { transform: scale(0.34); }
-  .cursor.is-link .cursor__ring::after { opacity: 1; }
-  .cursor.is-down .cursor__ring { transform: scale(0.8); }
-}
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .cursor.is-link .cursor__ring { animation: cursor-turn 4s linear infinite; }
-  @keyframes cursor-turn {
-    from { transform: scale(1) rotate(0deg); }
-    to   { transform: scale(1) rotate(90deg); }
-  }
+  .cursor.is-link .cursor__core { transform: scale(0.4); }
+  .cursor.is-link .cursor__halo { transform: scale(1.4); opacity: 1; }
+  .cursor.is-down .cursor__halo { transform: scale(0.8); }
 }

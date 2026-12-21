@@ -5,9 +5,16 @@
     <span class="brand__name">{{ site.name }}</span>
     <span class="brand__role">{{ site.role }}</span>
   </a>
+  {% if page.url == "/" %}
+  {# Home view switch: Index (default) or Gallery. Shown only with JavaScript. #}
+  <div class="view-toggle" role="group" aria-label="Projects view" hidden data-view-toggle>
+    <button type="button" data-view="index" aria-pressed="true">Index</button>
+    <button type="button" data-view="gallery" aria-pressed="false">Gallery</button>
+  </div>
+  {% endif %}
   <nav class="site-nav" aria-label="Main">
     <ul>
-      <li><a href="/#projects" data-scramble{% if isProject %} class="is-active" aria-current="true"{% endif %}>Projects</a></li>
+      <li><a href="/" data-scramble{% if isProject %} class="is-active" aria-current="true"{% endif %}>Projects</a></li>
       <li><a href="/about/" data-scramble{% if page.url == "/about/" %} class="is-active" aria-current="page"{% endif %}>About</a></li>
     </ul>
   </nav>

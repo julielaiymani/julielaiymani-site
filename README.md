@@ -96,6 +96,10 @@ Les vidéos sont muettes, tournent en boucle dès qu'elles sont à l'écran (ell
 pause hors écran pour économiser la batterie) et restent sur leur image fixe si l'ordinateur
 du visiteur demande de réduire les animations.
 
+**Home, Index / Gallery** : la Home s'ouvre sur l'Index (liste à la taille de l'écran) ; les
+boutons « Index » et « Gallery » dans l'en-tête basculent vers la grille de projets. Le choix
+est gardé pendant la visite. Les modules de la grille se règlent toujours avec `home: module:`.
+
 **Aperçu dans l'index de la Home** : par défaut c'est la cover. Pour une autre image (par exemple
 un recadrage vertical), ajoute dans le fichier projet :
 ```yaml

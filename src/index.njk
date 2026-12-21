@@ -2,25 +2,21 @@
 layout: layouts/base.njk
 bodyClass: page-home
 ---
-{# ── Intro: who + what, and the project index ── #}
-<section class="intro container grid" aria-labelledby="intro-statement">
-  <div class="intro__text">
-    <h1 id="intro-statement" class="intro__statement" data-enter>{{ site.statement }}</h1>
-    <p class="intro__meta" data-enter>{{ site.location }} — {{ site.availability }}</p>
+<h1 class="visually-hidden">{{ site.name }} — selected projects</h1>
 
-    {# Index preview (prototype C): the cover of the hovered/focused project.
-       Decorative only — desktop with a mouse. #}
-    <div class="index-preview" aria-hidden="true">
-      {% asyncEach p in collections.projects %}
-      <div class="index-preview__item" data-preview="{{ p.page.fileSlug }}">
-        {% set preview = p.data.preview or p.data.cover %}
-        {% image preview.file | projectAsset(p.page.fileSlug), "", "320px", { position: preview.position } %}
-      </div>
-      {% endeach %}
+{# ── View 1, Index (default): the list of projects, sized to the screen ── #}
+<section id="index" class="index-view container grid" aria-label="Project index" data-view-panel="index">
+  {# Cover of the hovered/focused project. Decorative only — desktop with a mouse. #}
+  <div class="index-preview" aria-hidden="true">
+    {% asyncEach p in collections.projects %}
+    <div class="index-preview__item" data-preview="{{ p.page.fileSlug }}">
+      {% set preview = p.data.preview or p.data.cover %}
+      {% image preview.file | projectAsset(p.page.fileSlug), "", "(min-width: 1024px) 30vw, 1px", { position: preview.position } %}
     </div>
+    {% endeach %}
   </div>
 
-  <nav class="index" aria-label="Project index" data-enter>
+  <nav class="index" aria-label="Projects" data-enter>
     <ul class="index__list">
       {% for p in collections.projects %}
       <li>
@@ -35,15 +31,15 @@ bodyClass: page-home
   </nav>
 </section>
 
-{# ── Selected projects: 12-column grid, one module per project (home.module in each project file) ── #}
-<section id="projects" class="work container grid" aria-label="Selected projects">
+{# ── View 2, Gallery: 12-column grid, one module per project (home.module in each project file) ── #}
+<section id="projects" class="work container grid" aria-label="Project gallery" data-view-panel="gallery">
   {% asyncEach p in collections.projects %}
   {% set module = p.data.home.module or "full" %}
   {% set slug = p.page.fileSlug %}
   <article class="card card--{{ module }}">
     <div class="card__media" data-reveal style="view-transition-name: media-{{ slug }}">
       {# alt is empty: the project title below already names the link #}
-      {% image p.data.cover.file | projectAsset(slug), "", ("(min-width: 1440px) 1376px, calc(100vw - 48px)" if module == "full" else "(min-width: 768px) 60vw, calc(100vw - 48px)"), { position: p.data.cover.position, eager: loop.first } %}
+      {% image p.data.cover.file | projectAsset(slug), "", ("(min-width: 1440px) 1376px, calc(100vw - 48px)" if module == "full" else "(min-width: 768px) 60vw, calc(100vw - 48px)"), { position: p.data.cover.position } %}
       {% if p.data.coverVideo %}{% video p.data.coverVideo.file | projectAsset(slug), p.data.title + " — animated cover", { fit: p.data.coverVideo.fit, position: p.data.cover.position } %}{% endif %}
     </div>
     <div class="card__caption">
