@@ -126,6 +126,12 @@ dans `src/_includes/partials/open-transitions.njk`.
 navigateur (en-tête + covers + liste + footer). S'il y a un jour plus de projets que de place,
 la liste défile seule. Espacements à régler dans `main.css` : `--row-pad` (hauteur des lignes,
 dans `.index__link` et `.index__item.is-active .index__link`) et la section 15.
+La liste et l'aperçu sont centrés verticalement entre l'en-tête et le footer. Pour que le
+survol ne fasse pas bouger la liste, `reserveListHeight()` (dans `main.js`) mesure la liste avec
+chaque ligne ouverte et lui donne la plus grande hauteur comme minimum.
+
+**Footer en bas** : chaque page fait au moins la hauteur de l'écran (`body` en flex, `main` qui
+prend la place restante). Sur About (≥ 768 px), texte et portrait sont centrés dans cet espace.
 
 **En-tête fixe** : il reste en haut sur toutes les pages (section 5 de `main.css`). Sur téléphone,
 le bouton menu ouvre le menu plein écran (dessin Figma « Menu Mobile »).

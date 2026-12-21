@@ -83,8 +83,13 @@ html {
   text-size-adjust: 100%;
 }
 
+/* Every page is at least one screen tall: header at the top, footer at the
+   bottom of the screen on short pages. Longer pages scroll as usual. */
 body {
-  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;                        /* fallback */
+  min-height: 100dvh;
   font-family: var(--font-mono);
   font-size: var(--fs-body);
   font-weight: 400;
@@ -309,6 +314,9 @@ html { scroll-padding-top: calc(var(--header-h) + 1rem); }   /* anchors and focu
   align-items: start;
 }
 .index__list { border-top: 1px solid var(--c-line); }
+/* While JS measures the open rows (see reserveListHeight) */
+.index__list.is-measuring,
+.index__list.is-measuring * { transition: none !important; }
 .index__link {
   --row-pad: clamp(0.9rem, 3.2dvh, 2.2rem);  /* airy rows, tighter on short screens */
   display: grid;
@@ -501,30 +509,22 @@ html { scroll-padding-top: calc(var(--header-h) + 1rem); }   /* anchors and focu
 /* 9. About ----------------------------------------------------------------- */
 .about {
   row-gap: var(--space-l);
-  padding-block: clamp(2rem, 1rem + 4vw, 6rem) 0;
+  padding-block: clamp(2rem, 1rem + 4vw, 6rem) var(--space-l);
 }
 .about__text { font-weight: 300; max-width: 41rem; }
 .about__text p + p { margin-top: 1.5em; }
 .about__text a:hover { text-decoration: underline; text-underline-offset: 0.2em; }
-.about__meta { margin-top: var(--space-l); font-weight: 300; }
 .about__portrait img,
 .about__portrait .img-missing {
   width: clamp(10rem, 6rem + 12vw, 18.5rem);                  /* 160 → 296 */
   aspect-ratio: 1;
   object-fit: cover;
+  border-radius: 50%;                       /* circular portrait */
   filter: grayscale(1);
 }
 
-/* About fills at least the visible height: header at the top, footer at the
-   bottom of the screen when everything fits. Taller content (small screens,
-   zoom) simply makes the page scroll; nothing is cut. */
-.page-about {
-  display: flex;
-  flex-direction: column;
-  min-height: 100vh;                        /* fallback */
-  min-height: 100dvh;
-}
-.page-about main { flex: 1 0 auto; }
+/* Main takes the space left between header and footer (see body). */
+main { flex: 1 0 auto; }
 
 /* 10. Utilities ------------------------------------------------------------ */
 .visually-hidden {
@@ -578,8 +578,12 @@ html { scroll-padding-top: calc(var(--header-h) + 1rem); }   /* anchors and focu
   .gallery__row--inset { padding-inline: calc(100% / 12); }
 
   /* About */
+  /* About: text + portrait centred between header and footer, the centre of
+     the photo on the centre of the text. Taller than the screen = scrolls. */
+  .page-about main { display: flex; flex-direction: column; justify-content: center; }
+  .about { align-items: center; padding-block: var(--space-l); }
   .about__content  { grid-column: 1 / span 7; }
-  .about__portrait { grid-column: 9 / -1; align-self: start; margin-top: clamp(0rem, -2rem + 6vw, 4.6rem); }
+  .about__portrait { grid-column: 9 / -1; }
 }
 
 @media (min-width: 1024px) {
@@ -877,9 +881,15 @@ html { scroll-padding-top: calc(var(--header-h) + 1rem); }   /* anchors and focu
     flex: 1;
     min-height: 0;
     grid-template-rows: minmax(0, 1fr);
-    padding-block: clamp(1.5rem, 5dvh, 4.5rem) clamp(1rem, 3dvh, 2.5rem);
+    padding-block: clamp(1.25rem, 4dvh, 3.5rem);   /* equal: true vertical centre */
   }
+  /* List and preview centred in the space between header and footer. The list
+     keeps a fixed height (JS reserves room for an open row, --list-h), so
+     opening a row never moves the whole list. */
+  .js:not(.view-gallery) .page-home .index-view { align-items: center; }
+  .js:not(.view-gallery) .page-home .index-preview { align-self: center; }
   .js:not(.view-gallery) .page-home .index {
+    align-self: center;
     min-height: 0;
     max-height: 100%;
     overflow-y: auto;

@@ -150,6 +150,41 @@ function initIndexPreview() {
     link.addEventListener("pointerenter", () => show(link.dataset.previewTarget));
     link.addEventListener("focus", () => show(link.dataset.previewTarget));
   });
+
+  if (list) reserveListHeight(list);
+}
+
+/* The Index list is centred on screen. An open row is taller than a closed one,
+   so without help the whole list would shift by half that difference on hover.
+   This measures the list with each row open in turn (transitions off, nothing
+   painted) and keeps the tallest height as its minimum: the centred block then
+   has the same height whatever row is open. Measured again on resize, once the
+   fonts are loaded and when the Index view comes back. */
+function reserveListHeight(list) {
+  const rows = [...list.children];
+  const measure = () => {
+    if (!list.offsetParent) return;                 // hidden (Gallery view)
+    const active = rows.find((row) => row.classList.contains("is-active"));
+    list.classList.add("is-measuring");
+    list.style.minHeight = "";
+    let tallest = list.offsetHeight;
+    rows.forEach((row) => {
+      rows.forEach((r) => r.classList.toggle("is-active", r === row));
+      tallest = Math.max(tallest, list.offsetHeight);
+    });
+    rows.forEach((r) => r.classList.toggle("is-active", r === active));
+    list.style.minHeight = `${Math.ceil(tallest)}px`;
+    list.offsetHeight;                              // apply before transitions return
+    list.classList.remove("is-measuring");
+  };
+  let timer;
+  window.addEventListener("resize", () => {
+    clearTimeout(timer);
+    timer = setTimeout(measure, 150);
+  });
+  document.fonts?.ready.then(measure);
+  document.addEventListener("homeviewchange", measure);
+  measure();
 }
 
 
@@ -197,6 +232,7 @@ function initViewToggle() {
     root.classList.toggle("view-gallery", view === "gallery");
     buttons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.view === view)));
     try { sessionStorage.setItem("homeView", view); } catch (e) {}
+    document.dispatchEvent(new Event("homeviewchange"));
   };
 
   buttons.forEach((b) => b.addEventListener("click", () => {
