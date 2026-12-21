@@ -515,6 +515,17 @@ html { scroll-padding-top: calc(var(--header-h) + 1rem); }   /* anchors and focu
   filter: grayscale(1);
 }
 
+/* About fills at least the visible height: header at the top, footer at the
+   bottom of the screen when everything fits. Taller content (small screens,
+   zoom) simply makes the page scroll; nothing is cut. */
+.page-about {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;                        /* fallback */
+  min-height: 100dvh;
+}
+.page-about main { flex: 1 0 auto; }
+
 /* 10. Utilities ------------------------------------------------------------ */
 .visually-hidden {
   position: absolute !important;
