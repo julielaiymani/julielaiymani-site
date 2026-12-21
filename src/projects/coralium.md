@@ -16,6 +16,10 @@ coverVideo:
   file: web/coralium-video-logo.mp4
   fit: cover
 
+# Index preview in 4:5 like the other projects (centred crop of the cover, original kept)
+preview:
+  file: coralium-cover-vertical.jpg
+
 
 gallery:
   - layout: full
