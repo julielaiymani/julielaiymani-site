@@ -74,7 +74,7 @@ function videoShortcode(src, label = "", options = {}) {
   const poster = url.replace(/\.mp4$/, ".jpg");
   const style = `object-fit: ${fit};${position ? ` object-position: ${position};` : ""}`;
   return `<div class="media-video ${escapeAttr(className)}" data-video>
-  <video class="media-video__el" muted loop playsinline preload="none" poster="${escapeAttr(poster)}" aria-label="${escapeAttr(label)}" style="${style}">
+  <video class="media-video__el" autoplay muted loop playsinline preload="auto" poster="${escapeAttr(poster)}" aria-label="${escapeAttr(label)}" style="${style}">
     <source src="${escapeAttr(url)}" type="video/mp4">
   </video>
 </div>`;

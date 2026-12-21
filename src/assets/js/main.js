@@ -33,25 +33,28 @@ function initReveal() {
 }
 
 /* 2. Videos -----------------------------------------------------------------
-   Muted and looping: they play whenever they are on screen and pause off screen
-   (saves battery, invisible to the visitor). If the visitor's system asks to
-   reduce motion, they stay on their poster image. */
+   Always playing: muted, looping, with the browser's own autoplay (autoplay +
+   muted + playsinline in the HTML). This script only pauses a video while it is
+   off screen (saves battery, invisible) and restarts it when it comes back. */
 function initVideos() {
   const blocks = document.querySelectorAll("[data-video]");
-  if (!blocks.length || reduceMotion.matches) return;
+  if (!blocks.length) return;
+
+  const play = (video) => {
+    video.muted = true;                       // Safari needs the property, not only the attribute
+    const attempt = video.play();
+    if (attempt) attempt.catch(() => {});     // refused (e.g. Low Power Mode): the poster stays
+  };
 
   const observer = new IntersectionObserver((entries) => {
     entries.forEach(({ target, isIntersecting }) => {
       const video = target.querySelector("video");
-      if (isIntersecting) video.play().catch(() => {}); // autoplay refused: poster stays
+      if (isIntersecting) play(video);
       else video.pause();
     });
   }, { threshold: 0.1 });
 
-  blocks.forEach((block) => {
-    block.querySelector("video").preload = "metadata";
-    observer.observe(block);
-  });
+  blocks.forEach((block) => observer.observe(block));
 }
 
 /* 3. Text scramble on short labels ------------------------------------------

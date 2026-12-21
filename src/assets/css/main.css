@@ -488,7 +488,7 @@ em { font-style: italic; }
 
 /* 11. Video ----------------------------------------------------------------
    A video sits on top of its still image. The still stays visible while the
-   video loads, when motion is reduced, or when videos are switched off. */
+   video loads, or if the browser refuses autoplay. */
 .media-video {
   position: absolute;
   inset: 0;

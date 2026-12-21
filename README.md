@@ -92,8 +92,8 @@ avec une image fixe du même nom en `.jpg` (affichée avant la lecture ou si la 
   puis l'image fixe : `ffmpeg -ss 1 -i web/nom.mp4 -frames:v 1 -q:v 3 web/nom.jpg`.
 
 Les vidéos sont muettes, tournent en boucle dès qu'elles sont à l'écran (elles se mettent en
-pause hors écran pour économiser la batterie) et restent sur leur image fixe si l'ordinateur
-du visiteur demande de réduire les animations.
+pause hors écran pour économiser la batterie). Seul le mode Économie d'énergie de macOS/iOS
+peut bloquer la lecture automatique : l'image fixe s'affiche alors.
 
 **Home, Index / Gallery** : la Home s'ouvre sur l'Index (liste à la taille de l'écran) ; les
 boutons « Index » et « Gallery » dans l'en-tête basculent vers la grille de projets. Le choix
