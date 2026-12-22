@@ -465,6 +465,16 @@ html.name-fixed.vt-leave .page-home .index-hero__name { view-transition-name: no
 }
 .project__description p { max-width: 42rem; }
 .project__description p + p { margin-top: 1em; }
+/* Credits under the description: 20 px below it, aligned with it, a little
+   smaller (13 px vs 14–15), secondary grey (--c-muted ≈ 8:1 on the background) */
+.project__credits {
+  list-style: none;
+  margin: 1.25rem 0 0;
+  padding: 0;
+  max-width: 42rem;
+  font-size: 0.8125rem;
+  color: var(--c-muted);
+}
 
 /* Label / value rows separated by thin lines (project meta and About) */
 /* Roles: one item never breaks inside, lines break only between roles */

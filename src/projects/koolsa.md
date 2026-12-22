@@ -7,6 +7,11 @@ roles:
   - Logo Design
   - Typography
 
+# Credits, one per line under the description (project.njk, .project__credits)
+credits:
+  - "Logotype & Typography — Julie Laiymani"
+  - "Illustration — Haciendae"
+
 cover:
   file: koolsa-cover.png
   position: 50% 50%

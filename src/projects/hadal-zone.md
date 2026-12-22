@@ -8,6 +8,11 @@ roles:
   - Poster Design
   - Social Media Design
 
+# Credits, one per line under the description (project.njk, .project__credits)
+credits:
+  - "Art Direction & Graphic Design — Julie Laiymani"
+  - "Illustration — Haciendae"
+
 # Cover: the poster on the white wall (hadal-zone-cover.png, web copy in
 # optimized/), the same everywhere: Index preview, project page, desktop, mobile.
 cover:

@@ -12,6 +12,11 @@ roles:
   - Cover Design
   - Logo Design
   - Merchandise Design
+  - Live Photography
+
+# Credits, one per line under the description (project.njk, .project__credits)
+credits:
+  - "Concert photography — Julie Laiymani"   # the concert photos only
 
 # Still image: first frame of the video (web/…jpg). It shows while the video
 # loads, if it cannot play, and when motion is reduced (fallback: true below).

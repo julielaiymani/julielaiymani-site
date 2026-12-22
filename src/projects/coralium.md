@@ -8,6 +8,10 @@ roles:
   - Graphic Design
   - Motion Design
 
+# Credits, one per line under the description (project.njk, .project__credits)
+credits:
+  - "Fictional project produced in collaboration with Salomé Thorel, Louisa Hidalgo Barquero and Valentin Horn-Vogenstahl"
+
 # Cover: the new image (coralium-cover.png, web copy in optimized/), the same
 # everywhere: Index preview, project page, desktop and mobile.
 cover:
@@ -66,4 +70,4 @@ gallery:
 #   - layout: full
 #     images: [coralium-photo8.png]
 ---
-Coralium is a collaborative graduation project developed by a team. The visual presentation combines graphic design and motion to create a cohesive digital experience.
+Coralium is an exhibition about corals, designed to raise awareness of coral ecosystems among people who live far from the ocean. Coralium is a collaborative graduation project developed by a team. The visual presentation combines graphic design and motion to create a cohesive digital experience.

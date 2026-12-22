@@ -19,6 +19,12 @@ bodyClass: page-project
     <h1 class="project__title">{{ title }}</h1>
     <div class="project__description">
       {{ content | safe }}
+      {# Credits (front matter `credits`), one per line, under the description #}
+      {% if credits and credits.length %}
+      <ul class="project__credits">
+        {% for line in credits %}<li>{{ line | escape }}</li>{% endfor %}
+      </ul>
+      {% endif %}
     </div>
     <dl class="meta-list">
       <div class="meta-list__row">
