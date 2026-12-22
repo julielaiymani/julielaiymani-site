@@ -25,6 +25,9 @@ bodyClass: page-home
       <div class="index-preview__item" data-preview="{{ p.page.fileSlug }}">
         {% set preview = p.data.preview or p.data.cover %}
         {% image preview.file | projectAsset(p.page.fileSlug), "", "(min-width: 1024px) 45vw, 1px", { position: preview.position, eager: loop.first } %}
+        {# Animated preview (coverVideo.preview: Faith in Faces): the video over its still image,
+           placed like the image (whole, against the right edge). Loaded only on desktop. #}
+        {% if p.data.coverVideo and p.data.coverVideo.preview %}{% video p.data.coverVideo.file | projectAsset(p.page.fileSlug), "", { fit: "contain", position: "100% 50%", fallback: true, autoplay: false, preload: "none" } %}{% endif %}
       </div>
       {% endeach %}
     </div>

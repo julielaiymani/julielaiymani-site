@@ -683,6 +683,9 @@ main { flex: 1 0 auto; }
 /* In the strip a gallery video keeps its own proportions (section 17) */
 .gallery__item { position: relative; }
 .gallery__item > .media-video { position: relative; }
+/* Index preview video (Faith in Faces): placed whole like the images, nothing
+   drawn around it (the black of the player would show beside it) */
+.index-preview .media-video__el { background: transparent; }
 
 
 /* Index preview (prototype C) — desktop with a mouse only */

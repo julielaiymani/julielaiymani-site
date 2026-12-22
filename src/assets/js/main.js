@@ -54,7 +54,30 @@ function initVideos() {
     });
   }, { threshold: 0.1 });
 
-  blocks.forEach((block) => observer.observe(block));
+  // Videos with a still image underneath (data-video-fallback, e.g. Faith in Faces):
+  // the video is hidden, and the still shows, when motion is reduced or when the
+  // video cannot be played. While it loads, the still (and the poster) are seen.
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const toStill = (block) => {
+    const video = block.querySelector("video");
+    video.pause();
+    video.removeAttribute("autoplay");
+    video.preload = "none";
+    block.hidden = true;
+    observer.unobserve(block);
+  };
+
+  blocks.forEach((block) => {
+    if (block.hasAttribute("data-video-fallback")) {
+      if (reduced) { toStill(block); return; }
+      const video = block.querySelector("video");
+      const source = video.querySelector("source");
+      video.addEventListener("error", () => toStill(block));
+      if (source) source.addEventListener("error", () => toStill(block));
+      if (video.error) { toStill(block); return; }
+    }
+    observer.observe(block);
+  });
 }
 
 /* 3. Text scramble on short labels ------------------------------------------

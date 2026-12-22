@@ -36,7 +36,7 @@ bodyClass: page-project
     <div class="strip__track">
       <div class="project__hero strip__item{% if cover.ratio %} has-ratio{% endif %}" data-reveal data-strip-item style="view-transition-name: media-{{ slug }};{% if cover.ratio %} --ratio: {{ cover.ratio }};{% endif %}">
         {% image cover.file | projectAsset(slug), cover.file | baseName, "(min-width: 768px) min(75vw, 1400px), 85vw", { class: "project__hero-img", position: cover.position, eager: true } %}
-        {% if coverVideo %}{% video coverVideo.file | projectAsset(slug), title + " — animated cover", { fit: coverVideo.fit, position: cover.position } %}{% endif %}
+        {% if coverVideo %}{% video coverVideo.file | projectAsset(slug), title + " — animated cover", { fit: coverVideo.fit, position: cover.position, fallback: coverVideo.fallback } %}{% endif %}
       </div>
 
       {% asyncEach row in gallery %}

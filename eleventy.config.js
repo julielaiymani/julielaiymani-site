@@ -63,7 +63,11 @@ async function imageShortcode(src, alt = "", sizes = "100vw", options = {}) {
  *          A poster image with the same name and .jpg extension is used while loading,
  *          when motion is reduced, or when the video cannot play.
  * label    short description for screen readers
- * options  { fit: "cover" | "contain", position, class }
+ * options  { fit: "cover" | "contain", position, class, fallback, autoplay, preload }
+ *          fallback = true: the still image under the video takes over when the video
+ *                     fails, or when motion is reduced (main.js, data-video-fallback)
+ *          autoplay / preload: default true / "auto" (Index preview: false / "none",
+ *                     main.js starts it only when it is shown)
  *
  * Videos are muted, never play sound, and only start when visible (see main.js).
  */
@@ -88,7 +92,7 @@ function jpegSize(file) {
 }
 
 function videoShortcode(src, label = "", options = {}) {
-  const { fit = "cover", position = "", class: className = "" } = options;
+  const { fit = "cover", position = "", class: className = "", fallback = false, autoplay = true, preload = "auto" } = options;
   if (!fs.existsSync(src)) {
     return `<div class="img-missing" role="img" aria-label="${escapeAttr(label)}"><span>${escapeAttr(path.basename(src))}</span></div>`;
   }
@@ -98,8 +102,8 @@ function videoShortcode(src, label = "", options = {}) {
   // Proportions of the video (from its poster), so its frame has the right shape before it loads
   const size = jpegSize(src.replace(/\.mp4$/, ".jpg"));
   const ratio = size ? ` style="--ar: ${size.width} / ${size.height}"` : "";
-  return `<div class="media-video ${escapeAttr(className)}" data-video${ratio}>
-  <video class="media-video__el" autoplay muted loop playsinline preload="auto" poster="${escapeAttr(poster)}" aria-label="${escapeAttr(label)}" style="${style}">
+  return `<div class="media-video ${escapeAttr(className)}" data-video${fallback ? " data-video-fallback" : ""}${ratio}>
+  <video class="media-video__el"${autoplay ? " autoplay" : ""} muted loop playsinline preload="${escapeAttr(preload)}" poster="${escapeAttr(poster)}" aria-label="${escapeAttr(label)}" style="${style}">
     <source src="${escapeAttr(url)}" type="video/mp4">
   </video>
 </div>`;

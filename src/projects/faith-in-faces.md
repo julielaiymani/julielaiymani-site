@@ -13,8 +13,11 @@ roles:
   - Logo Design
   - Merchandise Design
 
+# Still image: first frame of the video (web/…jpg). It shows while the video
+# loads, if it cannot play, and when motion is reduced (fallback: true below).
+# Before: faith-in-faces-cover.jpg (file removed from the folder)
 cover:
-  file: faith-in-faces-cover.jpg
+  file: web/faith-in-faces-video-covers.jpg
   position: 50% 50%           # framing when the image is cropped (x y)
   ratio: 1 / 1                # optional: frame shape on the Home and project page (here square, like the video)
 
@@ -23,27 +26,58 @@ cover:
 coverVideo:
   file: web/faith-in-faces-video-covers.mp4
   fit: cover                  # cover = fills the frame (cropped), contain = whole video on black
+  fallback: true              # still image instead of the video if it fails or motion is reduced
+  preview: true               # the video is also the Index preview
 
 
 # Page transition when opening the project (see README)
 # openTransition: true   (cover mask: off, every project now rises from the bottom)
 
-# Gallery, in the order of your Figma template.
-# layout: full (12 columns) | pair (2 images side by side) | inset (centered, narrower)
+# Gallery: the photos in their numbered order, after the cover video.
+# Web-ready copies in optimized/ (originals kept untouched in the folder:
+# 2400 px max on the long side, JPEG 95). The site then makes WebP + JPEG sizes.
+# Each image keeps its own proportions in the strip (the layout is not used there).
+# Before (photo1 to photo9, pair/inset rows):
+# # layout: full (12 columns) | pair (2 images side by side) | inset (centered, narrower)
+# gallery:
+#   - layout: full
+#     images: [faith-in-faces-photo1.png]
+#   - layout: pair
+#     images: [faith-in-faces-photo2.png, faith-in-faces-photo3.png]
+#   - layout: full
+#     images: [faith-in-faces-photo4.png]
+#   - layout: inset
+#     images: [faith-in-faces-photo5.png]
+#   - layout: full
+#     images: [faith-in-faces-photo6.png]
+#   - layout: pair
+#     images: [faith-in-faces-photo7.png, faith-in-faces-photo8.png]
+#   - layout: full
+#     images: [faith-in-faces-photo9.png]
 gallery:
   - layout: full
-    images: [faith-in-faces-photo1.png]
-  - layout: pair
-    images: [faith-in-faces-photo2.png, faith-in-faces-photo3.png]
+    images: [optimized/faith-in-faces-photo1.jpg]
   - layout: full
-    images: [faith-in-faces-photo4.png]
-  - layout: inset
-    images: [faith-in-faces-photo5.png]
+    images: [optimized/faith-in-faces-photo2.jpg]
   - layout: full
-    images: [faith-in-faces-photo6.png]
-  - layout: pair
-    images: [faith-in-faces-photo7.png, faith-in-faces-photo8.png]
+    images: [optimized/faith-in-faces-photo3.jpg]
   - layout: full
-    images: [faith-in-faces-photo9.png]
+    images: [optimized/faith-in-faces-photo4.jpg]
+  - layout: full
+    images: [optimized/faith-in-faces-photo5.jpg]
+  - layout: full
+    images: [optimized/faith-in-faces-photo6.jpg]
+  - layout: full
+    images: [optimized/faith-in-faces-photo7.jpg]
+  - layout: full
+    images: [optimized/faith-in-faces-photo8.jpg]
+  - layout: full
+    images: [optimized/faith-in-faces-photo9.jpg]
+  - layout: full
+    images: [optimized/faith-in-faces-photo10.jpg]
+  - layout: full
+    images: [optimized/faith-in-faces-photo11.jpg]
+  - layout: full
+    images: [optimized/faith-in-faces-photo12.jpg]
 ---
 Art direction and visual identity for metal band Faith in Faces, spanning the cover artwork for *Drowning Into You*, *Guiding Light* and *The Sound of the Herd*, as well as the band’s logo and T-shirt designs.
