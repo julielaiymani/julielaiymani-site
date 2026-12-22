@@ -826,6 +826,15 @@ main { flex: 1 0 auto; }
   html.vt-home.vt-enter::view-transition-new(brand-name),
   html.vt-home.vt-leave::view-transition-old(brand-name) { opacity: 0; }
   html.vt-home:not(.vt-enter):not(.vt-leave)::view-transition-old(brand-name) { opacity: 0; }
+  /* Colour, Index → project: the big name is --c-fg (#e7e7e7), the small one
+     --c-muted, which is the same #e7e7e7 at 70 %. So the image of the big name
+     goes from 100 % to 70 % opacity with the size, same duration and curve:
+     the grey arrives with the size, no jump when the new header takes over.
+     Before: no animation, the colour changed at the end. */
+  html.vt-home.vt-enter::view-transition-old(brand-name) {
+    animation: vt-name-dim var(--name-dur) var(--name-ease) both;
+  }
+  @keyframes vt-name-dim { from { opacity: 1; } to { opacity: 0.7; } }
   html.vt-home::view-transition-old(hero-sub) { animation: vt-out 200ms linear both; }
   html.vt-home::view-transition-old(hero-name) { animation: vt-out 250ms linear both; }
   html.vt-home::view-transition-new(hero-name) { animation: fade-in var(--name-dur) var(--name-ease) both; }
