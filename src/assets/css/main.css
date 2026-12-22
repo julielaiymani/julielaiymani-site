@@ -59,14 +59,14 @@
   --font-apfel: "Apfel Grotezk", "Helvetica Neue", Arial, sans-serif;
   /* Header name + project titles only. Before: "field-gothic-xwide" (Adobe Fonts kit), weight 500 */
   /* Fraunces test: --font-display: "Fraunces", Georgia, serif; with --display-wght: 300 and italic */
-  --font-display: "Archivo", var(--font-apfel);   /* project titles: Archivo Medium. Before: var(--font-apfel) (Apfel Grotezk), "Bricolage Grotesque" */
+  --font-display: var(--font-apfel);        /* project titles: Apfel Regular (23/12, Archivo only for the name). Before: "Archivo", var(--font-apfel) (Archivo Medium) */
   --display-wght: 500;                      /* Archivo Medium. Before: 400 */
   --font-name: "Archivo SemiExpanded", var(--font-apfel);   /* the name. Before: "atlante-variable" italic */
   --font-mono: var(--font-apfel);
   --font-serif: var(--font-apfel);
 
   /* Type scale */
-  --fs-display: clamp(2rem, 1.6rem + 1.65vw, 3.375rem);      /* 32 → 54  project titles, more projects */
+  --fs-display: clamp(1.75rem, 1.55rem + 0.35vw, 2rem);      /* 28 → 32  project titles. Before: clamp(2rem, 1.6rem + 1.65vw, 3.375rem) (32 → 54) */
   --fs-index: min(clamp(1rem, 0.8rem + 0.8vw, 1.625rem), 4.5svh); /* 16 → 26  home index and gallery titles */
   --fs-more: clamp(1rem, 0.9rem + 0.4vw, 1.375rem);          /* 16 → 22  more projects */
   --fs-brand: clamp(1rem, 0.89rem + 0.35vw, 1.375rem);        /* 16 → 22  header name */
@@ -76,6 +76,11 @@
   /* Spacing */
   --gutter: clamp(1rem, 0.6rem + 1.4vw, 2rem);                /* 16 → 32  grid gap */
   --pad: clamp(1.5rem, 1.3rem + 0.6vw, 2rem);                 /* 24 → 32  page side padding */
+  /* Cathy Dolle proportions (22/12): the frame (nav, footer) close to the
+     edges, the content (Index, project texts) one wide column in. */
+  --edge: clamp(1rem, 0.75rem + 0.6vw, 1.5rem);               /* 16 → 24  nav and footer to the screen edges */
+  --margin: clamp(1.5rem, 8.75vw, 13.5rem);                    /* ≈ 1/12 of the screen: 90 at 1024, 126 at 1440, 216 max  content sides (from 1024 px) */
+  --fs-list: clamp(0.875rem, 0.8rem + 0.2vw, 1rem);            /* 14 → 16  Index list and More projects titles */
   --space-s: 1rem;
   --space-m: 2rem;                                             /* 32  between images */
   --space-l: clamp(4rem, 3rem + 3vw, 7.5rem);                  /* 64 → 120 between sections */
@@ -88,7 +93,7 @@
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1); /* page transitions */
   --ease-soft: cubic-bezier(0.45, 0, 0.2, 1);     /* gallery hover fades */
 
-  --header-h: clamp(3.8rem, 3.2rem + 2.6vw, 6.7rem);           /* 61 → 107 */
+  --header-h: max(var(--tap), 2 * var(--edge) + 0.75rem);     /* 44 → 60: the nav text --edge from the top. Before: clamp(3.8rem, 3.2rem + 2.6vw, 6.7rem) (61 → 107) */
   --footer-h: 3.75rem;           /* until measured (base.njk sets --frame-top / --frame-bottom) */
   --content-max: 86rem;                                        /* 1376 px */
   --tap: 2.75rem;                                              /* 44 px minimum touch target */
@@ -248,6 +253,12 @@ em { font-style: normal; }                 /* Before Apfel: italic */
   :root { --footer-h: 5.5rem; }             /* footer on two lines */
 }
 
+/* Nav and footer: their own margins, close to the edges, on every screen
+   (no centred 1376 px column any more). Before: the .container width,
+   min(var(--content-max), 100% - 2 * var(--pad)), centred. */
+.site-header__inner.container,
+.site-footer.container { width: auto; margin-inline: var(--edge); }
+
 /* 6. Footer ---------------------------------------------------------------- */
 /* Fixed at the bottom of the screen, transparent like the header: email and
    networks on the left, credit on the right (two lines on phones). The
@@ -262,7 +273,9 @@ em { font-style: normal; }                 /* Before Apfel: italic */
   justify-content: space-between;
   align-items: center;
   gap: 0 var(--space-m);
-  padding-bottom: clamp(0.5rem, 0.3rem + 0.6vw, 1rem);
+  /* the text --edge from the bottom (the 44 px link box centres it).
+     Before: clamp(0.5rem, 0.3rem + 0.6vw, 1rem) */
+  padding-bottom: max(0px, var(--edge) - 1rem);
   font-size: var(--fs-small);
   text-transform: uppercase;
   color: var(--c-muted);
@@ -302,7 +315,8 @@ em { font-style: normal; }                 /* Before Apfel: italic */
 .index__link {
   --row-pad: clamp(0.9rem, 3.2dvh, 2.2rem);  /* airy rows, tighter on short screens */
   display: grid;
-  grid-template-columns: auto 1fr auto;      /* number, title + roles, arrow. Before: 1fr auto */
+  grid-template-columns: auto 1fr auto;      /* asterisk, title + roles, arrow (23/12: asterisk back on the left).
+                                                Between (22/12): 1fr auto auto (asterisk on the right) */
   grid-template-rows: auto 0fr;              /* roles row closed */
   align-items: center;
   column-gap: var(--space-s);
@@ -311,12 +325,12 @@ em { font-style: normal; }                 /* Before Apfel: italic */
 }
 .index__title {
   font-family: var(--font-display);
-  font-size: 1.875rem;                      /* 30 px, Bricolage test. Before: var(--fs-index) (16 → 26) */
-  font-weight: var(--display-wght);         /* Fraunces Italic (Field Gothic: 500) */
+  font-size: 1.125rem;                      /* 18 px (phones, tablets; desktop: --fs-list). Before: 1.875rem (30 px) */
+  font-weight: 400;                         /* Archivo Regular. Before: var(--display-wght) (500) */
   font-style: normal;                       /* Fraunces test: italic */
-  letter-spacing: 0;                        /* Fraunces test: -2px. Originally -0.05em */
+  letter-spacing: 0.02em;                   /* Before: 0 */
   line-height: 1;
-  text-transform: capitalize;   /* Before title-case test: uppercase. Capitalize only raises first letters: acronyms (DMEXCO) stay as written */
+  text-transform: uppercase;    /* names stay as written in the data. Before: capitalize */
   text-wrap: balance;
   transform-origin: 0 50%;
 }
@@ -328,14 +342,20 @@ em { font-style: normal; }                 /* Before Apfel: italic */
   font-variant-numeric: tabular-nums;
   color: var(--c-muted);
 }
-/* The asterisk in place of the number: same column width, so the titles don't move */
+/* The asterisk on the right, in a fixed column before the arrow: the titles
+   start on the list's left edge, nothing reserved in front of them.
+   Before (on the left, in the number's place):
+   .index__star { grid-column: 1; grid-row: 1; margin-right: calc(2.2 * 0.75rem - var(--star-size)); }
+   .index__title { grid-column: 2; } .index__more { grid-column: 2; } */
+/* 23/12: back on the left (phones and tablets too). Between (22/12, on the right):
+   .index__star { grid-column: 2; } .index__title, .index__more { grid-column: 1; } */
 .index__star {
   grid-column: 1;
   grid-row: 1;
   margin-right: calc(2.2 * 0.75rem - var(--star-size));   /* 2.2em of the 0.75rem numbers */
 }
 .index__title { grid-column: 2; grid-row: 1; }
-.index__more { grid-column: 2; min-height: 0; overflow: hidden; }   /* before: grid-column 1 */
+.index__more { grid-column: 2; min-height: 0; overflow: hidden; }
 .index__roles {
   display: block;
   padding-top: 0.75rem;
@@ -410,7 +430,7 @@ html.name-fixed.vt-leave .page-home .index-hero__name { view-transition-name: no
   font-family: var(--font-name);            /* Archivo Semi Expanded Regular. Before: "atlante-variable" italic (Adobe Fonts kit) */
   font-style: normal;
   font-weight: 400;
-  font-size: clamp(2.75rem, 1.1rem + 5.4vw, 6.25rem);      /* 44 → 100 px */
+  font-size: clamp(1.375rem, 1.1rem + 0.45vw, 1.625rem);   /* 22 → 26 px. Before: clamp(2.75rem, 1.1rem + 5.4vw, 6.25rem) (44 → 100) */
   line-height: 0.92;
   letter-spacing: -0.02em;
   color: var(--c-fg);
@@ -423,7 +443,7 @@ html.name-fixed.vt-leave .page-home .index-hero__name { view-transition-name: no
   font-family: var(--font-apfel);           /* Apfel Grotezk Regular. Before: "atlante-variable" italic */
   font-style: normal;
   font-weight: 400;
-  font-size: clamp(1.125rem, 0.95rem + 0.55vw, 1.5rem);    /* 18 → 24 px. test-index-editorial: 28 → 64 px, on the right */
+  font-size: 0.875rem;                                      /* 14 px. Before: clamp(1.125rem, 0.95rem + 0.55vw, 1.5rem) (18 → 24) */
   line-height: 1.2;
   letter-spacing: 0;
   color: var(--c-muted);                    /* discreet */
@@ -457,11 +477,11 @@ html.name-fixed.vt-leave .page-home .index-hero__name { view-transition-name: no
 .project__title {
   font-family: var(--font-display);
   font-size: var(--fs-display);
-  font-weight: var(--display-wght);         /* Archivo Medium. Before: 400 (Apfel Regular), 500 (Bricolage Medium) */
+  font-weight: 400;                         /* Archivo Regular. Before: var(--display-wght) (Archivo Medium) */
   font-style: normal;                       /* Fraunces test: italic */
-  letter-spacing: 0;                        /* Fraunces test: -2px. Originally -0.05em */
+  letter-spacing: 0.02em;                   /* capitals slightly spaced (23/12). Before: 0 */
   line-height: 1.1;
-  text-transform: capitalize;   /* Before title-case test: uppercase. Capitalize only raises first letters: acronyms (DMEXCO) stay as written */
+  text-transform: uppercase;    /* Before: capitalize */
 }
 .project__description p { max-width: 42rem; }
 .project__description p + p { margin-top: 1em; }
@@ -512,12 +532,12 @@ html.name-fixed.vt-leave .page-home .index-hero__name { view-transition-name: no
 }
 .more__title {
   font-family: var(--font-display);
-  font-size: calc(var(--fs-more) * 1.2);    /* +20 %: 19.2 → 26.4 px. Before: var(--fs-more) */
-  font-weight: var(--display-wght);         /* Fraunces Italic (Field Gothic: 500) */
+  font-size: var(--fs-list);                /* 14 → 16 px, as the Index. Before: calc(var(--fs-more) * 1.2) (19 → 26) */
+  font-weight: 400;                         /* Archivo Regular. Before: var(--display-wght) (500) */
   font-style: normal;                       /* Fraunces test: italic */
-  letter-spacing: 0;                        /* Fraunces test: -2px. Originally -0.05em */
+  letter-spacing: 0.02em;                   /* Before: 0 */
   line-height: 1.2;
-  text-transform: capitalize;   /* Before title-case test: uppercase. Capitalize only raises first letters: acronyms (DMEXCO) stay as written */
+  text-transform: uppercase;    /* Before: capitalize */
 }
 /* Arrow (index and More projects). The slot clips the arrow so it can
    leave on the right and come back from the left on hover (section 12). */
@@ -567,6 +587,21 @@ html.name-fixed.vt-leave .page-home .index-hero__name { view-transition-name: no
   .brand:hover .star-mark { transform: rotate(60deg); }   /* header: the whole name area */
 }
 .more__link:hover { color: var(--c-bright); }
+/* More projects asterisk invisible at rest (tested 22/12, Julie preferred it always visible):
+/* More projects: like the new Index, the asterisk is invisible at rest and
+   appears (with its 60° turn, above) only on hover or keyboard focus of its
+   link. Its place is kept: the titles never move. Touch screens: never shown,
+   one tap opens the project. Reduce motion: it appears, without turning.
+   Before: always visible. * /
+.more__star { opacity: 0; }
+.more__link:focus-visible .more__star { opacity: 1; }
+@media (hover: hover) {
+  .more__link:hover .more__star { opacity: 1; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .more__star { transition: opacity 200ms linear, transform 350ms cubic-bezier(0.33, 1, 0.68, 1); }
+}
+*/
 
 /* 9. About ----------------------------------------------------------------- */
 .about {
@@ -643,6 +678,14 @@ main { flex: 1 0 auto; }
      100% = the page width here, so this equals two columns of the container. */
   main .container {
     padding-inline: calc((min(var(--content-max), 100% - 2 * var(--pad)) + var(--gutter)) / 6);
+  }
+  /* Index and project pages: fluid margins (--margin, ≈ 1/12 of the screen),
+     no centred column. About keeps the rule above. */
+  .page-home main .container,
+  .page-project main .container {
+    width: auto;
+    margin-inline: 0;
+    padding-inline: var(--margin);
   }
 }
 
@@ -883,6 +926,15 @@ main { flex: 1 0 auto; }
   /* the cover appears once the last row is in: 250 ms + rows × 100 ms + 500 ms
      (--n = number of projects, index.njk); hovering earlier shows it at once (main.js) */
   html.intro .index-preview { animation: fade-in 250ms var(--ease-out) calc(250ms + (var(--n, 5) - 1) * 100ms + 500ms) backwards; }
+  /* Nothing before the animation: the screen starts plain (background only).
+     The list's top line comes in with the first row; header and footer
+     fade in at the end, with the cover. */
+  html.intro .index__list { animation: intro-line 500ms var(--ease-out) 250ms backwards; }
+  html.intro .index-feature,               /* test "h": the selected project, with the cover */
+  html.intro .site-header,
+  html.intro.js .site-header[data-enter],   /* over the header's own entrance ([data-enter]) */
+  html.intro .site-footer { animation: fade-in 400ms var(--ease-out) calc(250ms + (var(--n, 5) - 1) * 100ms + 500ms) backwards; }
+  @keyframes intro-line { from { border-top-color: transparent; } }
   @keyframes intro-item { from { opacity: 0; transform: translateY(5px); } }
   @keyframes enter {
     from { opacity: 0; transform: translateY(0.75rem); }
@@ -944,6 +996,9 @@ main { flex: 1 0 auto; }
     inset: 0;
     opacity: 0;
   }
+  .index-preview__fig,
+  .index-preview__frame { position: relative; width: 100%; height: 100%; }   /* classic: the frame fills the stage */
+  .index-preview__caption { display: none; }                                   /* caption: test "h" only (section 15b) */
   .index-preview__item picture,
   .index-preview__item img { display: block; width: 100%; height: 100%; object-fit: contain; }
   /* against the right edge, whatever crop position the image has elsewhere (inline style) */
@@ -957,8 +1012,14 @@ main { flex: 1 0 auto; }
      (Before: the new cover faded in over 250 ms on top of the previous ones,
      which stayed fully opaque underneath ("is-prev") for 300 ms, then
      disappeared at once: that was the ghost.) */
-  .index-preview__item { transition: opacity 160ms linear 100ms; }           /* fading out, once the new one is mostly in */
-  .index-preview__item.is-active { opacity: 1; transition: opacity 260ms cubic-bezier(0.33, 1, 0.68, 1); }  /* fading in */
+  /* Out, then in (no overlap): the previous cover fades out on the dark
+     background (150 ms), then the new one fades in (200 ms): 350 ms in all.
+     Quick hovers: a cover that hasn't started yet stays at 0, the one going
+     out leaves from where it is: never two images, no ghost.
+     Before: .index-preview__item { transition: opacity 160ms linear 100ms; }
+             .is-active { transition: opacity 260ms cubic-bezier(0.33, 1, 0.68, 1); } (overlap) */
+  .index-preview__item { transition: opacity 150ms linear; }                  /* fading out */
+  .index-preview__item.is-active { opacity: 1; transition: opacity 200ms cubic-bezier(0.33, 1, 0.68, 1) 150ms; }  /* then fading in */
   @media (prefers-reduced-motion: reduce) {
     .index-preview__item,
     .index-preview__item.is-active { transition-duration: 150ms; }
@@ -981,6 +1042,11 @@ html.page-fade main { animation: fade-in 450ms cubic-bezier(0.22, 1, 0.36, 1) ba
   /* the cover appears once the last row is in: 250 ms + rows × 100 ms + 500 ms
      (--n = number of projects, index.njk); hovering earlier shows it at once (main.js) */
   html.intro .index-preview { animation: fade-in 250ms var(--ease-out) calc(250ms + (var(--n, 5) - 1) * 100ms + 500ms) backwards; }
+  html.intro .index__list { animation: intro-line 500ms var(--ease-out) 250ms backwards; }
+  html.intro .index-feature,               /* test "h": the selected project, with the cover */
+  html.intro .site-header,
+  html.intro.js .site-header[data-enter],   /* over the header's own entrance ([data-enter]) */
+  html.intro .site-footer { animation: fade-in 400ms var(--ease-out) calc(250ms + (var(--n, 5) - 1) * 100ms + 500ms) backwards; }
 }
 
 /* 13. Custom cursor ---------------------------------------------------------
@@ -1151,6 +1217,7 @@ html.page-fade main { animation: fade-in 450ms cubic-bezier(0.22, 1, 0.36, 1) ba
     /* the name's first line sits on the line of Projects / About */
     padding-top: calc(var(--frame-top, var(--header-h)) / 2 - 0.4rem);
     padding-inline: 0;                      /* corners: the header / footer margins, not the 2-column inset of the pages */
+    padding-inline: var(--margin);          /* Cathy Dolle proportions: one wide column in. Before: 0 (line above) */
     padding-bottom: clamp(1rem, 3dvh, 2rem);
   }
   .page-home .index-hero__head { grid-column: 1 / span 8; grid-row: 1; }
@@ -1183,6 +1250,218 @@ html.page-fade main { animation: fade-in 450ms cubic-bezier(0.22, 1, 0.36, 1) ba
   }
   .page-home .index__link { --row-pad: clamp(0.55rem, 1.6dvh, 1rem); }
   .page-home .index__item.is-active .index__link { --row-pad: clamp(0.7rem, 2dvh, 1.3rem); }
+  /* 23/12 (vertical list back): titles at the current list size (Apfel,
+     capitals, 14 → 16 px), no roles on the Index (they are on the project
+     pages). Before: titles 18 px, roles shown under the active title. */
+  html.index-classic .page-home .index__title { font-size: var(--fs-list); }
+  html.index-classic .page-home .index__more { display: none; }
+  /* 23/12 composition: the list at the bottom left, about 22 % narrower
+     (its lines and arrows with it), the preview a little higher under the
+     nav, same size, so the gap between them grows. Before: the list centred
+     on the preview's height (align-self: center), full 5-column width. */
+  html.index-classic .page-home .index {
+    align-self: end;
+    width: max(17rem, (100% + var(--margin) - var(--edge)) * 0.78);   /* 455 px at 1440 (was 583) */
+  }
+  html.index-classic .page-home .index-view { --stage-rise: clamp(1.25rem, 3.3dvh, 2.25rem); }   /* 30 px at 900 high */
+  html.index-classic .page-home .index-hero__stage {
+    margin-top: calc(clamp(1.5rem, 4dvh, 3rem) - var(--stage-rise));
+    margin-bottom: calc(var(--index-lift) + var(--stage-rise));
+  }
+  /* the visual against the top of its area (under the nav), on the right; same size.
+     Before: 100% 50% (centred in height) */
+  html.index-classic .page-home .index-preview__item img,
+  html.index-classic .page-home .index-preview__item video { object-position: 100% 0% !important; }
+  /* the asterisk only in front of the active title (its place kept: nothing moves) */
+  html.index-classic .page-home .index__star { opacity: 0; }
+  html.index-classic .page-home .index__item.is-active .index__star { opacity: 1; }
+  @media (prefers-reduced-motion: no-preference) {
+    html.index-classic .page-home .index__star { transition: opacity 200ms linear, transform 350ms cubic-bezier(0.33, 1, 0.68, 1); }
+  }
+}
+
+
+/* 15b. Index test "editorial horizontal" (branch test-index-editorial-horizontal)
+   Desktop only, phones and tablets keep the vertical list (section 18).
+   Four zones: the name and subtitle (top left), Projects / About (header),
+   the selected project in the middle (title large + roles on the left, its
+   visual on the right, ~55 % of the width, nearer the right edge), and the
+   five projects in a row at the bottom, above the footer. The asterisk only
+   in front of the selected project, the others in the secondary grey.
+   Changes: out then in, like the covers (150 ms + 200 ms). Nothing moves:
+   every title sits in the same cell (the tallest sets its height).
+   Compare: ?index=classic (previous composition), ?index=h (this one). */
+.index-feature { display: none; }
+@media (min-width: 1024px) and (min-height: 600px) {
+  html:not(.index-classic) .page-home .index-view--h { grid-template-rows: auto minmax(0, 1fr) auto auto; }   /* + the roles line under the list (23/12). Before: auto minmax(0, 1fr) auto */
+  /* the name smaller, sober: 28 → 60 px (about −30 %, 56 px at 1440).
+     Before: clamp(2.5rem, 1rem + 4.4vw, 5.25rem) (40 → 84); section 7b: 44 → 100 px */
+  /* html:not(.index-classic) .page-home .index-view--h .index-hero__name { font-size: clamp(1.75rem, 0.7rem + 3.1vw, 3.75rem); }
+     (28 → 60 px; now 22 → 26 px for every layout, section 7b) */
+  /* visual: columns 6 to 12 (~55 % of the useful width), half the side margin closer to the edge */
+  /* the name block on the left only, so the visual can rise beside it */
+  html:not(.index-classic) .page-home .index-view--h .index-hero__head { grid-column: 1 / span 5; }
+  html:not(.index-classic) .page-home .index-view--h .index-hero__name { white-space: nowrap; }   /* one line, even when it is a bit wider than 5 columns */
+  /* 22/12: the visual centred in the window; the texts on the left edge of
+     the name (--edge). --feat-w = the width of the selected project's text;
+     the visual keeps the same room on both sides of the window, so it never
+     reaches the text (and stays centred).
+     Before: .index-hero__stage { grid-column: 6 / -1; margin-right: calc(var(--pad) * -0.5); }
+             .index-feature { grid-column: 1 / span 4; } (at the page margin) */
+  html:not(.index-classic) .page-home .index-view--h {
+    --feat-w: clamp(14rem, 8rem + 12vw, 24rem);
+    /* 23/12: image + line + list lowered together (≈ 13 px on short screens,
+       20 at 900 px high, 24 max), the space between them unchanged; taken
+       from the space above the footer. */
+    --lower: clamp(0.5rem, 2.2dvh, 1.5rem);
+  }   /* 251 at 1024, 301 at 1440, 358 at 1920 */
+  html:not(.index-classic) .page-home .index-view--h .index-hero__stage {
+    grid-column: 1 / -1;
+    grid-row: 1 / 3;                        /* from under Projects / About: more room for the visual */
+    margin-top: calc(var(--frame-top, var(--header-h)) / 2 + 1.5rem + var(--lower));   /* Before: without --lower */
+    margin-bottom: clamp(1.25rem, 3dvh, 2rem);
+    margin-inline: max(0px, var(--edge) - var(--margin) + var(--feat-w) + var(--gutter));
+  }
+  html:not(.index-classic) .page-home .index-view--h .index-preview__item img,
+  html:not(.index-classic) .page-home .index-view--h .index-preview__item video { object-position: 50% 50% !important; }   /* centred, never cropped (contain) */
+  /* 23/12: each visual at its own size, centred in the window, its roles
+     just under it (14 px below), on its left edge. --cap-h: room kept for
+     the caption under the tallest visuals. */
+  html:not(.index-classic) .page-home .index-view--h .index-preview__item {
+    --cap-h: 0px;                           /* 23/12 caption removed. Between: 2.5rem */
+    container-type: size;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  html:not(.index-classic) .page-home .index-view--h .index-preview__fig {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    width: auto;
+    height: auto;
+  }
+  html:not(.index-classic) .page-home .index-view--h .index-preview__frame { width: auto; height: auto; }
+  html:not(.index-classic) .page-home .index-view--h .index-preview__item picture { width: auto; height: auto; }
+  html:not(.index-classic) .page-home .index-view--h .index-preview__item img {
+    /* as large as the stage allows, from its own proportions (--ar, set by the
+       image shortcode), never from the file's size. Before: width: auto with
+       max-width / max-height (then limited by the "sizes" of the image) */
+    width: min(100cqw, (100cqh - var(--cap-h)) * (var(--ar, 1)));
+    height: auto;
+  }
+  html:not(.index-classic) .page-home .index-view--h .index-preview__caption {
+    display: none;                          /* 23/12: roles only on the project pages. Between: block */
+    width: 0;
+    min-width: 100%;                        /* as wide as the visual, wraps under a narrow one */
+    margin-top: 0.875rem;                   /* 14 px */
+    font-family: var(--font-apfel);
+    font-size: 0.9375rem;                   /* 15 px, like the roles before */
+    line-height: 1.4;
+    text-transform: capitalize;
+    color: var(--c-muted);
+  }
+  /* 23/12: the large title of the selected project is gone (it is in the
+     list); its roles are a small line under the list, centred like it.
+     Before: bottom left, on the name's edge (grid-row: 2; justify-self: start;
+     width: var(--feat-w); margin-left: calc(var(--edge) - var(--margin));
+     margin-bottom: clamp(1.25rem, 3dvh, 2rem)), title shown. */
+  html:not(.index-classic) .page-home .index-view--h .index-feature {
+    display: none !important;               /* 23/12: the roles are the caption under the visual. Before: display: grid (line under the list) */
+    grid-column: 1 / -1;
+    grid-row: 4;
+    justify-self: center;
+    margin-bottom: clamp(0.75rem, 2.5dvh, 1.75rem);
+    text-align: center;
+  }
+  html:not(.index-classic) .page-home .index-view--h .index-feature__title { display: none !important; }
+  html:not(.index-classic) .page-home .index-view--h .index-feature__item {
+    grid-area: 1 / 1;
+    align-self: end;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 150ms linear, visibility 0s linear 150ms;          /* out */
+  }
+  html:not(.index-classic) .page-home .index-view--h .index-feature__item.is-active {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transition: opacity 200ms cubic-bezier(0.33, 1, 0.68, 1) 150ms, visibility 0s linear 150ms;   /* then in */
+  }
+  html:not(.index-classic) .page-home .index-view--h .index-feature__title {
+    display: block;
+    font-family: var(--font-display);       /* Archivo Medium */
+    font-weight: var(--display-wght);
+    font-size: clamp(1.4375rem, 0.75rem + 1.9vw, 2.875rem);   /* 23 → 46 px (about −17 %).
+       Before: clamp(1.75rem, 0.9rem + 2.3vw, 3.5rem) (28 → 56); first: clamp(2rem, 1rem + 2.6vw, 4rem) (32 → 64) */
+    line-height: 1.02;
+    letter-spacing: -0.01em;
+    text-transform: capitalize;
+    text-wrap: balance;
+    color: var(--c-fg);
+  }
+  html:not(.index-classic) .page-home .index-view--h .index-feature__roles {
+    display: block;
+    white-space: nowrap;                    /* one line: same height for every project, nothing moves */
+    margin-top: 0.75rem;                    /* Before: clamp(0.6rem, 1.2dvh, 1rem) (under the large title) */
+    font-family: var(--font-apfel);
+    font-size: 0.9375rem;                   /* 15 px (Julie). Before: 0.875rem (14 px) */
+    line-height: 1.4;
+    text-transform: capitalize;
+    color: var(--c-muted);
+  }
+  /* the list: one row at the bottom, room above the footer */
+  html:not(.index-classic) .page-home .index-view--h .index {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    align-self: end;
+    margin: 0 0 calc(clamp(0.75rem, 2.5dvh, 1.75rem) - var(--lower));   /* 23/12: minus --lower (the group goes down). Before: clamp(0.75rem, 2.5dvh, 1.75rem) */
+    /* 23/12: the list is centred, its line stays as it was (from the name's edge).
+       Before (22/12): first title under the J of the name, same margin-left */
+    margin-left: calc(var(--edge) - var(--margin));
+    margin-right: calc(var(--edge) - var(--margin));   /* 23/12: the line to the right margin too, same as the left (--edge) */
+    max-height: none;
+    overflow: visible;
+  }
+  html:not(.index-classic) .page-home .index-view--h .index__list {
+    display: flex;
+    flex-wrap: wrap;
+    /* 23/12 (last): the first title on the left edge of the visual (--list-start,
+       main.js alignIndexList), the row reads from there. Between: centred,
+       justify-content: center; padding-inline: calc(var(--margin) - var(--edge)) */
+    justify-content: flex-start;
+    padding-left: var(--list-start, calc(var(--margin) - var(--edge)));
+    padding-right: 0;                       /* the row may run to the end of the line */
+    column-gap: clamp(1.75rem, 3.2vw, 3.5rem);
+    row-gap: 0.5rem;
+    padding-top: clamp(0.9rem, 2dvh, 1.25rem);
+  }
+  html:not(.index-classic) .page-home .index-view--h .index__link {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0;
+    border-bottom: 0;
+  }
+  html:not(.index-classic) .page-home .index-view--h .index__more,
+  html:not(.index-classic) .page-home .index-view--h .index__link .arrow-slot { display: none; }
+  html:not(.index-classic) .page-home .index-view--h .index__title,
+  html:not(.index-classic) .page-home .index-view--h .index__item.is-active .index__title {
+    font-size: var(--fs-list);              /* 14 → 16 px. Before: clamp(1rem, 0.85rem + 0.35vw, 1.25rem) (16 → 20) */
+    line-height: 1.2;
+    transform: none;
+    white-space: nowrap;
+  }
+  html:not(.index-classic) .page-home .index-view--h .index__title { color: var(--c-muted); }
+  html:not(.index-classic) .page-home .index-view--h .index__item.is-active .index__title { color: var(--c-fg); }
+  /* the asterisk only in front of the selected project; its place is kept (no shift) */
+  /* after the title (22/12), its place kept: nothing moves when it appears. Before: in front of the title */
+  html:not(.index-classic) .page-home .index-view--h .index__star { margin-right: 0; opacity: 0; }   /* 23/12: back in front of the title, its place kept. Between (22/12): order: 1 (after the title) */
+  html:not(.index-classic) .page-home .index-view--h .index__item.is-active .index__star { opacity: 1; }
+  @media (prefers-reduced-motion: no-preference) {
+    html:not(.index-classic) .page-home .index-view--h .index__star { transition: opacity 200ms linear, transform 350ms cubic-bezier(0.33, 1, 0.68, 1); }
+  }
 }
 
 
@@ -1293,8 +1572,10 @@ html.page-fade main { animation: fade-in 450ms cubic-bezier(0.22, 1, 0.36, 1) ba
 }
 @media (min-width: 1024px) {
   .strip__track {
-    --inset: calc(max(var(--pad), (100cqw - var(--content-max)) / 2)
-      + (min(var(--content-max), 100cqw - 2 * var(--pad)) + var(--gutter)) / 6);
+    /* the first image under the text: --margin. Before:
+       calc(max(var(--pad), (100cqw - var(--content-max)) / 2)
+       + (min(var(--content-max), 100cqw - 2 * var(--pad)) + var(--gutter)) / 6) */
+    --inset: var(--margin);
   }
 }
 .gallery__row { display: contents; }        /* rows only keep the order here */
@@ -1347,7 +1628,7 @@ html.page-fade main { animation: fade-in 450ms cubic-bezier(0.22, 1, 0.36, 1) ba
 }
 @media (min-width: 1024px) {
   .strip .more {
-    --inner: calc(var(--cw) - (var(--cw) + var(--gutter)) / 3);
+    --inner: calc(100cqw - 2 * var(--margin));   /* the text width (--margin). Before: calc(var(--cw) - (var(--cw) + var(--gutter)) / 3) */
     width: calc((5 * var(--inner) - 7 * var(--gutter)) / 12);
   }
 }
@@ -1434,6 +1715,157 @@ html.page-fade main { animation: fade-in 450ms cubic-bezier(0.22, 1, 0.36, 1) ba
 }
 
 
+/* 17b. Project pages, layout test "two columns" (22/12) ---------------------
+   NOT kept (Julie prefers the horizontal strip, section 17, the default):
+   only shown with ?project=columns, ?project=strip goes back (base.njk).
+   Inspired by the proportions of cathydolle.com:
+   - Desktop (≥ 1024 px): two columns inside the page margins (--margin).
+     Left, about 30 %: title, description, credits, Client / Roles. It stays
+     in place while the images scroll when it fits in the window (main.js,
+     initColumns, .is-sticky). Right, about 70 %: the cover, the gallery in
+     its order, then More projects, one under the other, with room around
+     them. Every visual keeps its proportions, never cropped: as wide as the
+     column, or shorter when it would be taller than the window.
+   - Below 1024 px: one column, the texts above the visuals.
+   - The page scrolls naturally (#scroller); the markup is the same as the
+     strip, only its layout changes. No arrows or position line here. */
+html.project-columns .page-project main { display: block; }
+html.project-columns .page-project .project { display: block; min-height: 0; padding-bottom: var(--space-l); }
+html.project-columns .page-project .strip {
+  height: auto;
+  min-height: 0;
+  overflow: visible;
+  container-type: inline-size;              /* 100cqw = the column of images */
+  scroll-snap-type: none;
+}
+html.project-columns .page-project .strip__track {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: clamp(2.5rem, 1.5rem + 3vw, 6rem);   /* room between the visuals */
+  width: auto;
+  height: auto;
+}
+html.project-columns .page-project .strip__item {
+  --h: calc(100dvh - var(--frame-top, var(--header-h)) - var(--frame-bottom, var(--footer-h)) - 2 * var(--space-m));
+  --w-max: 100cqw;
+  max-height: none;
+  scroll-snap-align: none;
+}
+html.project-columns .page-project .strip-progress { display: none; }
+html.project-columns .page-project .strip .more { width: min(100%, 28rem); }
+@media (max-width: 1023.98px) {
+  html.project-columns .page-project .strip__item { --h: 100vh; --w-max: calc(100cqw - 2 * var(--inset)); }   /* one column: the visuals take the width of the text */
+  html.project-columns .page-project .strip__track { padding-top: var(--space-m); }
+}
+@media (min-width: 1024px) {
+  html.project-columns .page-project .project {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 7fr);   /* 30 % / 70 % */
+    column-gap: clamp(2.5rem, 1rem + 4vw, 6rem);
+    align-items: start;
+    padding-inline: var(--margin);
+    padding-top: clamp(0.5rem, 0.2rem + 1vw, 1.5rem);
+  }
+  html.project-columns .page-project .project__head.container {
+    display: block;
+    width: auto;
+    padding: 0;
+  }
+  html.project-columns .page-project .project__head.is-sticky {
+    position: sticky;
+    top: clamp(0.5rem, 0.2rem + 1vw, 1.5rem);   /* under the header: the scroller's padding already keeps it clear */
+  }
+  html.project-columns .page-project .project__head .project__description { margin-top: var(--space-s); }
+  html.project-columns .page-project .project__head .meta-list { margin-top: var(--space-m); }
+  html.project-columns .page-project .project__head .meta-list__row { padding-bottom: 0.6rem; margin-bottom: 0.6rem; }
+  html.project-columns .page-project .project__head .meta-list__row:last-child { margin-bottom: 0; }
+  html.project-columns .page-project .strip__track { padding: 0; }
+}
+
+/* Index: the name and its subtitle in the top left corner, their left edge on
+   the name of the project pages' header (--edge). The index keeps its margins. */
+.page-home .index-hero__head { margin-left: calc(var(--edge) - var(--pad)); }
+@media (min-width: 1024px) {
+  .page-home .index-hero__head { margin-left: calc(var(--edge) - var(--margin)); }
+}
+/* The list too (its line included): the first title starts under the J of the name */
+.page-home .index-view .index { margin-left: calc(var(--edge) - var(--pad)); }
+@media (min-width: 1024px) {
+  .page-home .index-view .index { margin-left: calc(var(--edge) - var(--margin)); }
+}
+
+/* Project pages, a little more air around the strip (23/12): +20 px between
+   the texts (description, credits, Client / Roles) and the images, +8 px
+   between the images and the progress line with its arrows. The strip takes
+   the height that is left, so the images get a little shorter instead of
+   reaching the footer. Phones: +12 px above the stacked images.
+   Before: .project__head padding-bottom var(--space-m); .strip-progress margin-top var(--space-s) */
+.page-project .project__head { padding-bottom: calc(var(--space-m) + 1.25rem); }
+.page-project .strip-progress { margin-top: calc(var(--space-s) + 0.5rem); }
+/* Short desktop windows: half the extra space, so the line and its arrows
+   never reach the footer when the images are already at their minimum height */
+@media (min-width: 768px) and (max-height: 760px) {
+  .page-project .project__head { padding-bottom: calc(var(--space-m) + 0.625rem); }
+  .page-project .strip-progress { margin-top: calc(var(--space-s) + 0.25rem); }
+}
+/* Phones (23/12): description (credits included) → Client / Roles ≈ 22 px,
+   end of Roles → first image ≈ 24 px (12 to the last line, 12 after it).
+   Before: 16 px, and 93 px (row padding 24 + margin 24 + head 44) */
+@media (max-width: 767.98px) {
+  .page-project .project__head { padding-bottom: 0.75rem; }   /* Before (23/12, earlier): calc(var(--space-m) + 0.75rem) */
+  .page-project .project__head .meta-list { margin-top: 0.375rem; }
+  .page-project .project__head .meta-list__row:last-child { padding-bottom: 0.75rem; margin-bottom: 0; }
+}
+
+/* Project pages (23/12): the texts and the start of the images on the same
+   side margins as the nav and the footer, on every screen: --edge (16 → 24 px).
+   Before: --pad (24 → 32) below 1024 px, --margin (≈ 1/12 of the screen) above. */
+.page-project main .container {
+  width: auto;
+  margin-inline: 0;
+  padding-inline: var(--edge);
+}
+.page-project .strip__track { --inset: var(--edge); }
+.page-project .strip { scroll-padding-inline: var(--edge); }
+.page-project .strip .more {
+  --cw: calc(100cqw - 2 * var(--edge));     /* More projects: still as wide as Client / Roles */
+  --inner: calc(100cqw - 2 * var(--edge));
+}
+
+/* Index on phones and tablets (23/12): the name and its subtitle in the top
+   left corner, the name's top level with Projects / About, as close to the
+   left edge as the nav is to the right one (--edge, safe areas included).
+   They stay there (like the header); the list scrolls below them, never
+   under them. --home-top: where the list area starts (under the subtitle,
+   plus a little air). */
+@media (max-width: 1023.98px) {
+  .page-home {
+    --home-name-top: calc(env(safe-area-inset-top, 0px) + (var(--header-h) - 0.75rem) / 2 - 0.125rem);
+    --home-top: calc(var(--home-name-top) + 1.375rem * 0.92 + 0.5rem + 0.875rem * 1.2 + clamp(1.5rem, 4vw, 2.5rem));
+  }
+  .page-home .index-hero__head {
+    position: fixed;
+    z-index: 51;                            /* with the header */
+    top: var(--home-name-top);
+    left: calc(env(safe-area-inset-left, 0px) + var(--edge));
+    margin: 0;
+  }
+  .page-home .index-hero__name { font-size: 1.375rem; }   /* 22 px, the size of the header row */
+  .page-home .index-hero__title { margin-top: 0.5rem; }
+  .page-home .scroller { margin-top: var(--home-top); padding-top: 0; }
+  .page-home main .index-view { padding-top: 0; }          /* over section 18 */
+  .page-home main .index-view--editorial .index { margin-top: 0; }
+  .page-home .index-hero__stage { display: none; }      /* no preview here: no empty row above the list */
+  /* 23/12: the list at the bottom of the screen, just above the footer, rows
+     a little tighter (each link stays well over 44 px: title + roles). On a
+     short phone the list is taller than the room: it starts under the name and
+     scrolls, as before. Before: from the top, --row-pad clamp(0.9rem, 3.2dvh, 2.2rem) */
+  .page-home main { display: flex; flex-direction: column; flex: 1 0 auto; }
+  .page-home main .index-view { flex: 1 0 auto; align-content: end; padding-bottom: 0.5rem; }
+  .page-home .index__link,
+  .page-home .index__item.is-active .index__link { --row-pad: clamp(0.7rem, 2.4dvh, 1.25rem); }
+}
+
 /* 18. Phones (< 768 px) -----------------------------------------------------
    Everything here applies below 768 px only; tablets and desktop keep the
    layout above unchanged (the env() safe areas are 0 outside iPhones).
@@ -1455,7 +1887,7 @@ html.page-fade main { animation: fade-in 450ms cubic-bezier(0.22, 1, 0.36, 1) ba
 }
 .site-footer {
   padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px);
-  padding-bottom: calc(clamp(0.5rem, 0.3rem + 0.6vw, 1rem) + env(safe-area-inset-bottom, 0px));
+  padding-bottom: calc(max(0px, var(--edge) - 1rem) + env(safe-area-inset-bottom, 0px));   /* Before: clamp(0.5rem, 0.3rem + 0.6vw, 1rem) + safe area */
 }
 .scroller { padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px); }
 

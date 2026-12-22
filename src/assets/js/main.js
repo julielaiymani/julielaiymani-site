@@ -153,15 +153,57 @@ function initScramble() {
    last cover shown stays until another project is hovered or focused.
    ↑ / ↓ move between projects from the keyboard. (The cover only exists on
    desktop screens: CSS.) */
+/* Index, test "h" (desktop): the row of projects starts on the left edge of
+   the visual. The visuals are centred and differ in width, so the reference
+   is a square visual (the cover shape), as tall as the stage: its left edge
+   doesn't move when another project is shown. The first title starts there,
+   its asterisk hangs in the margin on the left. Sets --list-start on the list
+   (main.css, section 15b); elsewhere (phones, ?index=classic) nothing. */
+function alignIndexList() {
+  const view = document.querySelector(".index-view--h");
+  const stage = view?.querySelector(".index-hero__stage");
+  const list = view?.querySelector(".index__list");
+  if (!stage || !list) return;
+  const desktop = window.matchMedia("(min-width: 1024px) and (min-height: 600px)");
+  const align = () => {
+    if (!desktop.matches || document.documentElement.classList.contains("index-classic")) {
+      list.style.removeProperty("--list-start");
+      return;
+    }
+    const box = stage.getBoundingClientRect();
+    const side = Math.min(box.width, box.height);
+    const edge = box.left + (box.width - side) / 2;          // left edge of a square visual
+    const link = list.querySelector(".index__link");
+    const star = list.querySelector(".index__star");
+    const hang = star ? star.offsetWidth + (parseFloat(getComputedStyle(link).columnGap) || 0) : 0;
+    const start = edge - list.getBoundingClientRect().left - hang;
+    list.style.setProperty("--list-start", Math.max(0, Math.round(start)) + "px");
+  };
+  align();
+  new ResizeObserver(align).observe(stage);
+  desktop.addEventListener("change", align);
+}
+
 function initIndexPreview() {
   const links = [...document.querySelectorAll("[data-preview-target]")];
   const items = [...document.querySelectorAll("[data-preview]")];
   if (!links.length) return;
 
+  // Test "editorial horizontal" (index.njk, .index-view--h; ?index=classic =
+  // the previous composition): on desktop the list is a row at the bottom,
+  // the selected project stays selected (title, roles, visual, asterisk)
+  // until another one is hovered or focused; ← → move along the row.
+  const features = [...document.querySelectorAll("[data-feature]")];
+  const desktop = window.matchMedia("(min-width: 1024px) and (min-height: 600px)");
+  const horizontal = () =>
+    !!document.querySelector(".index-view--h") &&
+    !document.documentElement.classList.contains("index-classic") &&
+    desktop.matches;
+
   // Keyboard: arrow keys move through the list (Tab still works as usual)
   links.forEach((link, i) => {
     link.addEventListener("keydown", (event) => {
-      const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
+      const step = { ArrowDown: 1, ArrowUp: -1, ArrowRight: 1, ArrowLeft: -1 }[event.key];
       if (!step) return;
       event.preventDefault();
       links[(i + step + links.length) % links.length].focus();
@@ -191,6 +233,7 @@ function initIndexPreview() {
     if (!next) return;
     items.forEach((item) => item.classList.toggle("is-active", item === next));
     next.style.zIndex = String(++layer);               // the new cover on top
+    features.forEach((f) => f.classList.toggle("is-active", f.dataset.feature === slug));
     current = slug;
   };
 
@@ -214,6 +257,7 @@ function initIndexPreview() {
   };
   // Leaving a row closes it, unless the keyboard focus is on a row: that one stays open
   const release = () => {
+    if (horizontal()) return;                         // test "h": the selection stays
     const focused = links.find((l) => l.matches(":focus-visible"));
     setRow(focused ? focused.dataset.previewTarget : null);
   };
@@ -236,9 +280,19 @@ function initIndexPreview() {
   // On arrival: the first project's cover (Faith In Faces), no row open.
   // The last cover shown stays when the pointer or the focus leaves the list.
   // (test-index-editorial: nothing on arrival, the cover hidden out of the list.)
-  showCover(links[0].dataset.previewTarget);
+  // Test "h": the first project selected, or, back from a project, that project
+  let first = links[0].dataset.previewTarget;
+  if (horizontal()) {
+    try {
+      const from = document.referrer && new URL(document.referrer);
+      const back = from && from.origin === location.origin && links.find((l) => new URL(l.href).pathname === from.pathname);
+      if (back) first = back.dataset.previewTarget;
+    } catch (e) {}
+  }
+  showCover(first);
+  if (horizontal()) setRow(first);
 
-  if (list) reserveListHeight(list);
+  if (list) reserveListHeight(list, horizontal);
 }
 
 /* The Index list is centred on screen. An open row is taller than a closed one,
@@ -247,10 +301,11 @@ function initIndexPreview() {
    painted) and keeps the tallest height as its minimum: the centred block then
    has the same height whatever row is open. Measured again on resize, once the
    fonts are loaded and when the Index view comes back. */
-function reserveListHeight(list) {
+function reserveListHeight(list, horizontal = () => false) {
   const rows = [...list.children];
   const measure = () => {
     if (!list.offsetParent) return;                 // not displayed
+    if (horizontal()) { list.style.minHeight = ""; return; }   // test "h": a row, nothing to reserve
     const active = rows.find((row) => row.classList.contains("is-active"));
     list.classList.add("is-measuring");
     list.style.minHeight = "";
@@ -319,6 +374,9 @@ function initCursor() {
 function initStrip() {
   const strip = document.querySelector("[data-strip]");
   if (!strip) return null;
+  // Layout test "two columns" (only with ?project=columns; the strip stays the default):
+  // the images scroll with the page, see initColumns
+  if (document.documentElement.classList.contains("project-columns")) return initColumns(strip);
   const root = document.documentElement;
   const track = strip.firstElementChild;
   const items = [...strip.querySelectorAll("[data-strip-item]")];
@@ -532,6 +590,60 @@ function initStrip() {
   return (dy) => oneScreen.matches && !pageScrolls() && moveBy(dy);
 }
 
+/* Project pages, layout test "two columns" (main.css, section 17b).
+   The images scroll vertically with the page (native scroll, wheel, trackpad,
+   touch). Added here:
+   - The left column (title, text, Client / Roles) stays in place only when
+     it fits in the window (.is-sticky); taller, it scrolls with the page.
+   - Keyboard, when focus is not in a field: ↓ / ↑ go to the next / previous
+     image, Home / End to the start / the end (Page Up / Down stay native).
+   Returns nothing for About: its wheel scrolls #scroller, the page itself. */
+function initColumns(strip) {
+  const root = document.documentElement;
+  const scroller = document.getElementById("scroller");
+  const head = document.querySelector(".project__head");
+  const items = [...strip.querySelectorAll("[data-strip-item], .more")];
+  const desktop = window.matchMedia("(min-width: 1024px)");
+  if (!scroller) return null;
+
+  const fit = () => {
+    if (!head) return;
+    const free = scroller.clientHeight
+      - (parseFloat(getComputedStyle(scroller).paddingTop) || 0)
+      - (parseFloat(getComputedStyle(scroller).paddingBottom) || 0);
+    head.classList.toggle("is-sticky", desktop.matches && head.offsetHeight <= free - 16);
+  };
+  fit();
+  if (head) new ResizeObserver(fit).observe(head);
+  window.addEventListener("resize", fit);
+
+  const top = () => parseFloat(getComputedStyle(scroller).paddingTop) || 0;
+  const goTo = (direction) => {
+    const now = scroller.scrollTop;
+    const base = scroller.getBoundingClientRect().top + top();
+    const starts = items.map((item) => Math.round(item.getBoundingClientRect().top - base + now));
+    let next = direction > 0
+      ? starts.find((y) => y > now + 2)
+      : starts.reverse().find((y) => y < now - 2);
+    if (next === undefined) next = direction > 0 ? scroller.scrollHeight : 0;
+    scroller.scrollTo({ top: next, behavior: motionAllowed() ? "smooth" : "instant" });
+  };
+  document.addEventListener("keydown", (event) => {
+    if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (root.classList.contains("about-open")) return;
+    if (event.target.closest?.("input, textarea, select, [contenteditable]")) return;
+    const keys = { ArrowDown: 1, ArrowUp: -1 };
+    if (keys[event.key]) {
+      event.preventDefault();
+      goTo(keys[event.key]);
+    } else if (event.key === "Home" || event.key === "End") {
+      event.preventDefault();
+      scroller.scrollTo({ top: event.key === "Home" ? 0 : scroller.scrollHeight, behavior: motionAllowed() ? "smooth" : "instant" });
+    }
+  });
+  return null;
+}
+
 /* 7. About overlay ---------------------------------------------------------------
    About opens over the current page with a fade (CSS, section 16), and the
    address becomes /about/: Back, Escape, a click or tap outside the links,
@@ -665,5 +777,6 @@ initReveal();
 initVideos();
 initScramble();
 initIndexPreview();
+alignIndexList();
 initCursor();
 initAboutOverlay(initStrip());

@@ -12,7 +12,12 @@ bodyClass: page-home
    stay in the corners (header and footer). Phones: name, subtitle, list.
    (test-index-editorial: the subtitle large on the right, replaced by the
    cover on hover only.) #}
-<section id="index" class="index-view index-view--editorial container grid" aria-label="Project index" style="--n: {{ collections.projects | length }}">
+{# Test "editorial horizontal" (branch test-index-editorial-horizontal), desktop:
+   name top left, the selected project large on the left (title + roles,
+   .index-feature) with its visual on the right (55 %), the five projects in a
+   row at the bottom. ?index=classic shows the previous composition (same
+   markup), ?index=h comes back. Phones and tablets: unchanged (vertical list). #}
+<section id="index" class="index-view index-view--editorial index-view--h container grid" aria-label="Project index" style="--n: {{ collections.projects | length }}">
   <div class="index-hero__head">
     <a class="index-hero__name" href="/">{{ site.name }}</a>
     <p class="index-hero__title">Art Direction <span class="index-hero__star">*</span> Graphic Design</p>
@@ -24,13 +29,33 @@ bodyClass: page-home
       {% asyncEach p in collections.projects %}
       <div class="index-preview__item" data-preview="{{ p.page.fileSlug }}">
         {% set preview = p.data.preview or p.data.cover %}
-        {% image preview.file | projectAsset(p.page.fileSlug), "", "(min-width: 1024px) 45vw, 1px", { position: preview.position, eager: loop.first } %}
-        {# Animated preview (coverVideo.preview: Faith in Faces): the video over its still image,
-           placed like the image (whole, against the right edge). Loaded only on desktop. #}
-        {% if p.data.coverVideo and p.data.coverVideo.preview %}{% video p.data.coverVideo.file | projectAsset(p.page.fileSlug), "", { fit: "contain", position: "100% 50%", fallback: true, autoplay: false, preload: "none" } %}{% endif %}
+        {# 23/12: the visual in a frame of its own size, its roles just under it
+           (caption, test "h"; hidden in ?index=classic). Before: image and video
+           directly in .index-preview__item, no caption. #}
+        <div class="index-preview__fig">
+          <div class="index-preview__frame">
+            {% image preview.file | projectAsset(p.page.fileSlug), "", "(min-width: 1024px) 45vw, 1px", { position: preview.position, eager: loop.first } %}
+            {# Animated preview (coverVideo.preview: Faith in Faces): the video over its still image,
+               placed like the image (whole). Loaded only on desktop. #}
+            {% if p.data.coverVideo and p.data.coverVideo.preview %}{% video p.data.coverVideo.file | projectAsset(p.page.fileSlug), "", { fit: "contain", position: "100% 50%", fallback: true, autoplay: false, preload: "none" } %}{% endif %}
+          </div>
+          <p class="index-preview__caption">{{ p.data.roles | join(", ") }}</p>
+        </div>
       </div>
       {% endeach %}
     </div>
+  </div>
+
+  {# The selected project, large (desktop, test "h" only). A copy of the list
+     below for the eye: hidden from screen readers, out of the Tab order (the
+     list is the real navigation). The title opens the project. #}
+  <div class="index-feature" aria-hidden="true">
+    {% for p in collections.projects %}
+    <a class="index-feature__item" href="{{ p.url }}" tabindex="-1" data-feature="{{ p.page.fileSlug }}">
+      <span class="index-feature__title">{{ p.data.title }}</span>
+      <span class="index-feature__roles">{{ p.data.roles | join(", ") }}</span>
+    </a>
+    {% endfor %}
   </div>
 
   <nav class="index" aria-label="Projects" data-enter>

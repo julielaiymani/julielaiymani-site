@@ -8,7 +8,7 @@ order: 1                      # position on the Home and in the index
 clientLabel: Client           # "Client" or "Project"
 client: Faith in Faces
 roles:
-  - Art Direction
+  - Visual Art Direction   # Before: Art Direction
   - Cover Design
   - Logo Design
   - Merchandise Design
@@ -59,13 +59,15 @@ coverVideo:
 #     images: [faith-in-faces-photo7.png, faith-in-faces-photo8.png]
 #   - layout: full
 #     images: [faith-in-faces-photo9.png]
+# photo1 (The Sound of the Herd) moved after photo3: the cover video ends on
+# that same artwork, the two were side by side. Before: photo1, photo2, photo3.
 gallery:
-  - layout: full
-    images: [optimized/faith-in-faces-photo1.jpg]
   - layout: full
     images: [optimized/faith-in-faces-photo2.jpg]
   - layout: full
     images: [optimized/faith-in-faces-photo3.jpg]
+  - layout: full
+    images: [optimized/faith-in-faces-photo1.jpg]
   - layout: full
     images: [optimized/faith-in-faces-photo4.jpg]
   - layout: full

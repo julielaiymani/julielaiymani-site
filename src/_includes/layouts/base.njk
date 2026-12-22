@@ -26,7 +26,8 @@
   #}
   <link rel="preload" href="/assets/fonts/ApfelGrotezk-Regular.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/ArchivoSemiExpanded-Regular.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/assets/fonts/Archivo-Medium.woff2" as="font" type="font/woff2" crossorigin>
+  {# Archivo Medium not used any more (project titles in Apfel, 23/12):
+  <link rel="preload" href="/assets/fonts/Archivo-Medium.woff2" as="font" type="font/woff2" crossorigin> #}
   {# (Bricolage Grotesque preloads removed: project titles are in Apfel Grotezk now) #}
   {# ?v= changes at every build: browsers (Safari above all) never keep an old stylesheet.
      Before: href="/assets/css/main.css" #}
@@ -51,13 +52,19 @@
       //   ?fade=600          About overlay fade, in ms
       //   ?cursor=rings      the previous cursor (two rings); ?cursor=dot the sober one
       //   ?name=fixed        Index ⇄ project: the name fades instead of shrinking; ?name=morph to go back
+      //   ?index=classic     the previous Index composition (test-index-visual); ?index=h the new one
       try {
         var params = new URLSearchParams(location.search);
-        ["motion", "slide", "right", "veil", "fade", "cursor", "name"].forEach(function (key) {
+        ["motion", "slide", "right", "veil", "fade", "cursor", "name", "index", "project"].forEach(function (key) {
           var value = params.get(key);
           if (value) store.setItem(key, value);
         });
         if (store.getItem("motion") === "off") root.classList.add("motion-off");
+        // 23/12: the vertical list (classic) is the Index again; ?index=h = the horizontal test, ?index=classic back.
+        // Before: if (store.getItem("index") === "classic") root.classList.add("index-classic");
+        if (store.getItem("index") !== "h") root.classList.add("index-classic");
+        // Project pages: horizontal strip (default, Julie's choice 22/12). ?project=columns = the two-column test, ?project=strip back
+        if (store.getItem("project") === "columns") root.classList.add("project-columns");
         if (store.getItem("name") === "fixed") root.classList.add("name-fixed");
         if (store.getItem("right")) root.style.setProperty("--vt-right", parseInt(store.getItem("right"), 10) + "ms");
         if (store.getItem("slide")) root.style.setProperty("--vt-slide", parseInt(store.getItem("slide"), 10) + "ms");

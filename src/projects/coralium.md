@@ -10,7 +10,8 @@ roles:
 
 # Credits, one per line under the description (project.njk, .project__credits)
 credits:
-  - "Fictional project produced in collaboration with Salomé Thorel, Louisa Hidalgo Barquero and Valentin Horn-Vogenstahl"
+  - "In collaboration with Salomé Thorel, Louisa Hidalgo Barquero and Valentin Horn-Vogenstahl"
+  # Before: "Fictional project produced in collaboration with …"
 
 # Cover: the new image (coralium-cover.png, web copy in optimized/), the same
 # everywhere: Index preview, project page, desktop and mobile.
@@ -70,4 +71,4 @@ gallery:
 #   - layout: full
 #     images: [coralium-photo8.png]
 ---
-Coralium is an exhibition about corals, designed to raise awareness of coral ecosystems among people who live far from the ocean. Coralium is a collaborative graduation project developed by a team. The visual presentation combines graphic design and motion to create a cohesive digital experience.
+Coralium is an exhibition about corals, designed to raise awareness of coral ecosystems among people who live far from the ocean. Developed as a collaborative graduation project, it brings together graphic design and motion to create a cohesive digital experience.

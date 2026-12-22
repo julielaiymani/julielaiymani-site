@@ -6,6 +6,11 @@ client: Bargz
 roles:
   - Art Direction
   - Cover Design
+  - Illustration
+
+# No credit (Julie did the whole project). Before:
+# credits:
+#   - "Illustration — Julie Laiymani"
 
 # 3 visuals only: the final cover (flat), the research sheet (sketches and
 # colouring steps), the final mockup. The same cover everywhere: Index preview,
