@@ -14,19 +14,28 @@ cover:
 # Test: this project opens with the "page rises from the bottom" transition
 pageTransition: slide
 
-# Vertical crop (copy of the cover, rotated) for the Home: index preview and Gallery frame
-preview:
-  file: koolsa-cover-vertical.jpg
+# The same cover (koolsa-cover.png, 4:5) everywhere: Index preview, project page,
+# desktop and mobile. Before: a vertical copy for the Index (file removed):
+# preview:
+#   file: koolsa-cover-vertical.jpg
 
 
+# Gallery: the 6 photos in their numbered order, after the cover.
+# The PNGs are light enough (1080 px, ≤ 1.4 MB): used as they are, the site makes
+# WebP + JPEG sizes. photo6 (2147 × 2683, 6 MB): web copy in optimized/ (2400 px
+# max, JPEG 95), original kept. Before: photo1 to photo4.
 gallery:
   - layout: full
     images: [koolsa-photo1.png]
   - layout: full
     images: [koolsa-photo2.png]
-  - layout: full
-    images: [koolsa-photo3.png]
+  # - layout: full                # removed from the page (22/12), file kept
+  #   images: [koolsa-photo3.png]
   - layout: full
     images: [koolsa-photo4.png]
+  - layout: full
+    images: [koolsa-photo5.png]
+  - layout: full
+    images: [optimized/koolsa-photo6.jpg]
 ---
 A custom wordmark for Koolsa, drawing on the visual language of drum and bass.
