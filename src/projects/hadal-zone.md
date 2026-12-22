@@ -8,22 +8,47 @@ roles:
   - Poster Design
   - Social Media Design
 
+# Cover: the poster on the white wall (hadal-zone-cover.png, web copy in
+# optimized/), the same everywhere: Index preview, project page, desktop, mobile.
 cover:
-  file: hadal-zone-cover.png
-  position: 50% 30%
+  file: optimized/hadal-zone-cover.jpg
+  position: 50% 50%
 
 # Page transition when opening the project (see README)
 # openTransition: true   (cover mask: off, every project now rises from the bottom)
 
-
+# Gallery: the photos in their numbered order, after the cover.
+# Heavy files have a web copy in optimized/ (2400 px max, JPEG 95);
+# the others are used as they are. Originals kept untouched in the folder.
 gallery:
-  # - layout: full   # removed from the page (22/12), file kept
-  #   images: [hadal-zone-photo1.png]
+  - layout: full
+    images: [hadal-zone-photo1.jpg]
   - layout: full
     images: [hadal-zone-photo2.png]
   - layout: full
     images: [hadal-zone-photo3.png]
   - layout: full
     images: [hadal-zone-photo4.png]
+  - layout: full
+    images: [optimized/hadal-zone-photo5.jpg]
+
+# Before (22/12):
+# cover:
+#   file: hadal-zone-cover.png
+#   position: 50% 30%
+#
+# # Page transition when opening the project (see README)
+# # openTransition: true   (cover mask: off, every project now rises from the bottom)
+#
+#
+# gallery:
+#   # - layout: full   # removed from the page (22/12), file kept
+#   #   images: [hadal-zone-photo1.png]
+#   - layout: full
+#     images: [hadal-zone-photo2.png]
+#   - layout: full
+#     images: [hadal-zone-photo3.png]
+#   - layout: full
+#     images: [hadal-zone-photo4.png]
 ---
 Art direction for Hadal Zone, a mini festival bringing electronic music and rock together. Inspired by sonar and ocean depths, the visual identity extends across event posters and social media.
