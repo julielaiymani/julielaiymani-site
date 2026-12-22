@@ -34,8 +34,9 @@ gallery:
     images: [hadal-zone-photo3.png]
   - layout: full
     images: [hadal-zone-photo4.png]
-  - layout: full
-    images: [optimized/hadal-zone-photo5.jpg]
+  # photo5 removed from the gallery (23/12, Julie); files kept (hadal-zone-photo5.png + optimized/hadal-zone-photo5.jpg)
+  # - layout: full
+  #   images: [optimized/hadal-zone-photo5.jpg]
 
 # Before (22/12):
 # cover:
