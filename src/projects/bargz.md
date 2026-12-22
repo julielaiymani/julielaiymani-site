@@ -14,7 +14,7 @@ cover:
 
 gallery:
   - layout: full
-    images: [bargz-photo1.png]
+    images: [bargz-photo1.jpg]   # Before: bargz-photo1.png (replaced by the .jpg)
   - layout: pair
     images: [bargz-photo2.png, bargz-photo3.png]
   - layout: full
