@@ -776,17 +776,32 @@ main { flex: 1 0 auto; }
      page rises or falls. Subtitle out, asterisk in. Between two projects
      the signature doesn't move nor blend: it stays as it is. */
   :root { --name-dur: 350ms; --name-ease: cubic-bezier(0.33, 1, 0.68, 1); }
-  html.vt-home::view-transition-group(brand-name),
-  html.vt-home::view-transition-old(brand-name),
-  html.vt-home::view-transition-new(brand-name) {
+  html.vt-home::view-transition-group(brand-name) {
     animation-duration: var(--name-dur);
     animation-timing-function: var(--name-ease);
   }
+  /* One image of the name only, never two blended (that was the ghost: the
+     small name enlarged, blurred, over the big one). The big name is used
+     all the way, it stays sharp when it gets smaller: the old image when
+     opening a project, the new one when coming back. Both fill the moving
+     box, centred in height (the two line heights differ). */
+  html.vt-home::view-transition-old(brand-name),
+  html.vt-home::view-transition-new(brand-name) {
+    height: 100%;
+    object-fit: contain;
+    animation: none;
+    mix-blend-mode: normal;
+  }
+  html.vt-home.vt-enter::view-transition-new(brand-name),
+  html.vt-home.vt-leave::view-transition-old(brand-name) { opacity: 0; }
+  html.vt-home:not(.vt-enter):not(.vt-leave)::view-transition-old(brand-name) { opacity: 0; }
   html.vt-home::view-transition-old(hero-sub) { animation: vt-out 200ms linear both; }
-  html.vt-home::view-transition-old(hero-name),
-  html.vt-home::view-transition-old(brand-star) { animation: vt-out 250ms linear both; }
-  html.vt-home::view-transition-new(hero-name),
-  html.vt-home::view-transition-new(brand-star) { animation: fade-in var(--name-dur) var(--name-ease) both; }
+  html.vt-home::view-transition-old(hero-name) { animation: vt-out 250ms linear both; }
+  html.vt-home::view-transition-new(hero-name) { animation: fade-in var(--name-dur) var(--name-ease) both; }
+  /* the asterisk only once the name has (almost) reached it, and gone at once
+     when the name grows: never over the big name. Before: 250 ms out, 350 ms in */
+  html.vt-home::view-transition-old(brand-star) { animation: vt-out 80ms linear both; }
+  html.vt-home::view-transition-new(brand-star) { animation: fade-in 180ms linear 260ms both; }
   html:not(.vt-home)::view-transition-group(brand-name),
   html:not(.vt-home)::view-transition-new(brand-name),
   html:not(.vt-home)::view-transition-group(brand-star),
@@ -830,6 +845,11 @@ main { flex: 1 0 auto; }
   .js [data-reveal].is-in > * { clip-path: inset(0 0 0 0); }
   /* Arriving through a page transition: the shared image is already in place */
   .js.vt-arrival [data-reveal] > * { clip-path: none; transition: none; }
+  /* The first image of a project (cover): whole from the start, no mask, no
+     zoom, on every arrival (link, reload, Back). The page transition and the
+     other images' reveal are unchanged. */
+  .js .project__hero[data-reveal] > * { clip-path: none; transition: none; }
+  .js .project__hero[data-reveal] picture img { transform: none; transition: none; }
   .js.vt-arrival [data-reveal] picture img { transform: none; transition: none; }
   .js.vt-arrival .project__head { animation: enter 600ms var(--ease-out) 380ms both; }
   .js.vt-arrival [data-reveal-text] { opacity: 1; transform: none; transition: none; }
