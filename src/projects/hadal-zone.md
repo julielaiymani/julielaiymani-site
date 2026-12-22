@@ -17,8 +17,8 @@ cover:
 
 
 gallery:
-  - layout: full
-    images: [hadal-zone-photo1.png]
+  # - layout: full   # removed from the page (22/12), file kept
+  #   images: [hadal-zone-photo1.png]
   - layout: full
     images: [hadal-zone-photo2.png]
   - layout: full
