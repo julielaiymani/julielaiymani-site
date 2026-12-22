@@ -26,6 +26,19 @@
   src: url("/assets/fonts/ApfelGrotezk-Regular.woff2") format("woff2");
   font-weight: 400; font-style: normal; font-display: swap;
 }
+/* Archivo (self-hosted, assets/fonts): Semi Expanded Regular for the name,
+   Medium (normal width) for the project titles. Replaces Atlante Var
+   (Adobe Fonts kit, no longer loaded) and Apfel on the titles. */
+@font-face {
+  font-family: "Archivo SemiExpanded";
+  src: url("/assets/fonts/ArchivoSemiExpanded-Regular.woff2") format("woff2");
+  font-weight: 400; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: "Archivo";
+  src: url("/assets/fonts/Archivo-Medium.woff2") format("woff2");
+  font-weight: 500; font-style: normal; font-display: swap;
+}
 
 /* 2. Tokens ---------------------------------------------------------------
    Values measured in Figma (page "Final"). Fluid sizes go from the mobile
@@ -46,8 +59,9 @@
   --font-apfel: "Apfel Grotezk", "Helvetica Neue", Arial, sans-serif;
   /* Header name + project titles only. Before: "field-gothic-xwide" (Adobe Fonts kit), weight 500 */
   /* Fraunces test: --font-display: "Fraunces", Georgia, serif; with --display-wght: 300 and italic */
-  --font-display: var(--font-apfel);        /* project titles: Apfel Grotezk. Before: "Bricolage Grotesque" */
-  --display-wght: 400;                      /* Bricolage Grotesque Regular (Fraunces test: 300) */
+  --font-display: "Archivo", var(--font-apfel);   /* project titles: Archivo Medium. Before: var(--font-apfel) (Apfel Grotezk), "Bricolage Grotesque" */
+  --display-wght: 500;                      /* Archivo Medium. Before: 400 */
+  --font-name: "Archivo SemiExpanded", var(--font-apfel);   /* the name. Before: "atlante-variable" italic */
   --font-mono: var(--font-apfel);
   --font-serif: var(--font-apfel);
 
@@ -180,10 +194,10 @@ em { font-style: normal; }                 /* Before Apfel: italic */
 .brand__name {
   /* Type test: Atlante Var Italic, Regular weight (Adobe Fonts kit, base.njk), the name only.
      Before: font-family: var(--font-display); (Bricolage Grotesque) */
-  font-family: "atlante-variable", var(--font-display);
+  font-family: var(--font-name);            /* Archivo Semi Expanded Regular. Before: "atlante-variable", var(--font-display); */
   font-size: var(--fs-brand);
-  font-weight: 400;                         /* Atlante Regular. Before: var(--display-wght) (Fraunces Italic; Field Gothic: 500) */
-  font-style: italic;                       /* Atlante Var Italic. Before: normal (Fraunces test: italic) */
+  font-weight: 400;
+  font-style: normal;                       /* Before: italic (Atlante Var Italic) */
   letter-spacing: 0;                        /* Fraunces test: -2px. Originally -0.05em */
   line-height: 1.35;
 }
@@ -393,8 +407,8 @@ html.name-fixed.vt-leave .page-home .index-hero__name { view-transition-name: no
   align-items: start;
 }
 .index-hero__name {
-  font-family: "atlante-variable", var(--font-display);   /* Adobe Fonts kit, base.njk */
-  font-style: italic;                       /* the real italic of the kit, like the header name */
+  font-family: var(--font-name);            /* Archivo Semi Expanded Regular. Before: "atlante-variable" italic (Adobe Fonts kit) */
+  font-style: normal;
   font-weight: 400;
   font-size: clamp(2.75rem, 1.1rem + 5.4vw, 6.25rem);      /* 44 → 100 px */
   line-height: 0.92;
@@ -406,15 +420,30 @@ html.name-fixed.vt-leave .page-home .index-hero__name { view-transition-name: no
 .index-hero__stage { position: relative; }
 .index-hero__title {
   margin-top: clamp(0.6rem, 0.4rem + 0.6vw, 1.1rem);
-  font-family: "atlante-variable", var(--font-display);
-  font-style: italic;                       /* real italic (kit). For the roman: normal */
+  font-family: var(--font-apfel);           /* Apfel Grotezk Regular. Before: "atlante-variable" italic */
+  font-style: normal;
   font-weight: 400;
   font-size: clamp(1.125rem, 0.95rem + 0.55vw, 1.5rem);    /* 18 → 24 px. test-index-editorial: 28 → 64 px, on the right */
   line-height: 1.2;
   letter-spacing: 0;
   color: var(--c-muted);                    /* discreet */
 }
-.index-hero__star { font-style: normal; }   /* the asterisk in roman (the kit has the real roman) */
+/* The asterisk of the subtitle: the SVG (astrerisk.svg), not a typed *.
+   The * stays in the text (copy, screen readers), drawn invisible; the SVG
+   is painted in its place, in the subtitle's colour.
+   Before: .index-hero__star { font-style: normal; } (the * of Atlante Roman) */
+.index-hero__star {
+  display: inline-block;
+  width: 0.5em;
+  height: 0.5em;
+  margin-inline: 0.06em;
+  vertical-align: 0.2em;                    /* its top level with the capitals */
+  overflow: hidden;
+  color: transparent;
+  background-color: var(--c-muted);
+  -webkit-mask: url("/assets/images/astrerisk.svg") center / contain no-repeat;
+          mask: url("/assets/images/astrerisk.svg") center / contain no-repeat;
+}
 .index-view--editorial .index { margin-top: var(--space-m); }
 .index-view--editorial .index__list { border-top: 1px solid var(--c-line); }
 
@@ -428,7 +457,7 @@ html.name-fixed.vt-leave .page-home .index-hero__name { view-transition-name: no
 .project__title {
   font-family: var(--font-display);
   font-size: var(--fs-display);
-  font-weight: 400;                         /* Apfel Regular, the only weight. Before: 500 (Bricolage Medium) */
+  font-weight: var(--display-wght);         /* Archivo Medium. Before: 400 (Apfel Regular), 500 (Bricolage Medium) */
   font-style: normal;                       /* Fraunces test: italic */
   letter-spacing: 0;                        /* Fraunces test: -2px. Originally -0.05em */
   line-height: 1.1;
@@ -511,8 +540,10 @@ html.name-fixed.vt-leave .page-home .index-hero__name { view-transition-name: no
   height: var(--star-size);
   color: var(--c-muted);
   background-color: currentColor;
-  -webkit-mask: url("/assets/favicon/apple-touch-icon.png") center / contain no-repeat;
-          mask: url("/assets/favicon/apple-touch-icon.png") center / contain no-repeat;
+  /* the SVG asterisk, at the visual size of the previous one (78 % of the box).
+     Before: url("/assets/favicon/apple-touch-icon.png") center / contain */
+  -webkit-mask: url("/assets/images/astrerisk.svg") center / 78% auto no-repeat;
+          mask: url("/assets/images/astrerisk.svg") center / 78% auto no-repeat;
 }
 @media (prefers-reduced-motion: no-preference) {
   .star-mark { transition: transform 350ms cubic-bezier(0.33, 1, 0.68, 1); }

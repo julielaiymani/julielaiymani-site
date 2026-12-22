@@ -114,6 +114,7 @@ export default function (eleventyConfig) {
   eleventyConfig.addPassthroughCopy({ "src/assets/css": "assets/css" });
   eleventyConfig.addPassthroughCopy({ "src/assets/js": "assets/js" });
   eleventyConfig.addPassthroughCopy({ "src/assets/favicon": "assets/favicon" });
+  eleventyConfig.addPassthroughCopy("assets/images/astrerisk.svg"); // the asterisk (main.css, masks)
   eleventyConfig.addPassthroughCopy("assets/projects/*/web"); // web-ready videos + posters
   eleventyConfig.addPassthroughCopy("CNAME"); // custom domain for GitHub Pages
 
