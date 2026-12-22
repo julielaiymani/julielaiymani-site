@@ -7,20 +7,35 @@ roles:
   - Art Direction
   - Cover Design
 
+# 3 visuals only: the final cover (flat), the research sheet (sketches and
+# colouring steps), the final mockup. The same cover everywhere: Index preview,
+# project page, desktop and mobile. Files light enough (≤ 1920 px, ≤ 2.9 MB):
+# used as they are, the site makes WebP + JPEG sizes.
 cover:
-  file: bargz-cover.png
-  position: 50% 38%
-
+  file: bargz-cover.jpg
+  position: 50% 50%
 
 gallery:
   - layout: full
-    images: [bargz-photo1.jpg]   # Before: bargz-photo1.png (replaced by the .jpg)
-  - layout: pair
-    images: [bargz-photo2.png, bargz-photo3.png]
+    images: [bargz-photo1.png]   # research sheet
   - layout: full
-    images: [bargz-photo4.png]
-  - layout: full
-    images: [bargz-photo5.png]
+    images: [bargz-photo2.png]   # final mockup
+
+# Before (22/12):
+# cover:
+#   file: bargz-cover.png
+#   position: 50% 38%
+#
+#
+# gallery:
+#   - layout: full
+#     images: [bargz-photo1.jpg]   # Before: bargz-photo1.png (replaced by the .jpg)
+#   - layout: pair
+#     images: [bargz-photo2.png, bargz-photo3.png]
+#   - layout: full
+#     images: [bargz-photo4.png]
+#   - layout: full
+#     images: [bargz-photo5.png]
 ---
 Art direction and cover design for Bargz’s *Transition de Phases*.<br>
 A monochromatic blue staircase translates the idea of transition into a graphic composition.
