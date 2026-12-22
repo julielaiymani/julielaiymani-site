@@ -66,6 +66,8 @@ async function imageShortcode(src, alt = "", sizes = "100vw", options = {}) {
  * options  { fit: "cover" | "contain", position, class, fallback, autoplay, preload }
  *          fallback = true: the still image under the video takes over when the video
  *                     fails, or when motion is reduced (main.js, data-video-fallback)
+ *                     "poster": no image under it (gallery): the video stays on its
+ *                     poster image when motion is reduced
  *          autoplay / preload: default true / "auto" (Index preview: false / "none",
  *                     main.js starts it only when it is shown)
  *
@@ -102,7 +104,7 @@ function videoShortcode(src, label = "", options = {}) {
   // Proportions of the video (from its poster), so its frame has the right shape before it loads
   const size = jpegSize(src.replace(/\.mp4$/, ".jpg"));
   const ratio = size ? ` style="--ar: ${size.width} / ${size.height}"` : "";
-  return `<div class="media-video ${escapeAttr(className)}" data-video${fallback ? " data-video-fallback" : ""}${ratio}>
+  return `<div class="media-video ${escapeAttr(className)}" data-video${fallback ? ` data-video-fallback="${fallback === "poster" ? "poster" : "still"}"` : ""}${ratio}>
   <video class="media-video__el"${autoplay ? " autoplay" : ""} muted loop playsinline preload="${escapeAttr(preload)}" poster="${escapeAttr(poster)}" aria-label="${escapeAttr(label)}" style="${style}">
     <source src="${escapeAttr(url)}" type="video/mp4">
   </video>

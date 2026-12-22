@@ -67,8 +67,20 @@ function initVideos() {
     observer.unobserve(block);
   };
 
+  // "poster" (gallery videos, no image underneath): the video stays, stopped
+  // on its poster image, when motion is reduced; if it fails the poster stays.
+  const toPoster = (block) => {
+    const video = block.querySelector("video");
+    video.pause();
+    video.removeAttribute("autoplay");
+    video.preload = "none";
+    if (video.currentTime > 0) video.load();  // back to the poster
+  };
+
   blocks.forEach((block) => {
-    if (block.hasAttribute("data-video-fallback")) {
+    if (block.getAttribute("data-video-fallback") === "poster") {
+      if (reduced) { toPoster(block); return; }
+    } else if (block.hasAttribute("data-video-fallback")) {
       if (reduced) { toStill(block); return; }
       const video = block.querySelector("video");
       const source = video.querySelector("source");
