@@ -60,4 +60,5 @@ gallery:
 #   - layout: full
 #     images: [hadal-zone-photo4.png]
 ---
-Art direction for Hadal Zone, a mini festival bringing electronic music and rock together. Inspired by sonar and ocean depths, the visual identity extends across event posters and social media.
+Art direction for Hadal Zone, a mini festival bringing electronic music and rock together. Inspired by sonar and ocean depths, the visual identity extends across event posters and social media.<br>
+The poster’s colour palette also served as a reference for the event’s lighting design, extending the visual identity into the physical space.
