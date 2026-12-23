@@ -45,11 +45,18 @@
    frame (393 px) to the desktop frame (1728 px). */
 :root {
   /* Colours */
-  --c-bg: #0b0b0c;
-  --c-fg: #e7e7e7;
-  --c-muted: rgb(231 231 231 / 0.7);  /* ≈ 8:1 contrast on --c-bg */
-  --c-line: rgb(231 231 231 / 0.15);
-  --c-bright: #ffffff;
+  /* Harmonisation 23/12: every colour of the interface from two channels.
+     Contrast on the background: text 15:1, secondary 8:1, credits 5.3:1 (AA). */
+  --c-bg-rgb: 11 11 12;                     /* #0b0b0c */
+  --c-fg-rgb: 231 231 231;                  /* #e7e7e7 */
+  --c-bg: rgb(var(--c-bg-rgb));             /* background */
+  --c-fg: rgb(var(--c-fg-rgb));             /* main text */
+  --c-muted: rgb(var(--c-fg-rgb) / 0.7);    /* secondary text, ≈ 8:1 */
+  --c-credit: rgb(var(--c-fg-rgb) / 0.55);  /* credits, ≈ 5.3:1 */
+  --c-line: rgb(var(--c-fg-rgb) / 0.15);    /* lines, separators */
+  --c-bright: #ffffff;                      /* hover, active */
+  --c-veil: rgb(var(--c-bg-rgb) / var(--about-veil, 0.92));   /* About overlay (section 16) */
+  /* Cursor (#fff / #000, difference blend) and media backgrounds (#000) keep their own values. */
 
   /* Families */
   /* Before Apfel:
@@ -66,11 +73,20 @@
   --font-serif: var(--font-apfel);
 
   /* Type scale */
-  --fs-display: clamp(1.75rem, 1.55rem + 0.35vw, 2rem);      /* 28 → 32  project titles. Before: clamp(2rem, 1.6rem + 1.65vw, 3.375rem) (32 → 54) */
+  /* Harmonisation 23/12: one size for the texts (15), one for the frame (12),
+     the name apart (22 → 26), the Index list on phones (18). The hierarchy
+     comes from capitals, the shades of white and the spacing.
+     Before: --fs-display clamp(1.75rem, 1.55rem + 0.35vw, 2rem) (28 → 32),
+     --fs-body clamp(0.875rem, 0.85rem + 0.1vw, 0.9375rem) (14 → 15),
+     --fs-list clamp(0.875rem, 0.8rem + 0.2vw, 1rem) (14 → 16) */
+  --fs-text: 0.9375rem;                                        /* 15  every text but the name */
+  --fs-display: var(--fs-text);                                /* 15  project titles (capitals) */
+  --fs-name: clamp(1.375rem, 1.1rem + 0.45vw, 1.625rem);       /* 22 → 26  the name on the Index */
+  --fs-index-m: 1.125rem;                                      /* 18  Index titles, phones and tablets */
   --fs-index: min(clamp(1rem, 0.8rem + 0.8vw, 1.625rem), 4.5svh); /* 16 → 26  home index and gallery titles */
   --fs-more: clamp(1rem, 0.9rem + 0.4vw, 1.375rem);          /* 16 → 22  more projects */
   --fs-brand: clamp(1rem, 0.89rem + 0.35vw, 1.375rem);        /* 16 → 22  header name */
-  --fs-body: clamp(0.875rem, 0.85rem + 0.1vw, 0.9375rem);     /* 14 → 15  running text */
+  --fs-body: var(--fs-text);                                   /* 15  running text */
   --fs-small: 0.75rem;                                         /* 12       labels, footer (minimum) */
 
   /* Spacing */
@@ -80,10 +96,14 @@
      edges, the content (Index, project texts) one wide column in. */
   --edge: clamp(1rem, 0.75rem + 0.6vw, 1.5rem);               /* 16 → 24  nav and footer to the screen edges */
   --margin: clamp(1.5rem, 8.75vw, 13.5rem);                    /* ≈ 1/12 of the screen: 90 at 1024, 126 at 1440, 216 max  content sides (from 1024 px) */
-  --fs-list: clamp(0.875rem, 0.8rem + 0.2vw, 1rem);            /* 14 → 16  Index list and More projects titles */
-  --space-s: 1rem;
+  --fs-list: var(--fs-text);                                   /* 15  Index list (desktop) and More projects titles */
+  /* Spacing scale (23/12): 4 · 8 · 16 · 24 · 32 · 64 */
+  --space-2xs: 0.25rem;                                        /* 4   small adjustments */
+  --space-xs: 0.5rem;                                          /* 8   close elements (name → subtitle) */
+  --space-s: 1rem;                                             /* 16  usual (title → text, text → credits) */
+  --space-b: 1.5rem;                                           /* 24  between blocks (texts → first image) */
   --space-m: 2rem;                                             /* 32  between images */
-  --space-l: clamp(4rem, 3rem + 3vw, 7.5rem);                  /* 64 → 120 between sections */
+  --space-l: clamp(4rem, 3rem + 3vw, 7.5rem);                  /* 64 → 120 large breaths (fluid, kept) */
 
   /* Motion: three durations, two curves (see section 12) */
   --dur-micro: 180ms;
@@ -239,7 +259,7 @@ em { font-style: normal; }                 /* Before Apfel: italic */
   align-items: center;
   gap: 0.5em;
   min-height: var(--tap);
-  font-size: 0.75rem;                                        /* 12 px */
+  font-size: var(--fs-small);                                /* 12 px. Before: 0.75rem (same) */
   text-transform: uppercase;
   color: var(--c-muted);
 }
@@ -325,7 +345,7 @@ em { font-style: normal; }                 /* Before Apfel: italic */
 }
 .index__title {
   font-family: var(--font-display);
-  font-size: 1.125rem;                      /* 18 px (phones, tablets; desktop: --fs-list). Before: 1.875rem (30 px) */
+  font-size: var(--fs-index-m);             /* 18 px (phones, tablets; desktop: --fs-list). Before: 1.875rem (30 px) */
   font-weight: 400;                         /* Archivo Regular. Before: var(--display-wght) (500) */
   font-style: normal;                       /* Fraunces test: italic */
   letter-spacing: 0.02em;                   /* Before: 0 */
@@ -359,7 +379,7 @@ em { font-style: normal; }                 /* Before Apfel: italic */
 .index__roles {
   display: block;
   padding-top: 0.75rem;
-  font-size: 0.9375rem;                     /* 15 px, Bricolage test. Before: var(--fs-small) (12) */
+  font-size: var(--fs-text);                /* 15 px. Before: 0.9375rem (same) */
   text-transform: capitalize;   /* Before: uppercase. Each word starts with a capital, the rest as written (BPM stays) */
   color: var(--c-muted);
   opacity: 0;
@@ -430,7 +450,7 @@ html.name-fixed.vt-leave .page-home .index-hero__name { view-transition-name: no
   font-family: var(--font-name);            /* Archivo Semi Expanded Regular. Before: "atlante-variable" italic (Adobe Fonts kit) */
   font-style: normal;
   font-weight: 400;
-  font-size: clamp(1.375rem, 1.1rem + 0.45vw, 1.625rem);   /* 22 → 26 px. Before: clamp(2.75rem, 1.1rem + 5.4vw, 6.25rem) (44 → 100) */
+  font-size: var(--fs-name);               /* 22 → 26 px. Before: clamp(2.75rem, 1.1rem + 5.4vw, 6.25rem) (44 → 100) */
   line-height: 0.92;
   letter-spacing: -0.02em;
   color: var(--c-fg);
@@ -439,11 +459,11 @@ html.name-fixed.vt-leave .page-home .index-hero__name { view-transition-name: no
 }
 .index-hero__stage { position: relative; }
 .index-hero__title {
-  margin-top: clamp(0.6rem, 0.4rem + 0.6vw, 1.1rem);
+  margin-top: var(--space-xs);              /* 8 px under the name. Before: clamp(0.6rem, 0.4rem + 0.6vw, 1.1rem) (≈ 13 → 18) */
   font-family: var(--font-apfel);           /* Apfel Grotezk Regular. Before: "atlante-variable" italic */
   font-style: normal;
   font-weight: 400;
-  font-size: 0.875rem;                                      /* 14 px. Before: clamp(1.125rem, 0.95rem + 0.55vw, 1.5rem) (18 → 24) */
+  font-size: var(--fs-text);                                /* 15 px. Before: 0.875rem (14), clamp(1.125rem, 0.95rem + 0.55vw, 1.5rem) */
   line-height: 1.2;
   letter-spacing: 0;
   color: var(--c-muted);                    /* discreet */
@@ -483,17 +503,19 @@ html.name-fixed.vt-leave .page-home .index-hero__name { view-transition-name: no
   line-height: 1.1;
   text-transform: uppercase;    /* Before: capitalize */
 }
+.project__description { color: var(--c-muted); }   /* secondary white, 70 % (23/12). Before: --c-fg */
+.project__head .meta-list { color: var(--c-muted); } /* Client / Roles, same. Before: --c-fg */
 .project__description p { max-width: 42rem; }
 .project__description p + p { margin-top: 1em; }
 /* Credits under the description: 20 px below it, aligned with it, a little
    smaller (13 px vs 14–15), secondary grey (--c-muted ≈ 8:1 on the background) */
 .project__credits {
   list-style: none;
-  margin: 1.25rem 0 0;
+  margin: var(--space-s) 0 0;               /* 16 px. Before: 1.25rem (20) */
   padding: 0;
   max-width: 42rem;
-  font-size: 0.8125rem;
-  color: var(--c-muted);
+  font-size: var(--fs-text);                /* 15 px. Before: 0.8125rem (13) */
+  color: var(--c-credit);                   /* 55 %. Before: --c-muted (70 %) */
 }
 
 /* Label / value rows separated by thin lines (project meta and About) */
@@ -516,7 +538,7 @@ html.name-fixed.vt-leave .page-home .index-hero__name { view-transition-name: no
 .more__label {
   padding-top: var(--space-m);
   /* Before: border-top: 1px solid var(--c-line); (line removed, the label keeps its place) */
-  font-size: 0.9375rem;                     /* 15 px. Before: 1rem */
+  font-size: var(--fs-text);                /* 15 px. Before: 0.9375rem (same), 1rem */
   font-weight: 400;
   letter-spacing: 0;  /* Before tracking test: 0.12em */
   text-transform: uppercase;
@@ -1484,7 +1506,7 @@ html.page-fade main { animation: fade-in 450ms cubic-bezier(0.22, 1, 0.36, 1) ba
      only scrolls itself when its content is taller than the screen (phones,
      zoom); otherwise the wheel / swipe goes through to the page. */
   overflow-y: auto;
-  background: rgb(11 11 12 / var(--about-veil));
+  background: var(--c-veil);                /* Before: rgb(11 11 12 / var(--about-veil)) (same colour) */
   opacity: 0;
   visibility: hidden;
   transition: opacity var(--about-fade) var(--ease-in-out), visibility 0s linear var(--about-fade);
@@ -1800,36 +1822,40 @@ html.project-columns .page-project .strip .more { width: min(100%, 28rem); }
    the height that is left, so the images get a little shorter instead of
    reaching the footer. Phones: +12 px above the stacked images.
    Before: .project__head padding-bottom var(--space-m); .strip-progress margin-top var(--space-s) */
-.page-project .project__head { padding-bottom: calc(var(--space-m) + 1.25rem); }
-.page-project .strip-progress { margin-top: calc(var(--space-s) + 0.5rem); }
+.page-project .project__head { padding-bottom: calc(var(--space-b) + var(--space-s)); }   /* 40 px (23/12, +16). Before: var(--space-b) (24), calc(var(--space-m) + 1.25rem) (52) */
+/* Short desktop windows (≤ 760 px high): +8 only (32 px), the images keep their height */
+@media (min-width: 768px) and (max-height: 760px) {
+  .page-project .project__head { padding-bottom: var(--space-m); }
+}
+.page-project .strip-progress { margin-top: var(--space-b); }         /* 24 px. Before: calc(var(--space-s) + 0.5rem) (same) */
 /* Short desktop windows: half the extra space, so the line and its arrows
    never reach the footer when the images are already at their minimum height */
-@media (min-width: 768px) and (max-height: 760px) {
-  .page-project .project__head { padding-bottom: calc(var(--space-m) + 0.625rem); }
-  .page-project .strip-progress { margin-top: calc(var(--space-s) + 0.25rem); }
-}
+/* (Short windows: no special case any more, the texts → images space is 24 px
+   everywhere. Before: @media (min-width: 768px) and (max-height: 760px)
+   { head padding-bottom calc(var(--space-m) + 0.625rem); strip-progress margin-top calc(var(--space-s) + 0.25rem) }) */
 /* Phones (23/12): description (credits included) → Client / Roles ≈ 22 px,
    end of Roles → first image ≈ 24 px (12 to the last line, 12 after it).
    Before: 16 px, and 93 px (row padding 24 + margin 24 + head 44) */
 @media (max-width: 767.98px) {
-  .page-project .project__head { padding-bottom: 0.75rem; }   /* Before (23/12, earlier): calc(var(--space-m) + 0.75rem) */
-  .page-project .project__head .meta-list { margin-top: 0.375rem; }
+  .page-project .project__head { padding-bottom: 1.75rem; }    /* Roles → first image ≈ 41 px (+16). Before: 0.75rem (≈ 25), calc(var(--space-m) + 0.75rem) */
+  .page-project .project__head .meta-list { margin-top: 1.375rem; }   /* description → Client / Roles ≈ 38 px (+16). Before: 0.375rem (22) */
   .page-project .project__head .meta-list__row:last-child { padding-bottom: 0.75rem; margin-bottom: 0; }
 }
 
-/* Project pages (23/12): the texts and the start of the images on the same
-   side margins as the nav and the footer, on every screen: --edge (16 → 24 px).
-   Before: --pad (24 → 32) below 1024 px, --margin (≈ 1/12 of the screen) above. */
-.page-project main .container {
-  width: auto;
-  margin-inline: 0;
-  padding-inline: var(--edge);
-}
-.page-project .strip__track { --inset: var(--edge); }
-.page-project .strip { scroll-padding-inline: var(--edge); }
-.page-project .strip .more {
-  --cw: calc(100cqw - 2 * var(--edge));     /* More projects: still as wide as Client / Roles */
-  --inner: calc(100cqw - 2 * var(--edge));
+/* Project pages below 1024 px (23/12): the texts and the start of the images
+   on the same side margins as the nav and the footer: --edge (16 → 24 px).
+   Before: --pad (24 → 32). Desktop (≥ 1024 px) keeps its inner margins
+   (--margin, ≈ 1/12 of the screen: "main .container", strip --inset, More --inner),
+   restored 23/12 after a test where they were --edge on every screen too. */
+@media (max-width: 1023.98px) {
+  .page-project main .container {
+    width: auto;
+    margin-inline: 0;
+    padding-inline: var(--edge);
+  }
+  .page-project .strip__track { --inset: var(--edge); }
+  .page-project .strip { scroll-padding-inline: var(--edge); }
+  .page-project .strip .more { --cw: calc(100cqw - 2 * var(--edge)); }   /* More projects: as wide as Client / Roles */
 }
 
 /* Index on phones and tablets (23/12): the name and its subtitle in the top
@@ -1841,7 +1867,7 @@ html.project-columns .page-project .strip .more { width: min(100%, 28rem); }
 @media (max-width: 1023.98px) {
   .page-home {
     --home-name-top: calc(env(safe-area-inset-top, 0px) + (var(--header-h) - 0.75rem) / 2 - 0.125rem);
-    --home-top: calc(var(--home-name-top) + 1.375rem * 0.92 + 0.5rem + 0.875rem * 1.2 + clamp(1.5rem, 4vw, 2.5rem));
+    --home-top: calc(var(--home-name-top) + 1.375rem * 0.92 + var(--space-xs) + var(--fs-text) * 1.2 + clamp(1.5rem, 4vw, 2.5rem));
   }
   .page-home .index-hero__head {
     position: fixed;
@@ -1851,7 +1877,7 @@ html.project-columns .page-project .strip .more { width: min(100%, 28rem); }
     margin: 0;
   }
   .page-home .index-hero__name { font-size: 1.375rem; }   /* 22 px, the size of the header row */
-  .page-home .index-hero__title { margin-top: 0.5rem; }
+  .page-home .index-hero__title { margin-top: var(--space-xs); }
   .page-home .scroller { margin-top: var(--home-top); padding-top: 0; }
   .page-home main .index-view { padding-top: 0; }          /* over section 18 */
   .page-home main .index-view--editorial .index { margin-top: 0; }
