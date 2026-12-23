@@ -32,6 +32,59 @@ function initReveal() {
   items.forEach((el) => observer.observe(el));
 }
 
+/* 1b. Project gallery fade ------------------------------------------------
+   Each image of a project's strip fades in once (opacity only, main.css),
+   when it enters the visible area: the strip itself when it scrolls
+   sideways (desktop), the page (#scroller) when it is stacked (phones).
+   The images visible at load come in together (300 ms, .is-first), the
+   next ones one by one (350 ms). Against blank frames in a fast scroll:
+   the fade starts a little before the image reaches the edge (LEAD), and an
+   image already well inside the view when it is first seen shows at once. */
+function initGalleryFade() {
+  const strip = document.querySelector(".page-project .strip");
+  if (!strip) return;
+  const items = strip.querySelectorAll("[data-reveal]");
+  const show = (el, how) => {
+    if (how) el.classList.add(how);
+    el.classList.add("is-shown");
+  };
+  // Reduce motion, ?motion=off or no observer: everything is simply there
+  if (!motionAllowed() || !("IntersectionObserver" in window)) {
+    items.forEach((el) => show(el, "is-instant"));
+    return;
+  }
+  const arrived = document.documentElement.classList.contains("vt-arrival");
+  const sideways = strip.scrollWidth > strip.clientWidth + 1;
+  const LEAD = "80px";
+  const root = sideways ? strip : document.getElementById("scroller");
+  let first = true;
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      const el = entry.target;
+      if (first) {
+        if (entry.isIntersecting) {
+          // Visible at load: together, 300 ms (already in place after a page transition)
+          show(el, arrived ? "is-instant" : "is-first");
+          observer.unobserve(el);
+        } else if (arrived) {
+          el.classList.add("is-pending");
+        }
+        return;
+      }
+      if (!entry.isIntersecting) return;
+      // Seen late (fast scroll): already well inside, it shows at once
+      show(el, entry.intersectionRatio > 0.5 ? "is-instant" : null);
+      observer.unobserve(el);
+    });
+    first = false;
+  }, {
+    root: root || null,
+    rootMargin: sideways ? `0px ${LEAD} 0px ${LEAD}` : `${LEAD} 0px ${LEAD} 0px`,
+    threshold: [0, 0.5],
+  });
+  items.forEach((el) => observer.observe(el));
+}
+
 /* 2. Videos -----------------------------------------------------------------
    Always playing: muted, looping, with the browser's own autoplay (autoplay +
    muted + playsinline in the HTML). This script only pauses a video while it is
@@ -40,7 +93,23 @@ function initVideos() {
   const blocks = document.querySelectorAll("[data-video]");
   if (!blocks.length) return;
 
+  // A video with data-video-start (seconds): its first play begins there,
+  // then it loops normally from 0. The jump is made as soon as the duration is
+  // known, before any frame is drawn, so the first image never flashes.
+  const startAt = (video) => {
+    const start = parseFloat(video.dataset.videoStart);
+    if (!(start > 0) || video.dataset.started) return;
+    const jump = () => {
+      if (video.dataset.started) return;
+      video.dataset.started = "1";
+      if (video.currentTime < start && start < video.duration) video.currentTime = start;
+    };
+    if (video.readyState >= 1) jump();
+    else video.addEventListener("loadedmetadata", jump, { once: true });
+  };
+
   const play = (video) => {
+    startAt(video);
     video.muted = true;                       // Safari needs the property, not only the attribute
     const attempt = video.play();
     if (attempt) attempt.catch(() => {});     // refused (e.g. Low Power Mode): the poster stays
@@ -774,6 +843,7 @@ function initAboutOverlay(scrollStrip) {
 }
 
 initReveal();
+initGalleryFade();
 initVideos();
 initScramble();
 initIndexPreview();

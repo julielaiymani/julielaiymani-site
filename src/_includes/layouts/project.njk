@@ -50,7 +50,7 @@ bodyClass: page-project
         {% asyncEach file in row.images %}
         <figure class="gallery__item strip__item" data-reveal data-strip-item>
           {% if file | isVideo %}
-            {% video file | projectAsset(slug), file | baseName, { fallback: videoFallback } %}
+            {% video file | projectAsset(slug), file | baseName, { fallback: videoFallback, start: row.start } %}
           {% else %}
             {% image file | projectAsset(slug), file | baseName, "(min-width: 768px) min(75vw, 1400px), 85vw" %}
           {% endif %}

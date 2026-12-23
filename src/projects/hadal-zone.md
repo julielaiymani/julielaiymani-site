@@ -61,6 +61,7 @@ gallery:
     images: [hadal-zone-photo2.png]
   - layout: full
     images: [web/hadal-zone-video-stories.mp4]   # hadal-zone-photo3-video.mp4
+    start: 1.5   # first play from 1.5 s, then loops from 0 (poster: …-start.jpg)
   - layout: full
     images: [hadal-zone-photo4.png]
   - layout: full

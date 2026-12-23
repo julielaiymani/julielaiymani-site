@@ -1025,34 +1025,66 @@ main { flex: 1 0 auto; }
     from { opacity: 0; transform: translateY(0.75rem); }
   }
 
-  /* Images: revealed by a mask opening upwards when they enter the screen.
+  /* Project gallery (23/12): one opacity fade, 0 → 100 % in 350 ms, on the
+     whole strip at once, when the page loads. No mask, no zoom, no delay
+     between images; position, size and horizontal scroll unchanged.
+     It does not wait for the images: one that loads later simply shows up
+     inside the strip. Arriving through a page transition (vt-arrival), the
+     page already comes in: no extra fade. Reduce motion: no fade (this
+     block is in the no-preference media query). */
+  /* Before (23/12, 20h10): one fade on the whole strip.
+  .js:not(.vt-arrival) .page-project .strip {
+    animation: fade-in 350ms var(--ease-out) backwards;
+  }
+  */
+
+  /* Project gallery (23/12, 20h15): each image fades in once, opacity only,
+     when it enters the visible area (horizontal strip on desktop, vertical
+     page on phones). The images visible at load fade in together, 300 ms;
+     the next ones 350 ms. main.js (initGalleryFade) adds .is-shown.
+     Hidden from the first paint on a plain load (no flash before the script);
+     after a page transition (vt-arrival) the visible images are already in
+     place, only the off-screen ones get .is-pending from the script.
+     Reduce motion: this block does not apply (no-preference media query),
+     every image is simply there. */
+  .js:not(.vt-arrival):not(.motion-off) .page-project .strip [data-reveal]:not(.is-shown),
+  .js .page-project .strip [data-reveal].is-pending:not(.is-shown) { opacity: 0; }
+  .js .page-project .strip [data-reveal].is-shown { transition: opacity 350ms var(--ease-out); }
+  .js .page-project .strip [data-reveal].is-shown.is-first { transition-duration: 300ms; }
+  .js .page-project .strip [data-reveal].is-instant { transition: none; }
+
+  /* Project text, arriving through a page transition (unchanged) */
+  .js.vt-arrival .project__head { animation: enter 600ms var(--ease-out) 380ms both; }
+  .js.vt-arrival [data-reveal-text] { opacity: 1; transform: none; transition: none; }
+
+  /* Before (23/12, 20h05): each image revealed in turn, mask + zoom.
+  (* Images: revealed by a mask opening upwards when they enter the screen.
      The mask sits on the children, not on the observed frame itself:
-     a fully clipped element never counts as visible for IntersectionObserver. */
+     a fully clipped element never counts as visible for IntersectionObserver. *)
   .js [data-reveal] > * {
     clip-path: inset(100% 0 0 0);
     transition: clip-path var(--dur-major) var(--ease-out);
   }
   .js [data-reveal].is-in > * { clip-path: inset(0 0 0 0); }
-  /* Arriving through a page transition: the shared image is already in place */
+  (* Arriving through a page transition: the shared image is already in place *)
   .js.vt-arrival [data-reveal] > * { clip-path: none; transition: none; }
-  /* The first image of a project (cover): whole from the start, no mask, no
+  (* The first image of a project (cover): whole from the start, no mask, no
      zoom, on every arrival (link, reload, Back). The page transition and the
-     other images' reveal are unchanged. */
+     other images' reveal are unchanged. *)
   .js .project__hero[data-reveal] > * { clip-path: none; transition: none; }
   .js .project__hero[data-reveal] picture img { transform: none; transition: none; }
   .js.vt-arrival [data-reveal] picture img { transform: none; transition: none; }
-  .js.vt-arrival .project__head { animation: enter 600ms var(--ease-out) 380ms both; }
-  .js.vt-arrival [data-reveal-text] { opacity: 1; transform: none; transition: none; }
 
-  /* Inside the frame, the image settles from a slight zoom */
+  (* Inside the frame, the image settles from a slight zoom *)
   .js [data-reveal] picture img {
     transform: scale(1.06);
     transition: transform 1200ms var(--ease-out);
   }
   .js [data-reveal].is-in picture img { transform: scale(1); }
-  /* About open: the images scrolling underneath appear without the zoom */
+  (* About open: the images scrolling underneath appear without the zoom *)
   .js.about-open [data-reveal] picture img { transform: none; transition: none; }
 
+  */
   /* Project text: fades in */
   .js [data-reveal-text] {
     opacity: 0;

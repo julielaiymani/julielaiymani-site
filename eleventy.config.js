@@ -94,18 +94,23 @@ function jpegSize(file) {
 }
 
 function videoShortcode(src, label = "", options = {}) {
-  const { fit = "cover", position = "", class: className = "", fallback = false, autoplay = true, preload = "auto" } = options;
+  const { fit = "cover", position = "", class: className = "", fallback = false, autoplay = true, preload = "auto", start = 0 } = options;
+  // start (seconds, e.g. 1.5): the first play begins there, later loops start at 0.
+  // Started by main.js (no autoplay attribute, which would show the first frame),
+  // with <name>-start.jpg as poster (the frame at `start`) when that file exists.
+  const startAt = Number(start) > 0 ? Number(start) : 0;
   if (!fs.existsSync(src)) {
     return `<div class="img-missing" role="img" aria-label="${escapeAttr(label)}"><span>${escapeAttr(path.basename(src))}</span></div>`;
   }
   const url = "/" + src;
-  const poster = url.replace(/\.mp4$/, ".jpg");
+  const startPoster = src.replace(/\.mp4$/, "-start.jpg");
+  const poster = startAt && fs.existsSync(startPoster) ? "/" + startPoster : url.replace(/\.mp4$/, ".jpg");
   const style = `object-fit: ${fit};${position ? ` object-position: ${position};` : ""}`;
   // Proportions of the video (from its poster), so its frame has the right shape before it loads
   const size = jpegSize(src.replace(/\.mp4$/, ".jpg"));
   const ratio = size ? ` style="--ar: ${size.width} / ${size.height}"` : "";
   return `<div class="media-video ${escapeAttr(className)}" data-video${fallback ? ` data-video-fallback="${fallback === "poster" ? "poster" : "still"}"` : ""}${ratio}>
-  <video class="media-video__el"${autoplay ? " autoplay" : ""} muted loop playsinline preload="${escapeAttr(preload)}" poster="${escapeAttr(poster)}" aria-label="${escapeAttr(label)}" style="${style}">
+  <video class="media-video__el"${autoplay && !startAt ? " autoplay" : ""}${startAt ? ` data-video-start="${startAt}"` : ""} muted loop playsinline preload="${escapeAttr(preload)}" poster="${escapeAttr(poster)}" aria-label="${escapeAttr(label)}" style="${style}">
     <source src="${escapeAttr(url)}" type="video/mp4">
   </video>
 </div>`;
