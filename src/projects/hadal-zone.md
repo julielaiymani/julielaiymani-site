@@ -26,26 +26,45 @@ cover:
 # Gallery: the photos in their numbered order, after the cover.
 # Heavy files have a web copy in optimized/ (2400 px max, JPEG 95);
 # the others are used as they are. Originals kept untouched in the folder.
+# Before (23/12, 19h45):
+# gallery:
+#   - layout: full
+#     images: [hadal-zone-photo1.jpg]
+#   - layout: full
+#     images: [hadal-zone-photo2.png]
+#   # 23/12: new photo3 (.jpg) + new photos 4, 5, 6 from Julie.
+#   # Before: [hadal-zone-photo3.png], [hadal-zone-photo4.png], photo5 removed (optimized/hadal-zone-photo5.jpg)
+#   - layout: full
+#     images: [hadal-zone-photo3.jpg]
+#   - layout: full
+#     images: [hadal-zone-photo4.jpg]
+#   - layout: full
+#     images: [hadal-zone-photo5.jpg]
+#   - layout: full
+#     images: [hadal-zone-photo6.png]
+#   # photo7 removed from the gallery (23/12 15h10, Julie); file kept
+#   # - layout: full
+#   #   images: [hadal-zone-photo7.png]
+#   - layout: full
+#     images: [hadal-zone-photo8.jpg]   # added 23/12, 14h40
+
+# Gallery (23/12, 19h45), files renamed by Julie: photo1, photo2, the teasing
+# stories as one video (photo3), photo4, photo5.
+# Video: web copy in web/ (H.264 1080 × 1920, no sound, 3.9 MB instead of 22.8 MB;
+# .jpg poster = first frame). Original kept: hadal-zone-photo3-video.mp4.
+# It plays muted, in a loop, inline, only while visible (main.js).
+videoFallback: poster
 gallery:
   - layout: full
     images: [hadal-zone-photo1.jpg]
   - layout: full
     images: [hadal-zone-photo2.png]
-  # 23/12: new photo3 (.jpg) + new photos 4, 5, 6 from Julie.
-  # Before: [hadal-zone-photo3.png], [hadal-zone-photo4.png], photo5 removed (optimized/hadal-zone-photo5.jpg)
   - layout: full
-    images: [hadal-zone-photo3.jpg]
+    images: [web/hadal-zone-video-stories.mp4]   # hadal-zone-photo3-video.mp4
   - layout: full
-    images: [hadal-zone-photo4.jpg]
+    images: [hadal-zone-photo4.png]
   - layout: full
     images: [hadal-zone-photo5.jpg]
-  - layout: full
-    images: [hadal-zone-photo6.png]
-  # photo7 removed from the gallery (23/12 15h10, Julie); file kept
-  # - layout: full
-  #   images: [hadal-zone-photo7.png]
-  - layout: full
-    images: [hadal-zone-photo8.jpg]   # added 23/12, 14h40
 
 # Before (22/12):
 # cover:
