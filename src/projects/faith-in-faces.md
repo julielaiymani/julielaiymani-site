@@ -7,10 +7,10 @@ title: Faith in Faces
 order: 1                      # position on the Home and in the index
 clientLabel: Client           # "Client" or "Project"
 client: Faith in Faces
-roles:
-  - Visual Art Direction   # Before: Art Direction
+roles:   # 23/12 14h. Before: Visual Art Direction   # Before: Art Direction, Cover Design, Logo Design, Merchandise Design, Live Photography
+  - Art Direction
+  - Visual Identity
   - Cover Design
-  - Logo Design
   - Merchandise Design
   - Live Photography
 
@@ -63,11 +63,11 @@ coverVideo:
 # that same artwork, the two were side by side. Before: photo1, photo2, photo3.
 gallery:
   - layout: full
+    images: [optimized/faith-in-faces-photo1.jpg]   # 23/12: numbered order 1, 2, 3. Before: 2, 3, 1
+  - layout: full
     images: [optimized/faith-in-faces-photo2.jpg]
   - layout: full
     images: [optimized/faith-in-faces-photo3.jpg]
-  - layout: full
-    images: [optimized/faith-in-faces-photo1.jpg]
   - layout: full
     images: [optimized/faith-in-faces-photo4.jpg]
   - layout: full
@@ -87,4 +87,8 @@ gallery:
   - layout: full
     images: [optimized/faith-in-faces-photo12.jpg]
 ---
-Art direction and visual identity for metal band Faith in Faces, spanning the cover artwork for *Drowning Into You*, *Guiding Light* and *The Sound of the Herd*, as well as the band’s logo and T-shirt designs.
+{# Before (23/12): Art direction and visual identity for metal band Faith in Faces, spanning the cover artwork for *Drowning Into You*, *Guiding Light* and *The Sound of the Herd*, as well as the band’s logo and T-shirt designs. #}
+Art direction and visual identity for metal band Faith in Faces, spanning cover artwork and T-shirt designs.
+
+Released in sequence, the three covers tell a story inspired by the album’s theme of crowd dynamics.<br>
+A yellow halftone partially reveals the crowd before the final cover reveals the train approaching them.

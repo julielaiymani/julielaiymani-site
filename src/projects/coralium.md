@@ -3,16 +3,15 @@ title: Coralium
 order: 5
 clientLabel: Project
 client: Master’s Graduation Project
-roles:   # 23/12. Before: Art Direction, Graphic Design, Motion Design
-  - Creative Direction
-  - Graphic Design
-  - Exhibition Design
-  - Motion Design
+roles:   # 23/12 14h (no Motion Design: not hers). Before: Creative Direction, Graphic Design, Exhibition Design, Motion Design, Creative Strategy
+  - Art Direction
   - Creative Strategy
+  - Visual Identity
+  - Exhibition Design
 
 # Credits, one per line under the description (project.njk, .project__credits)
 credits:
-  - "Graduation project in collaboration with Salomé Thorel, Louisa Hidalgo Barquero and Valentin Horn-Vogenstahl"
+  - "In collaboration with Salomé Thorel, Louisa Hidalgo Barquero and Valentin Horn-Vogenstahl"   # 23/12 14h. Before: "Graduation project in collaboration with …"
   - "Coral imagery — Coral Morphologic"
   # Before (23/12): "In collaboration with Salomé Thorel, Louisa Hidalgo Barquero and Valentin Horn-Vogenstahl"
   # Before: "Fictional project produced in collaboration with …"
@@ -82,6 +81,7 @@ gallery:
 #     images: [coralium-photo8.png]
 ---
 {# Before (23/12): Coralium is an exhibition about corals, designed to raise awareness of coral ecosystems among people who live far from the ocean. Developed as a collaborative graduation project, it brings together graphic design and motion to create a cohesive digital experience. #}
-Coralium is a fictional exhibition exploring coral ecosystems, designed to raise awareness among audiences living far from the ocean. Developed as a collaborative graduation project, it encompasses the entire exhibition concept, from venue and artist selection to the visitor journey.
+{# Before (23/12, 13h45): Coralium is a fictional exhibition exploring coral ecosystems, designed to raise awareness among audiences living far from the ocean. Developed as a collaborative graduation project, it encompasses the entire exhibition concept, from venue and artist selection to the visitor journey. / The visual identity extends across digital, print and spatial design, including a website, a mobile app, an immersive educational film, an exhibition guide, maps, badges, tickets, business cards and signage. Augmented reality posters bring the corals to life when scanned with a smartphone, revealing animated visuals and exhibition information. #}
+Coralium is a fictional exhibition designed to raise awareness of coral ecosystems among audiences living far from the ocean. The project encompasses the exhibition concept, venue and artist selection, visitor journey and visual identity across print and digital media.
 
-The visual identity extends across digital, print and spatial design, including a website, a mobile app, an immersive educational film, an exhibition guide, maps, badges, tickets, business cards and signage. Augmented reality posters bring the corals to life when scanned with a smartphone, revealing animated visuals and exhibition information.
+Augmented reality posters bring corals to life when scanned with a smartphone, revealing exhibition information.
