@@ -43,4 +43,5 @@ gallery:
   - layout: full
     images: [optimized/koolsa-photo6.jpg]
 ---
-A custom wordmark for Koolsa, drawing on the visual language of drum and bass.
+{# Before (23/12, 16h40): A custom wordmark for Koolsa, drawing on the visual language of drum and bass. #}
+A custom wordmark for drum and bass artist Koolsa, built from angular, interlocking letterforms.

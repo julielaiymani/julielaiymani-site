@@ -113,7 +113,10 @@ gallery:   # 23/12 15h50: new CD recto (photo4) and verso (photo5) with a textur
     images: [optimized/faith-in-faces-photo11.jpg]
 ---
 {# Before (23/12): Art direction and visual identity for metal band Faith in Faces, spanning the cover artwork for *Drowning Into You*, *Guiding Light* and *The Sound of the Herd*, as well as the band’s logo and T-shirt designs. #}
-Art direction and visual identity for metal band Faith in Faces, spanning cover artwork and T-shirt designs.
+{# Before (23/12, 14h10): Art direction and visual identity for metal band Faith in Faces, spanning cover artwork and T-shirt designs. / Released in sequence, the three covers tell a story inspired by the album’s theme of crowd dynamics. A yellow halftone partially reveals the crowd before the final cover reveals the train approaching them. #}
+{# Before (23/12, 16h40): Art direction and visual identity for metal band Faith in Faces, spanning cover artwork and T-shirt designs. / Released in sequence, the covers for the singles Drowning Into You and Guiding Light, followed by the EP The Sound of the Herd, tell a story inspired by the EP’s theme of crowd dynamics. A yellow halftone partially reveals the crowd before the final cover brings the train and the crowd into focus. / The CD sleeve extends the narrative. The front shows the train and the crowd, while the back returns to the empty tracks, overlaid with the same yellow halftone and the EP’s track listing and credits. #}
+Art direction and visual identity for nu metal band Faith in Faces, including cover artwork and T-shirt graphics.
 
-Released in sequence, the three covers tell a story inspired by the album’s theme of crowd dynamics.<br>
-A yellow halftone partially reveals the crowd before the final cover reveals the train approaching them.
+Released in sequence, the covers for the singles Drowning Into You and Guiding Light, followed by the EP The Sound of the Herd, tell a story inspired by the EP’s theme of crowd dynamics. A yellow halftone partially reveals the crowd before the final cover brings the train and the crowd into focus.
+
+The CD sleeve extends the narrative. The front shows the train and the crowd, while the back features the empty tracks as a backdrop.

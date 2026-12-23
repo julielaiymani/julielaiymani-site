@@ -44,5 +44,7 @@ gallery:
 #   - layout: full
 #     images: [bargz-photo5.png]
 ---
-Art direction and cover design for Bargz’s *Transition de Phases*.<br>
-A monochromatic blue staircase translates the idea of transition into a graphic composition.
+{# Before (23/12, 16h40): Art direction and cover design for Bargz’s *Transition de Phases*. A monochromatic blue staircase translates the idea of transition into a graphic composition. #}
+Art direction, cover design and illustration for Bargz’s album Transition de Phases.
+
+A monochromatic blue staircase evokes the passage from one phase to the next.
