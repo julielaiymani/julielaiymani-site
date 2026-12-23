@@ -24,7 +24,9 @@ gallery:
   - layout: full
     images: [bargz-photo1.png]   # research sheet
   - layout: full
-    images: [bargz-photo2.png]   # final mockup
+    images: [bargz-photo2.jpg]   # final mockup (23/12: new .jpg file. Before: bargz-photo2.png)
+  - layout: full
+    images: [bargz-photo3.png]   # CD mockup, front and back (added 23/12)
 
 # Before (22/12):
 # cover:
