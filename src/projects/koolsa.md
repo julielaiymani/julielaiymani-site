@@ -44,4 +44,8 @@ gallery:
     images: [optimized/koolsa-photo6.jpg]
 ---
 {# Before (23/12, 16h40): A custom wordmark for Koolsa, drawing on the visual language of drum and bass. #}
-A custom wordmark for drum and bass artist Koolsa, built from angular, interlocking letterforms.
+{# Before (23/12, 20h51): A custom wordmark for drum and bass artist Koolsa, built from angular, interlocking letterforms. #}
+{# Before (23/12, 20h54): A custom wordmark for drum and bass artist Koolsa. Inspired by the genre’s rhythms, the angular letterforms align and connect with the lines at the base of Haciendae’s illustration to form a single, unified graphic composition. #}
+A custom wordmark for drum and bass artist Koolsa, with angular letterforms inspired by the genre’s rhythms.
+
+The lower lines of Haciendae’s illustration were aligned with the lettering, so that drawing and type read as a single piece.

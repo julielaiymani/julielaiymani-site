@@ -1038,7 +1038,8 @@ main { flex: 1 0 auto; }
   }
   */
 
-  /* Project gallery (23/12, 20h15): each image fades in once, opacity only,
+  /* Before (23/12, 20h15): image by image fade, superseded by 12b (20h20).
+  (* Project gallery (23/12, 20h15): each image fades in once, opacity only,
      when it enters the visible area (horizontal strip on desktop, vertical
      page on phones). The images visible at load fade in together, 300 ms;
      the next ones 350 ms. main.js (initGalleryFade) adds .is-shown.
@@ -1046,12 +1047,14 @@ main { flex: 1 0 auto; }
      after a page transition (vt-arrival) the visible images are already in
      place, only the off-screen ones get .is-pending from the script.
      Reduce motion: this block does not apply (no-preference media query),
-     every image is simply there. */
+     every image is simply there. *)
   .js:not(.vt-arrival):not(.motion-off) .page-project .strip [data-reveal]:not(.is-shown),
   .js .page-project .strip [data-reveal].is-pending:not(.is-shown) { opacity: 0; }
   .js .page-project .strip [data-reveal].is-shown { transition: opacity 350ms var(--ease-out); }
   .js .page-project .strip [data-reveal].is-shown.is-first { transition-duration: 300ms; }
   .js .page-project .strip [data-reveal].is-instant { transition: none; }
+
+  */
 
   /* Project text, arriving through a page transition (unchanged) */
   .js.vt-arrival .project__head { animation: enter 600ms var(--ease-out) 380ms both; }
@@ -1149,6 +1152,48 @@ main { flex: 1 0 auto; }
    content instead (html.page-fade, set in base.njk). Header and footer still. */
 html.page-fade main { animation: fade-in 450ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
 @keyframes fade-in { from { opacity: 0; } }
+
+/* 12b. Project page arrival, in two steps (23/12, 20h20) --------------------
+   Same on every arrival: from the Index, from More projects, on reload.
+   1. Title, description, credits and Client/Roles fade in together, 300 ms.
+   2. As soon as they are in, the images already in view fade in one by one
+      (450 ms each, 150 ms apart); the next ones fade in (450 ms) as they
+      come into view while scrolling (main.js, initGalleryFade).
+   Opacity only. Header and footer are there at once. The page's own rise
+   (page transition) is unchanged: the two steps play inside it.
+   The plain fade of the whole page (page-fade) is not used on project
+   pages any more, it would double the fades.
+   Reduce motion: the texts and the images in view fade in together, 300 ms;
+   the next ones are simply there. ?motion=off: everything at once. */
+/* 23/12, 20h25, slower and softer, like film credits (before: texts 300 ms
+   ease-out, images 450 ms, 150 ms apart, scroll 450 ms):
+   texts 800 ms, then images in view 900 ms each, 300 ms apart (main.js),
+   images reached by scrolling 800 ms; a soft ease-in-out curve. */
+:root {
+  --arrive-ease: cubic-bezier(0.37, 0, 0.63, 1);   /* ease-in-out (sine) */
+  --arrive-texts: 800ms;
+  --arrive-image: 900ms;
+  --arrive-scroll: 800ms;
+}
+body.page-project .site-header[data-enter] { animation: none; }
+html.page-fade body.page-project main { animation: none; }
+.js:not(.motion-off) .page-project .project__head[data-reveal-text] {
+  opacity: 1;
+  transform: none;
+  transition: none;
+  animation: fade-in var(--arrive-texts) var(--arrive-ease) both;   /* before: 300ms var(--ease-out) */
+}
+.js:not(.motion-off) .page-project .strip [data-reveal]:not(.is-shown) { opacity: 0; }
+.js .page-project .strip [data-reveal].is-shown {
+  transition: opacity var(--arrive-scroll) var(--arrive-ease) var(--reveal-delay, 0ms);   /* before: 450ms var(--ease-out) */
+}
+.js .page-project .strip [data-reveal].is-first { transition-duration: var(--arrive-image); }
+.js .page-project .strip [data-reveal].is-quick { transition-duration: 300ms; }
+/* Reduce motion: texts and images in view together, 300 ms, as before */
+@media (prefers-reduced-motion: reduce) {
+  .js:not(.motion-off) .page-project .project__head[data-reveal-text] { animation-duration: 300ms; }
+}
+.js .page-project .strip [data-reveal].is-instant { transition: none; }
 
 /* "Reduce motion" on (system setting): the entrances keep only their fade,
    nothing moves. Same durations and stagger as above. */

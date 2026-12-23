@@ -32,14 +32,15 @@ function initReveal() {
   items.forEach((el) => observer.observe(el));
 }
 
-/* 1b. Project gallery fade ------------------------------------------------
+/* Before (23/12, 20h15), image by image fade:
+(* 1b. Project gallery fade ------------------------------------------------
    Each image of a project's strip fades in once (opacity only, main.css),
    when it enters the visible area: the strip itself when it scrolls
    sideways (desktop), the page (#scroller) when it is stacked (phones).
    The images visible at load come in together (300 ms, .is-first), the
    next ones one by one (350 ms). Against blank frames in a fast scroll:
    the fade starts a little before the image reaches the edge (LEAD), and an
-   image already well inside the view when it is first seen shows at once. */
+   image already well inside the view when it is first seen shows at once. *)
 function initGalleryFade() {
   const strip = document.querySelector(".page-project .strip");
   if (!strip) return;
@@ -83,6 +84,88 @@ function initGalleryFade() {
     threshold: [0, 0.5],
   });
   items.forEach((el) => observer.observe(el));
+}
+
+*/
+
+/* 1b. Project gallery reveal (23/12, 20h20) -----------------------------
+   Step 2 of a project page's arrival (main.css, 12b): once the texts have
+   faded in (300 ms), the images already in view fade in one by one (450 ms,
+   150 ms apart); the next ones fade in (450 ms) when they come into view:
+   the strip itself when it scrolls sideways (desktop), the page (#scroller)
+   when it is stacked (phones). Each image once. Images taken from the cache
+   fade in all the same (the fade doesn't wait for "load").
+   Against blank frames in a fast scroll: the fade starts a little before an
+   image reaches the edge (LEAD), and one already well inside the view when
+   it is first seen shows at once.
+   Reduce motion: the images in view fade in with the texts (300 ms), the
+   next ones are simply there. */
+function initGalleryFade() {
+  const strip = document.querySelector(".page-project .strip");
+  if (!strip) return;
+  const items = [...strip.querySelectorAll("[data-reveal]")];
+  const show = (el, ...classes) => el.classList.add(...classes, "is-shown");
+  if (document.documentElement.classList.contains("motion-off") || !("IntersectionObserver" in window)) {
+    items.forEach((el) => show(el, "is-instant"));
+    return;
+  }
+  const reduced = reduceMotion.matches;
+  // 23/12, 20h25: slower, like film credits (before: 300 / 150)
+  const TEXTS = reduced ? 300 : 800;   // texts fade (main.css, 12b, --arrive-texts)
+  const GAP = 300;                     // between two images in view
+  const LEAD = "80px";
+
+  // This script can start a little after the texts: count the time already spent
+  const head = document.querySelector(".page-project .project__head");
+  const textFade = head && head.getAnimations().find((a) => a.animationName === "fade-in");
+  const spent = textFade && textFade.startTime != null
+    ? Math.max(0, document.timeline.currentTime - textFade.startTime) : 0;
+
+  const sideways = strip.scrollWidth > strip.clientWidth + 1;
+  const box = strip.getBoundingClientRect();
+  const left = sideways ? Math.max(0, box.left) : 0;
+  const right = sideways ? Math.min(innerWidth, box.right) : innerWidth;
+  const inView = (el) => {
+    const r = el.getBoundingClientRect();
+    return r.width > 0 && r.right > left && r.left < right && r.bottom > 0 && r.top < innerHeight;
+  };
+
+  const later = [];
+  let n = 0;
+  items.forEach((el) => {
+    if (!inView(el)) { later.push(el); return; }
+    const delay = reduced ? 0 : Math.max(0, TEXTS + n * GAP - spent);
+    el.style.setProperty("--reveal-delay", `${Math.round(delay)}ms`);
+    n += 1;
+    requestAnimationFrame(() => show(el, reduced ? "is-quick" : "is-first"));
+  });
+
+  let firstCheck = true;
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      const el = entry.target;
+      observer.unobserve(el);
+      // Found in view (or just at the edge) at the very first check: it joins
+      // the images in view, in turn
+      if (firstCheck) {
+        const now = textFade && textFade.startTime != null ? document.timeline.currentTime - textFade.startTime : spent;
+        const delay = reduced ? 0 : Math.max(0, TEXTS + n * GAP - now);
+        el.style.setProperty("--reveal-delay", `${Math.round(delay)}ms`);
+        n += 1;
+        show(el, reduced ? "is-quick" : "is-first");
+        return;
+      }
+      // Reduce motion, or seen late in a fast scroll: at once
+      show(el, ...(reduced || entry.intersectionRatio > 0.5 ? ["is-instant"] : []));
+    });
+    firstCheck = false;
+  }, {
+    root: (sideways ? strip : document.getElementById("scroller")) || null,
+    rootMargin: sideways ? `0px ${LEAD} 0px ${LEAD}` : `${LEAD} 0px ${LEAD} 0px`,
+    threshold: [0, 0.5],
+  });
+  later.forEach((el) => observer.observe(el));
 }
 
 /* 2. Videos -----------------------------------------------------------------
