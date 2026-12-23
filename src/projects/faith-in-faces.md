@@ -15,8 +15,8 @@ roles:   # 23/12 14h. Before: Visual Art Direction   # Before: Art Direction, Co
   - Live Photography
 
 # Credits, one per line under the description (project.njk, .project__credits)
-credits:
-  - "Concert photography — Julie Laiymani"   # the concert photos only
+# credits: (23/12 15h: no credit, Julie's own contributions are in Roles; the block is hidden)
+#   - "Concert photography — Julie Laiymani"   # the concert photos only
 
 # Still image: first frame of the video (web/…jpg). It shows while the video
 # loads, if it cannot play, and when motion is reduced (fallback: true below).
@@ -61,9 +61,36 @@ coverVideo:
 #     images: [faith-in-faces-photo9.png]
 # photo1 (The Sound of the Herd) moved after photo3: the cover video ends on
 # that same artwork, the two were side by side. Before: photo1, photo2, photo3.
-gallery:
+# Before (23/12 15h15):
+# gallery:
+#   - layout: full
+#     images: [optimized/faith-in-faces-photo1.jpg]   # 23/12: numbered order 1, 2, 3. Before: 2, 3, 1
+#   - layout: full
+#     images: [optimized/faith-in-faces-photo2.jpg]
+#   - layout: full
+#     images: [optimized/faith-in-faces-photo3.jpg]
+#   - layout: full
+#     images: [optimized/faith-in-faces-photo4.jpg]
+#   - layout: full
+#     images: [optimized/faith-in-faces-photo5.jpg]
+#   - layout: full
+#     images: [optimized/faith-in-faces-photo6.jpg]
+#   - layout: full
+#     images: [optimized/faith-in-faces-photo7.jpg]
+#   - layout: full
+#     images: [optimized/faith-in-faces-photo8.jpg]
+#   - layout: full
+#     images: [optimized/faith-in-faces-photo9.jpg]
+#   - layout: full
+#     images: [optimized/faith-in-faces-photo10.jpg]
+#   - layout: full
+#     images: [optimized/faith-in-faces-photo11.jpg]
+#   - layout: full
+#     images: [optimized/faith-in-faces-photo12.jpg]
+# Before (23/12 15h50): photo1-8, photo10-13
+gallery:   # 23/12 15h50: new CD recto (photo4) and verso (photo5) with a textured background, vinyl = photo6; the old 'CD alone' and 'CD open' are out (source files handled by Julie). Then logos, sticker, T-shirts, concert.
   - layout: full
-    images: [optimized/faith-in-faces-photo1.jpg]   # 23/12: numbered order 1, 2, 3. Before: 2, 3, 1
+    images: [optimized/faith-in-faces-photo1.jpg]
   - layout: full
     images: [optimized/faith-in-faces-photo2.jpg]
   - layout: full
@@ -84,8 +111,6 @@ gallery:
     images: [optimized/faith-in-faces-photo10.jpg]
   - layout: full
     images: [optimized/faith-in-faces-photo11.jpg]
-  - layout: full
-    images: [optimized/faith-in-faces-photo12.jpg]
 ---
 {# Before (23/12): Art direction and visual identity for metal band Faith in Faces, spanning the cover artwork for *Drowning Into You*, *Guiding Light* and *The Sound of the Herd*, as well as the band’s logo and T-shirt designs. #}
 Art direction and visual identity for metal band Faith in Faces, spanning cover artwork and T-shirt designs.

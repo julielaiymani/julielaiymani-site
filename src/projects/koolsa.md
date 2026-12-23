@@ -9,7 +9,7 @@ roles:
 
 # Credits, one per line under the description (project.njk, .project__credits)
 credits:
-  - "Logotype & Typography — Julie Laiymani"
+  # - "Logotype & Typography — Julie Laiymani"   (23/12 15h: removed, her roles are in Roles)
   - "Illustration — Haciendae"
 
 cover:

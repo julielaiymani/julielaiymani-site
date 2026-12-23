@@ -9,9 +9,10 @@ roles:
   - Social Media Design
 
 # Credits, one per line under the description (project.njk, .project__credits)
-credits:
-  - "Art Direction & Graphic Design — Julie Laiymani"
-  - "Illustration — Haciendae"
+credits:   # 23/12 15h05: Julie's own line removed (her roles are in Roles). Before: "Art Direction, Graphic Design & Photography — Julie Laiymani" first, then Perrine, Haciendae, 3XOD. Before (14h40): Art Direction & Graphic Design — Julie Laiymani / Illustration, Scenography & Handmade Signage — Haciendae / Projection Mapping — 3XOD
+  - "Illustration, Scenography & Handmade Signage — Haciendae"
+  - "Event Communications — Perrine"
+  - "Projection Mapping — 3XOD"
 
 # Cover: the poster on the white wall (hadal-zone-cover.png, web copy in
 # optimized/), the same everywhere: Index preview, project page, desktop, mobile.
@@ -40,8 +41,11 @@ gallery:
     images: [hadal-zone-photo5.jpg]
   - layout: full
     images: [hadal-zone-photo6.png]
+  # photo7 removed from the gallery (23/12 15h10, Julie); file kept
+  # - layout: full
+  #   images: [hadal-zone-photo7.png]
   - layout: full
-    images: [hadal-zone-photo7.png]   # added 23/12, 2h35
+    images: [hadal-zone-photo8.jpg]   # added 23/12, 14h40
 
 # Before (22/12):
 # cover:
@@ -62,5 +66,8 @@ gallery:
 #   - layout: full
 #     images: [hadal-zone-photo4.png]
 ---
-Art direction for Hadal Zone, a mini festival bringing electronic music and rock together. Inspired by sonar and ocean depths, the visual identity extends across event posters and social media.<br>
-The poster’s colour palette also served as a reference for the event’s lighting design, extending the visual identity into the physical space.
+{# Before (23/12): Art direction for Hadal Zone, a mini festival bringing electronic music and rock together. Inspired by sonar and ocean depths, the visual identity extends across event posters and social media. / The poster’s colour palette also served as a reference for the event’s lighting design, extending the visual identity into the physical space. #}
+{# Before (23/12, 14h40): Art direction for Hadal Zone, a mini festival bringing electronic music and rock together. Built around Haciendae’s original ocean-inspired illustration, the visual identity extends across event posters, social media and signage. / The poster’s colour palette also inspired the event lighting, while its central illustration inspired a hand-painted wooden set. #}
+Art direction for Hadal Zone, a mini festival bringing electronic music and rock together. The pre-event campaign follows a submarine detecting disturbances in the depths as it approaches the zone.
+
+Built around Haciendae’s original illustration, the visual identity spans posters, social media and signage. The poster’s colour palette informed the event lighting, and the illustration was adapted into a hand-painted wooden set.
