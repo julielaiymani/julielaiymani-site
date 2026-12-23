@@ -40,6 +40,8 @@ gallery:
     images: [hadal-zone-photo5.jpg]
   - layout: full
     images: [hadal-zone-photo6.png]
+  - layout: full
+    images: [hadal-zone-photo7.png]   # added 23/12, 2h35
 
 # Before (22/12):
 # cover:
