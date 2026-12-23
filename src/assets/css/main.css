@@ -683,6 +683,32 @@ main { flex: 1 0 auto; }
   .project__head { align-items: end; }
   .project__description { grid-column: 1 / span 6; }
   .project__head .meta-list { grid-column: 8 / -1; }
+  /* Bottom alignment on the last line of text (23/12): the two blocks already
+     end together (align-items: end), but Client / Roles ends with its row
+     padding + 1 px line. The description gets the same space under it, so its
+     last line sits on the Roles line; a longer description rises upwards.
+     --meta-pad = space under the last Roles line (0.6rem on one-screen pages). */
+  /* Before (23/12, 1h50): .project__head { --meta-pad: 3rem; }
+     html:not(.project-columns) .project__description { padding-bottom: calc(var(--meta-pad) + 1px); } */
+
+  /* Line above the gallery (23/12, 2h): the last line of Client / Roles now
+     runs across the whole inner width, from the start of the description to
+     the right edge. The texts end together (align-items: end, no padding
+     under them); the line is an extra grid row under them, --meta-pad below
+     the last line of text (same space as above the Client / Roles separator).
+     The Client / Roles separator stays in the right column only. */
+  .project__head { --meta-pad: 1.5rem; }   /* = row padding (0.6rem on one-screen pages) */
+  html:not(.project-columns) .project__head .meta-list__row:last-child {
+    padding-bottom: 0; margin-bottom: 0; border-bottom: 0;   /* no double line under Roles */
+  }
+  /* 23/12, 2h: no line at all under Roles (Julie). The full-width line test is
+     kept in this comment:
+  html:not(.project-columns) .project__head::after {
+    content: ""; grid-column: 1 / -1; border-top: 1px solid var(--c-line);
+  }
+  html:not(.project-columns) .project__head { row-gap: var(--meta-pad); }
+  html:not(.project-columns) .project__head .project__title { margin-bottom: calc(var(--space-s) - var(--meta-pad)); }
+  */
 
   /* About */
   /* About: text + portrait centred between header and footer, the centre of
@@ -1729,7 +1755,7 @@ html.page-fade main { animation: fade-in 450ms cubic-bezier(0.22, 1, 0.36, 1) ba
     flex-direction: column;
     padding-bottom: clamp(0.5rem, 0.2rem + 1vw, 1.5rem);
   }
-  .project__head { flex: none; }
+  .project__head { flex: none; --meta-pad: 0.6rem; }   /* same as the row padding below */
   .strip { flex: 1 1 auto; height: auto; min-height: 16rem; }
   /* Shorter label / value rows, so the images get more height */
   .project__head .meta-list__row { padding-bottom: 0.6rem; margin-bottom: 0.6rem; }

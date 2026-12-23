@@ -30,13 +30,16 @@ gallery:
     images: [hadal-zone-photo1.jpg]
   - layout: full
     images: [hadal-zone-photo2.png]
+  # 23/12: new photo3 (.jpg) + new photos 4, 5, 6 from Julie.
+  # Before: [hadal-zone-photo3.png], [hadal-zone-photo4.png], photo5 removed (optimized/hadal-zone-photo5.jpg)
   - layout: full
-    images: [hadal-zone-photo3.png]
+    images: [hadal-zone-photo3.jpg]
   - layout: full
-    images: [hadal-zone-photo4.png]
-  # photo5 removed from the gallery (23/12, Julie); files kept (hadal-zone-photo5.png + optimized/hadal-zone-photo5.jpg)
-  # - layout: full
-  #   images: [optimized/hadal-zone-photo5.jpg]
+    images: [hadal-zone-photo4.jpg]
+  - layout: full
+    images: [hadal-zone-photo5.jpg]
+  - layout: full
+    images: [hadal-zone-photo6.png]
 
 # Before (22/12):
 # cover:
