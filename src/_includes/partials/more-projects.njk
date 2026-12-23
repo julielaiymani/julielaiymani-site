@@ -6,7 +6,13 @@
     {% for p in collections.projects | otherProjects(page.url, 3) %}
     <li>
       <a class="more__link" href="{{ p.url }}">
-        <span class="more__star star-mark" aria-hidden="true"></span>
+        {# 23/12: the project's own number (its place in the Index), replaced by
+           the asterisk on hover / keyboard focus. Before: the asterisk alone #}
+        {% set n = (collections.projects.indexOf(p) + 1) %}
+        <span class="more__mark" aria-hidden="true">
+          <span class="more__num">{% if n < 10 %}0{% endif %}{{ n }}</span>
+          <span class="more__star star-mark"></span>
+        </span>
         <span class="more__title">{{ p.data.title }}</span>
         <span class="arrow-slot">{% include "partials/arrow.njk" %}</span>
       </a>

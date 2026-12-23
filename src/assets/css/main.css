@@ -577,7 +577,7 @@ html.name-fixed.vt-leave .page-home .index-hero__name { view-transition-name: no
 .index__link .arrow { width: clamp(0.875rem, 0.75rem + 0.5vw, 1.25rem); }
 .more__link .arrow { width: 1rem; }
 /* More projects: the asterisk, then the title, the arrow on the right */
-.more__star + .more__title { margin-right: auto; }
+.more__mark + .more__title { margin-right: auto; }   /* Before: .more__star + .more__title */
 
 /* Project asterisk (Index and More projects): exactly the favicon's shape
    (its own file used as a mask), in the colour of the text around it.
@@ -624,6 +624,43 @@ html.name-fixed.vt-leave .page-home .index-hero__name { view-transition-name: no
   .more__star { transition: opacity 200ms linear, transform 350ms cubic-bezier(0.33, 1, 0.68, 1); }
 }
 */
+
+/* Numbers (23/12): Index and More projects show the project's number (01–05)
+   in front of the title. On hover / keyboard focus of its row, the number
+   fades out and the asterisk fades in at the same place, with its 60° turn
+   (above). Number and asterisk share one cell of fixed width: the titles
+   never move. Touch screens: the number always (no hover), one tap opens. */
+.index__num,
+.more__num {
+  font-size: var(--fs-small);               /* 12 px, as the nav */
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  color: var(--c-muted);
+}
+.index__num { min-width: 0; justify-self: start; }   /* the column keeps the asterisk's width */
+.index__star { opacity: 0; }
+.index__item.is-active .index__star { opacity: 1; }
+.index__item.is-active .index__num { opacity: 0; }
+.more__mark {
+  display: grid;
+  flex: none;
+  min-width: var(--star-size);
+  align-items: center;
+  justify-items: start;
+}
+.more__mark > * { grid-area: 1 / 1; }
+.more__num { color: inherit; }             /* the link's colour */
+.more__star { opacity: 0; }
+.more__link:focus-visible .more__star { opacity: 1; }
+.more__link:focus-visible .more__num { opacity: 0; }
+@media (hover: hover) {
+  .more__link:hover .more__star { opacity: 1; }
+  .more__link:hover .more__num { opacity: 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .index__num, .more__num { transition: opacity 200ms linear; }
+  .index__star, .more__star { transition: opacity 200ms linear, transform 350ms cubic-bezier(0.33, 1, 0.68, 1); }
+}
 
 /* 9. About ----------------------------------------------------------------- */
 .about {
