@@ -10,9 +10,9 @@ roles:
 
 # Credits, one per line under the description (project.njk, .project__credits)
 credits:   # 23/12 15h05: Julie's own line removed (her roles are in Roles). Before: "Art Direction, Graphic Design & Photography — Julie Laiymani" first, then Perrine, Haciendae, 3XOD. Before (14h40): Art Direction & Graphic Design — Julie Laiymani / Illustration, Scenography & Handmade Signage — Haciendae / Projection Mapping — 3XOD
-  - "Illustration, Scenography & Handmade Signage — Haciendae"
-  - "Event Communications — Perrine"
-  - "Projection Mapping — 3XOD"
+  - "Illustration, Scenography & Handmade Signage: Haciendae"   # before: "Illustration, Scenography & Handmade Signage — Haciendae"
+  - "Event Communications: Perrine"   # before: "Event Communications — Perrine"
+  - "Projection Mapping: 3XOD"   # before: "Projection Mapping — 3XOD"
 
 # Cover: the poster on the white wall (hadal-zone-cover.png, web copy in
 # optimized/), the same everywhere: Index preview, project page, desktop, mobile.

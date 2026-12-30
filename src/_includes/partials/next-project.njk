@@ -1,0 +1,17 @@
+{# 30/12: "Next Project", the last panel of the image strip, in place of
+   More projects (partials/more-projects.njk, kept). It opens the next
+   project in the Index order; after the last one, the first.
+   The arrow on the right of the text; on hover / keyboard focus it fades
+   out and the asterisk fades in at the same place, turning (main.css, 21).
+   Keeps the "more" class: same place and width in the strip (main.css, main.js). #}
+{% for p in collections.projects | otherProjects(page.url, 1) %}
+<nav class="more next strip__item" aria-label="Next project" data-strip-item>
+  <a class="next__link" href="{{ p.url }}">
+    <span class="next__label">Next Project<span class="visually-hidden">: {{ p.data.title }}</span></span>
+    <span class="next__mark" aria-hidden="true">
+      <span class="next__arrow">{% include "partials/arrow.njk" %}</span>
+      <span class="next__star star-mark"></span>
+    </span>
+  </a>
+</nav>
+{% endfor %}

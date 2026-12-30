@@ -12,7 +12,7 @@ roles:   # 23/12 14h (no Motion Design: not hers). Before: Creative Direction, G
 # Credits, one per line under the description (project.njk, .project__credits)
 credits:
   - "In collaboration with Salomé Thorel, Louisa Hidalgo Barquero and Valentin Horn-Vogenstahl"   # 23/12 14h. Before: "Graduation project in collaboration with …"
-  - "Coral imagery — Coral Morphologic"
+  - "Coral imagery: Coral Morphologic"   # before: "Coral imagery — Coral Morphologic"
   # Before (23/12): "In collaboration with Salomé Thorel, Louisa Hidalgo Barquero and Valentin Horn-Vogenstahl"
   # Before: "Fictional project produced in collaboration with …"
 

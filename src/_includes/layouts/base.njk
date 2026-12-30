@@ -12,8 +12,11 @@
   <meta property="og:url" content="{{ site.url }}{{ page.url }}">
   {# Not indexed while the redesign is in progress #}
   <meta name="robots" content="noindex, nofollow">
+  {# 30/12: assets/images/favicon.png (the asterisk). Before:
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon/favicon-32.png?v={{ build }}">
-  <link rel="apple-touch-icon" href="/assets/favicon/apple-touch-icon.png?v={{ build }}">
+  <link rel="apple-touch-icon" href="/assets/favicon/apple-touch-icon.png?v={{ build }}"> #}
+  <link rel="icon" type="image/png" href="/assets/images/favicon.png?v={{ build }}">
+  <link rel="apple-touch-icon" href="/assets/images/favicon.png?v={{ build }}">
 
   {# Adobe Fonts kit (atlante-variable, field-gothic-xwide): on again for the
      Atlante Var test on the header name. (Was commented out since the Fraunces test.) #}

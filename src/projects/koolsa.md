@@ -3,6 +3,10 @@ title: Koolsa
 order: 3
 clientLabel: Client
 client: Koolsa
+# Links row under Roles (30/12): the platform's name, opens in a new tab
+links:
+  - label: SoundCloud
+    url: "https://soundcloud.com/tom-deguines"
 roles:
   - Logo Design
   - Typography
@@ -10,7 +14,7 @@ roles:
 # Credits, one per line under the description (project.njk, .project__credits)
 credits:
   # - "Logotype & Typography — Julie Laiymani"   (23/12 15h: removed, her roles are in Roles)
-  - "Illustration — Haciendae"
+  - "Illustration: Haciendae"   # before: "Illustration — Haciendae"
 
 cover:
   file: koolsa-cover.png
@@ -34,14 +38,15 @@ gallery:
     images: [koolsa-photo1.png]
   - layout: full
     images: [koolsa-photo2.png]
-  # - layout: full                # removed from the page (22/12), file kept
-  #   images: [koolsa-photo3.png]
+  - layout: full                  # 30/12: back (new set photo1–4). Between (22/12): removed from the page
+    images: [koolsa-photo3.png]
   - layout: full
     images: [koolsa-photo4.png]
-  - layout: full
-    images: [koolsa-photo5.png]
-  - layout: full
-    images: [optimized/koolsa-photo6.jpg]
+  # 30/12: photo5 and photo6 removed (no longer in the folder):
+  # - layout: full
+  #   images: [koolsa-photo5.png]
+  # - layout: full
+  #   images: [optimized/koolsa-photo6.jpg]
 ---
 {# Before (23/12, 16h40): A custom wordmark for Koolsa, drawing on the visual language of drum and bass. #}
 {# Before (23/12, 20h51): A custom wordmark for drum and bass artist Koolsa, built from angular, interlocking letterforms. #}

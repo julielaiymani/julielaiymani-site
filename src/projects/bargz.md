@@ -3,6 +3,14 @@ title: Bargz
 order: 4
 clientLabel: Client
 client: Bargz
+# Links row under Roles (30/12): the platform's name, opens in a new tab
+links:
+  - label: Spotify
+    url: "https://open.spotify.com/album/2ts7RSsKNq5C7xPO2johCm"
+# Before (30/12, 17h25), under the description:
+# listen:
+#   label: "Listen on Spotify"   # before: with " ↗" (30/12, 17h11)
+#   url: "https://open.spotify.com/album/2ts7RSsKNq5C7xPO2johCm"
 roles:
   - Art Direction
   - Cover Design

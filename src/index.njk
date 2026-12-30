@@ -19,6 +19,10 @@ bodyClass: page-home
    markup), ?index=h comes back. Phones and tablets: unchanged (vertical list). #}
 <section id="index" class="index-view index-view--editorial index-view--h container grid" aria-label="Project index" style="--n: {{ collections.projects | length }}">
   <div class="index-hero__head">
+    {# 30/12: no asterisk next to the big name on the Index (Julie). The test with one:
+    <div class="index-hero__namerow">
+      <a class="index-hero__name" href="/">{{ site.name }}</a><span class="index-hero__namestar star-mark" aria-hidden="true"></span>
+    </div> #}
     <a class="index-hero__name" href="/">{{ site.name }}</a>
     <p class="index-hero__title">Art Direction <span class="index-hero__star">*</span> Graphic Design</p>
   </div>
@@ -32,6 +36,9 @@ bodyClass: page-home
         {# 23/12: the visual in a frame of its own size, its roles just under it
            (caption, test "h"; hidden in ?index=classic). Before: image and video
            directly in .index-preview__item, no caption. #}
+        {# 30/12: the cover opens its project (desktop). A copy of the list's links
+           for the mouse: hidden from screen readers, out of the Tab order. #}
+        <a class="index-preview__open" href="{{ p.url }}" tabindex="-1">
         <div class="index-preview__fig">
           <div class="index-preview__frame">
             {% image preview.file | projectAsset(p.page.fileSlug), "", "(min-width: 1024px) 45vw, 1px", { position: preview.position, eager: loop.first } %}
@@ -41,6 +48,7 @@ bodyClass: page-home
           </div>
           <p class="index-preview__caption">{{ p.data.roles | join(", ") }}</p>
         </div>
+        </a>
       </div>
       {% endeach %}
     </div>
@@ -60,7 +68,7 @@ bodyClass: page-home
 
   <nav class="index" aria-label="Projects" data-enter>
     <ul class="index__list">
-      {% for p in collections.projects %}
+      {% asyncEach p in collections.projects %}
       <li class="index__item" style="--i: {{ loop.index0 }}">
         <a class="index__link" href="{{ p.url }}" data-preview-target="{{ p.page.fileSlug }}">
           {# 23/12: the project's number, replaced by the asterisk on hover / keyboard focus (same cell, the title never moves).
@@ -71,8 +79,25 @@ bodyClass: page-home
           <span class="index__more"><span class="index__roles">{{ p.data.roles | join(", ") }}</span></span>
           <span class="arrow-slot">{% include "partials/arrow.njk" %}</span>
         </a>
+        {# 30/12, 16h55, touch screens: "View project →" on the open / active
+           row's line, at its right, opening the project (the title unfolds).
+           Hidden with a mouse (main.css, 19d). #}
+        <a class="index__go" href="{{ p.url }}">View project<span class="visually-hidden">: {{ p.data.title }}</span> {% include "partials/arrow.njk" %}</a>
+        {# 30/12, phones and tablets (< 1024 px): the row unfolds like a divider,
+           its cover and a "View project" link under the title (main.js,
+           initIndexAccordion). Hidden on desktop, where the cover is on the right. #}
+        {% set panelImage = p.data.preview or p.data.cover %}
+        <div class="index__panel" id="index-panel-{{ p.page.fileSlug }}">
+          <div class="index__panel-inner">
+            <a class="index__cover" href="{{ p.url }}" tabindex="-1" aria-hidden="true">
+              {% image panelImage.file | projectAsset(p.page.fileSlug), "", "(min-width: 1024px) 1px, 92vw", { position: panelImage.position, eager: loop.first } %}
+            </a>
+            {# 30/12, 16h55: moved to the row's line (.index__go). Before:
+            <a class="index__view" href="{{ p.url }}">View project <span aria-hidden="true">↗</span></a> #}
+          </div>
+        </div>
       </li>
-      {% endfor %}
+      {% endeach %}
     </ul>
   </nav>
 </section>

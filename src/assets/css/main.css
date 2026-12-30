@@ -251,7 +251,11 @@ em { font-style: normal; }                 /* Before Apfel: italic */
   line-height: 1.2;
   /* Before: text-transform: lowercase; now as written in site.json ("Art direction & design") */
 }
-.brand:hover { color: var(--c-fg); }
+/* 30/12: the name stays as it is on hover, over the white of every link
+   (a:hover): only the asterisk turns. Same for the big name on the Index.
+   Before: .brand:hover { color: var(--c-fg); } */
+.brand:hover { color: var(--c-muted); }
+.index-hero__name:hover { color: var(--c-fg); }
 
 .site-nav ul { display: flex; gap: clamp(1rem, 0.4rem + 2.5vw, 4rem); }
 .site-nav a {
@@ -1010,7 +1014,7 @@ main { flex: 1 0 auto; }
   html.intro .index-hero__title { animation: fade-in 800ms var(--ease-out) 120ms backwards; }
   /* the cover appears once the last row is in: 250 ms + rows × 100 ms + 500 ms
      (--n = number of projects, index.njk); hovering earlier shows it at once (main.js) */
-  html.intro .index-preview { animation: fade-in 250ms var(--ease-out) calc(250ms + (var(--n, 5) - 1) * 100ms + 500ms) backwards; }
+  html.intro .index-preview { animation: fade-in 400ms var(--ease-out) backwards; }   /* 30/12: the cover at once. Before: 250ms, after the last row: calc(250ms + (var(--n, 5) - 1) * 100ms + 500ms) */
   /* Nothing before the animation: the screen starts plain (background only).
      The list's top line comes in with the first row; header and footer
      fade in at the end, with the cover. */
@@ -1203,7 +1207,7 @@ html.page-fade body.page-project main { animation: none; }
   html.intro .index-hero__title { animation: fade-in 800ms var(--ease-out) 120ms backwards; }
   /* the cover appears once the last row is in: 250 ms + rows × 100 ms + 500 ms
      (--n = number of projects, index.njk); hovering earlier shows it at once (main.js) */
-  html.intro .index-preview { animation: fade-in 250ms var(--ease-out) calc(250ms + (var(--n, 5) - 1) * 100ms + 500ms) backwards; }
+  html.intro .index-preview { animation: fade-in 400ms var(--ease-out) backwards; }   /* 30/12: the cover at once. Before: 250ms, after the last row: calc(250ms + (var(--n, 5) - 1) * 100ms + 500ms) */
   html.intro .index__list { animation: intro-line 500ms var(--ease-out) 250ms backwards; }
   html.intro .index-feature,               /* test "h": the selected project, with the cover */
   html.intro .site-header,
@@ -1976,10 +1980,25 @@ html.project-columns .page-project .strip .more { width: min(100%, 28rem); }
 /* Phones (23/12): description (credits included) → Client / Roles ≈ 22 px,
    end of Roles → first image ≈ 24 px (12 to the last line, 12 after it).
    Before: 16 px, and 93 px (row padding 24 + margin 24 + head 44) */
+/* Before (30/12, 17h): head padding-bottom 1.75rem; meta-list margin-top 1.375rem;
+   last row padding-bottom 0.75rem (rows: padding-bottom 1.5rem + margin-bottom 1.5rem, gap 0.25rem) */
+/* Phones, Client / Roles (30/12, 17h): a plain box model, no margin added to padding.
+   - description (credits included) → the Client / Roles block: 24 px
+     (the header's row gap, 16, + 8)
+   - each block (Client, Roles): 16 px above and below, its thin line under it
+   - label → value: 8 px; long values wrap
+   - last line → first image: 24 px
+   Labels, values, lines and images on the same side margins (--edge). */
 @media (max-width: 767.98px) {
-  .page-project .project__head { padding-bottom: 1.75rem; }    /* Roles → first image ≈ 41 px (+16). Before: 0.75rem (≈ 25), calc(var(--space-m) + 0.75rem) */
-  .page-project .project__head .meta-list { margin-top: 1.375rem; }   /* description → Client / Roles ≈ 38 px (+16). Before: 0.375rem (22) */
-  .page-project .project__head .meta-list__row:last-child { padding-bottom: 0.75rem; margin-bottom: 0; }
+  .page-project .project__head { padding-bottom: 1.5rem; }    /* last line → first image: 24 px */
+  .page-project .project__head .meta-list { margin-top: calc(1.5rem - var(--space-s)); }   /* + the 16 px row gap = 24 px */
+  .page-project .project__head .meta-list__row,
+  .page-project .project__head .meta-list__row:last-child {
+    gap: 0.5rem;                            /* label → value: 8 px */
+    padding-block: 1rem;                    /* 16 px above and below each block */
+    margin-bottom: 0;
+  }
+  .page-project .project__head .meta-list dd { white-space: normal; overflow-wrap: break-word; }
 }
 
 /* Project pages below 1024 px (23/12): the texts and the start of the images
@@ -2092,3 +2111,293 @@ html.project-columns .page-project .strip .more { width: min(100%, 28rem); }
   /* About */
   :root { --about-veil: 0.97; }              /* Before: 0.92 on every size */
 }
+
+/* 19. Index: active from the start, covers that open (30/12) -----------------
+   Desktop (≥ 1024 × 600): Faith in Faces is active on arrival, exactly as on
+   hover (asterisk, light title, arrow); hovering or focusing another row
+   moves the state and the cover; leaving the list keeps the last one
+   (main.js, initIndexPreview). The cover shown is a link to its project:
+   its clickable area is the image itself (whole, against the top right of
+   its area, unchanged), the cursor becomes the link cursor over it.
+   Phones and tablets (< 1024): the rows unfold like dividers (main.js,
+   initIndexAccordion): one open at a time, its cover and "View project ↗"
+   under the title; the first one open on arrival. */
+.index__panel { display: none; }
+
+@media (min-width: 1024px) and (min-height: 600px) {
+  .index-preview__open { display: block; color: inherit; }
+  .index-preview__item.is-active .index-preview__open { pointer-events: auto; }   /* only the cover shown (the stage itself lets clicks through) */
+  /* classic Index: the link as large as the image, so only the image is clickable.
+     Before: the image filled the stage, whole inside it (object-fit: contain,
+     object-position 100% 0%): same place, same size. */
+  html.index-classic .page-home .index-preview__item {
+    container-type: size;
+    display: flex;
+    justify-content: flex-end;
+    align-items: flex-start;
+  }
+  html.index-classic .page-home .index-preview__fig,
+  html.index-classic .page-home .index-preview__frame,
+  html.index-classic .page-home .index-preview__item picture { width: auto; height: auto; }
+  html.index-classic .page-home .index-preview__item img {
+    width: min(100cqw, 100cqh * (var(--ar, 1)));
+    height: auto;
+  }
+}
+
+@media (max-width: 1023.98px) {
+  /* the line under the whole row (title + its unfolded cover), not under the title only */
+  .page-home .index__link { border-bottom: 0; }
+  .page-home .index__item { border-bottom: 1px solid var(--c-line); }
+  /* folded rows: number, title, arrow (the roles only in the open row) */
+  .page-home .index__item:not(.is-open) .index__link { grid-template-rows: auto 0fr; }
+  .page-home .index__item:not(.is-open) .index__roles { opacity: 0; }
+  .page-home .index__item.is-open .index__title { color: var(--c-bright); }
+  .index__panel {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
+  .index__item.is-open .index__panel { grid-template-rows: 1fr; opacity: 1; }
+  .index__panel-inner {
+    min-height: 0;
+    overflow: hidden;
+    /* aligned on the titles: the number's column (2.2 × 12 px) + the gap */
+    padding-left: calc(2.2 * 0.75rem + var(--space-s));
+  }
+  .index__cover { display: block; width: fit-content; }
+  .index__cover img {
+    display: block;
+    /* whole, at its proportions, never taller than about half the screen */
+    width: min(100%, 52svh * (var(--ar, 1)));
+    height: auto;
+  }
+  .index__view {
+    display: inline-block;
+    padding-block: var(--space-s) var(--row-pad, 1rem);
+    font-size: var(--fs-text);
+    color: var(--c-fg);
+  }
+}
+@media (max-width: 1023.98px) and (prefers-reduced-motion: no-preference) {
+  .index__panel { transition: grid-template-rows 500ms cubic-bezier(0.33, 1, 0.68, 1), opacity 350ms linear; }
+}
+@media (max-width: 1023.98px) and (prefers-reduced-motion: reduce) {
+  .index__panel { transition: opacity 200ms linear; }
+}
+
+/* 19b. Index simplified (30/12, 16h30) ---------------------------------------
+   No roles on the Index anywhere (they stay on the project pages).
+   Phones and tablets (< 1024): no hover state, no roles, no arrow; the open
+   row shows the asterisk in place of its number, the folded rows their
+   number. Touch screens: no custom cursor. */
+.page-home .index__more { display: none; }
+/* Before (30/12, 16h30), by width only:
+@media (max-width: 1023.98px) {
+  .page-home .index__link .arrow-slot { display: none; }
+  .page-home .index__link,
+  .page-home .index__item:not(.is-open) .index__link { grid-template-rows: auto; }
+  .page-home .index__item .index__title { transform: none; }
+  .page-home .index__item .index__star { opacity: 0; }
+  .page-home .index__item .index__num { opacity: 1; }
+  .page-home .index__item.is-open .index__star { opacity: 1; }
+  .page-home .index__item.is-open .index__num { opacity: 0; }
+}
+*/
+
+/* 19c. Index: hover by device, not by width (30/12, 16h40) -------------------
+   Mouse or trackpad ((hover: hover) and (pointer: fine)), whatever the
+   screen width: the hovered row (main.js, .is-active) goes from grey to
+   white, grows a little (transform only: nothing else moves), its arrow
+   fades in, the asterisk takes the number's place and turns. On the
+   desktop layout its cover shows on the right; Faith in Faces is active
+   on arrival.
+   Touch screens ((hover: none) or (pointer: coarse): phones, iPad): no
+   hover look at all (no growth, no arrow, no turn); the open / selected
+   row shows the asterisk instead of its number.
+   Hybrids: main.js only reacts to a real mouse (pointerType), a tap never
+   leaves a hover state behind. */
+/* the hovered row keeps the same height as the others: no shift in the list */
+@media (min-width: 1024px) and (min-height: 600px) {
+  .page-home .index__item.is-active .index__link { --row-pad: clamp(0.55rem, 1.6dvh, 1rem); grid-template-rows: auto 0fr; }   /* as the rows at rest (padding, and no second row: the arrow made it 2 px taller). Before: clamp(0.7rem, 2dvh, 1.3rem), auto 1fr */
+}
+/* phones / tablets layout: one line per row (no roles) */
+@media (max-width: 1023.98px) {
+  .page-home .index__link,
+  .page-home .index__item:not(.is-open) .index__link,
+  .page-home .index__item.is-active .index__link { grid-template-rows: auto; }
+  .page-home .index__item .index__star { opacity: 0; }
+  .page-home .index__item .index__num { opacity: 1; }
+  .page-home .index__item:is(.is-open, .is-active) .index__star { opacity: 1; }
+  .page-home .index__item:is(.is-open, .is-active) .index__num { opacity: 0; }
+}
+/* touch: none of the hover look */
+@media (hover: none), (pointer: coarse) {
+  .page-home .index__link .arrow-slot { display: none; }
+  .page-home .index__item .index__title { transform: none; }
+  .page-home .index__item .star-mark { transform: none; }
+}
+@media (hover: none), (pointer: coarse) {
+  .cursor { display: none !important; }
+}
+
+/* 19d. Touch screens: "View project →" on the row's line (30/12, 16h55) ------
+   Phones and touch iPads ((hover: none) or (pointer: coarse)): the open
+   row (phones, tablets) or the shown row (iPad in landscape, desktop
+   layout) has "View project" and its arrow at the right of the title's
+   line; the title unfolds / shows, this link opens the project. A large
+   touch area (the whole height of the line, from a little left of the
+   text to the edge). The link under the cover is gone, with its space.
+   Mouse / trackpad: not shown, hover unchanged. */
+.index__go { display: none; }
+@media (max-width: 1023.98px) {
+  /* the space under the cover: the row's padding (before: the old link's) */
+  .index__panel-inner { padding-bottom: var(--row-pad, 1rem); }
+}
+@media (hover: none), (pointer: coarse) {
+  .page-home .index__item {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .page-home .index__item > .index__link,
+  .page-home .index__item > .index__panel { grid-column: 1 / -1; }
+  .page-home .index__item > .index__link { grid-row: 1; }
+  .page-home .index__item > .index__panel { grid-row: 2; }
+  .page-home .index__go {
+    grid-column: 2;
+    grid-row: 1;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--space-xs);
+    min-height: 44px;
+    padding-left: var(--space-b);            /* a wider touch area, left of the text */
+    font-size: var(--fs-text);
+    line-height: 1;
+    white-space: nowrap;
+    color: var(--c-fg);
+    visibility: hidden;
+    opacity: 0;
+  }
+  .page-home .index__go .arrow { flex: none; }
+  .page-home .index__item:is(.is-open, .is-active) .index__go { visibility: visible; opacity: 1; }
+  /* the title never runs under the link: it wraps before it */
+  .page-home .index__item:is(.is-open, .is-active) .index__title { padding-right: calc(7.5rem + var(--space-s)); }
+}
+@media (hover: none) and (prefers-reduced-motion: no-preference), (pointer: coarse) and (prefers-reduced-motion: no-preference) {
+  .page-home .index__go { transition: opacity 250ms linear, visibility 0s linear 250ms; }
+  .page-home .index__item:is(.is-open, .is-active) .index__go { transition: opacity 250ms linear 150ms, visibility 0s; }
+}
+
+/* 20. Listening link under the credits (30/12) -------------------------------
+   Same type as the credits (15 px, --c-credit), 16 px above, a slight
+   change of colour on hover / keyboard focus. Desktop and phones. */
+.project__description .project__listen {   /* over ".project__description p + p" (1em) */
+  margin: var(--space-s) 0 0;
+  font-size: var(--fs-text);
+  color: var(--c-credit);
+}
+.project__listen a { color: inherit; text-decoration: none; }
+.project__listen a:hover,
+.project__listen a:focus-visible { color: var(--c-fg); }
+@media (prefers-reduced-motion: no-preference) {
+  .project__listen a { transition: color var(--dur-micro, 180ms) linear; }
+}
+
+/* Links row of Client / Roles (30/12, 17h25): no underline, at rest or on
+   hover; a slight change of colour instead (as the other text links). */
+.project__head .meta-list a { text-decoration: none; }
+.project__head .meta-list a:hover { text-decoration: none; color: var(--c-fg); }
+.project__head .meta-list a:focus-visible { color: var(--c-fg); }
+@media (prefers-reduced-motion: no-preference) {
+  .project__head .meta-list a { transition: color var(--dur-micro, 180ms) linear; }
+}
+
+/* 21. Next Project (30/12) ---------------------------------------------------
+   The last panel of the strip (in More projects' place): "Next Project" and
+   an arrow on its right. Mouse / trackpad hover and keyboard focus: the
+   arrow fades out while the asterisk fades in at the same place, turning
+   a little; leaving reverses it exactly (same duration and curve both ways,
+   CSS transitions: a quick in-and-out simply turns back from where it is).
+   Touch screens: the arrow only. Reduce motion: a cross-fade, no turn.
+   Type and colours as More projects' label and links. */
+.next__link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-height: var(--tap, 44px);
+  font-size: var(--fs-text);
+  text-transform: uppercase;
+  color: var(--c-muted);
+  transition: color 350ms linear;
+}
+.strip .next { padding-top: var(--space-s); }
+.next__mark {
+  display: grid;
+  place-items: center;
+  width: 1rem;
+  height: 1rem;
+}
+.next__mark > * { grid-area: 1 / 1; display: block; }
+.next__arrow .arrow { display: block; width: 1rem; height: auto; }
+.next__star { opacity: 0; transform: rotate(-60deg); }
+.next__link:focus-visible { color: var(--c-bright); }
+.next__link:focus-visible .next__arrow { opacity: 0; }
+.next__link:focus-visible .next__star { opacity: 1; transform: none; }
+@media (hover: hover) and (pointer: fine) {
+  .next__link:hover { color: var(--c-bright); }
+  .next__link:hover .next__arrow { opacity: 0; }
+  .next__link:hover .next__star { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .next__arrow,
+  .next__star { transition: opacity 350ms var(--ease-in-out), transform 350ms var(--ease-in-out); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .next__star { transform: none; }
+  .next__arrow,
+  .next__star { transition: opacity 200ms linear; }
+}
+
+/* 22. Asterisk placements (30/12, after the moon test) -----------------------
+   The asterisk (astrerisk.svg, .star-mark) with its original 60° turn
+   (section 8: 350 ms, cubic-bezier(0.33, 1, 0.68, 1), back the same way):
+   - (not next to the big name on the Index any more, see below);
+   - Index rows: see below.
+   (The moon test, sections 22–24 then, is in .cache/backup-index-h-typo-2212/
+   main-37-before-full-moon.css and the later copies.) */
+/* (30/12: the asterisk next to the big name on the Index, removed; its CSS:
+.index-hero__namerow {
+  display: flex;
+  align-items: center;
+  gap: 0.22em;
+  width: fit-content;
+  font-size: var(--fs-name);
+}
+.index-hero__namestar {
+  --star-size: calc(var(--fs-name) * 0.62);
+  color: var(--c-fg);                       /* the name's colour * /
+  view-transition-name: brand-star;         /* becomes the header's asterisk on a project (section 12) * /
+}
+@media (max-width: 1023.98px) {
+  .page-home .index-hero__namerow { font-size: 1.375rem; }
+  .page-home .index-hero__namestar { --star-size: calc(1.375rem * 0.62); }
+}
+html.intro .index-hero__namestar { animation: fade-in 700ms var(--ease-out) backwards; }   /* with the name * /
+.index-hero__name:focus-visible + .index-hero__namestar { transform: rotate(60deg); }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .index-hero__namerow:hover .index-hero__namestar { transform: rotate(60deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .index-hero__name:focus-visible + .index-hero__namestar { transform: none; }
+}
+
+)
+*/
+/* Index rows (30/12, Julie: back to the earlier interaction): the number,
+   replaced by the asterisk on the hovered row, same place, with its turn
+   (sections 8 and 19); touch: the asterisk instead of the unfolded row's
+   number. No arrows. (A test in between: the asterisk on the right of the
+   title on hover, copy .cache/backup-index-h-typo-2212/main-39-before-index-back.css) */
+.page-home .index__link .arrow-slot { display: none; }

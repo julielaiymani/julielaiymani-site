@@ -7,6 +7,14 @@ title: Faith in Faces
 order: 1                      # position on the Home and in the index
 clientLabel: Client           # "Client" or "Project"
 client: Faith in Faces
+# Links row under Roles (30/12): the platform's name, opens in a new tab
+links:
+  - label: Spotify
+    url: "https://open.spotify.com/album/4Ch1CrdJQQ7LKjhXXugO83"
+# Before (30/12, 17h25), under the description:
+# listen:
+#   label: "Listen on Spotify"   # before: with " ↗" (30/12, 17h11)
+#   url: "https://open.spotify.com/album/4Ch1CrdJQQ7LKjhXXugO83"
 roles:   # 23/12 14h. Before: Visual Art Direction   # Before: Art Direction, Cover Design, Logo Design, Merchandise Design, Live Photography
   - Art Direction
   - Visual Identity
@@ -32,8 +40,14 @@ coverVideo:
   file: web/faith-in-faces-video-covers.mp4
   fit: cover                  # cover = fills the frame (cropped), contain = whole video on black
   fallback: true              # still image instead of the video if it fails or motion is reduced
-  preview: true               # the video is also the Index preview
+  preview: false              # 30/12: the Index shows photo1 instead (preview below). Before: true (the video was the Index preview)
 
+
+# Index preview (30/12): photo1 (the "Sound of the Herd" cover, square),
+# whole image (contain), same file as in the gallery. The project page keeps the video.
+preview:
+  file: optimized/faith-in-faces-photo1.jpg   # web copy of faith-in-faces-photo1.jpg
+  position: 50% 50%
 
 # Page transition when opening the project (see README)
 # openTransition: true   (cover mask: off, every project now rises from the bottom)
@@ -120,3 +134,5 @@ Art direction and visual identity for nu metal band Faith in Faces, including co
 Released in sequence, the covers for the singles Drowning Into You and Guiding Light, followed by the EP The Sound of the Herd, tell a story inspired by the EP’s theme of crowd dynamics. A yellow halftone partially reveals the crowd before the final cover brings the train and the crowd into focus.
 
 The CD sleeve extends the narrative. The front shows the train and the crowd, while the back features the empty tracks as a backdrop.
+
+The background imagery was developed from stock photography using AI-assisted editing in Adobe Photoshop, followed by extensive manual compositing and retouching.

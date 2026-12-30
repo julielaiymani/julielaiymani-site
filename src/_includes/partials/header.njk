@@ -14,7 +14,10 @@
     {# (Projects / About: letter shuffle on hover removed, data-scramble; colour fade only, main.css) #}
     <nav class="site-nav" aria-label="Main">
       <ul>
-        <li><a href="/"{% if isProjects %} class="is-active" aria-current="{{ 'page' if page.url == '/' else 'true' }}"{% endif %}>Projects</a></li>
+        {# 30/12: "Index" (before: "Projects"), white only on the Index itself;
+           grey but clickable on the project pages. Before:
+           <li><a href="/"{% if isProjects %} class="is-active" aria-current="{{ 'page' if page.url == '/' else 'true' }}"{% endif %}>Projects</a></li> #}
+        <li><a href="/"{% if page.url == "/" %} class="is-active" aria-current="page"{% endif %}>Index</a></li>
         <li><a href="/about/"{% if page.url == "/about/" %} class="is-active" aria-current="page"{% endif %}>About</a></li>
       </ul>
     </nav>

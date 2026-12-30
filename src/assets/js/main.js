@@ -407,26 +407,45 @@ function initIndexPreview() {
     setRow(slug);
     showCover(slug);
   };
-  // Leaving a row closes it, unless the keyboard focus is on a row: that one stays open
+  // 30/12: leaving the list keeps the last project shown active (row and
+  // cover). Before: the row closed, unless the keyboard focus was on a row:
+  //   if (horizontal()) return;
+  //   const focused = links.find((l) => l.matches(":focus-visible"));
+  //   setRow(focused ? focused.dataset.previewTarget : null);
   const release = () => {
     if (horizontal()) return;                         // test "h": the selection stays
     const focused = links.find((l) => l.matches(":focus-visible"));
-    setRow(focused ? focused.dataset.previewTarget : null);
+    setRow(focused ? focused.dataset.previewTarget : (desktop.matches ? current : null));   // phones / tablets: unchanged
   };
 
+  let lastPointer = "";
   // Mouse hover and keyboard focus only: on a touch screen one tap simply
   // opens the project (no row opening first, no second tap needed)
   links.forEach((link) => {
     link.addEventListener("pointerenter", (event) => {
+      // 30/12, 16h40: a real mouse / trackpad, whatever the width (a tap on a
+      // hybrid screen is "touch": no hover left behind).
+      // Between (16h30): && desktop.matches (no hover below 1024 px)
       if (event.pointerType === "mouse") show(link.dataset.previewTarget);
     });
     link.addEventListener("pointerleave", (event) => {
       if (event.pointerType === "mouse") release();
     });
     link.addEventListener("focus", () => {
-      if (link.matches(":focus-visible")) show(link.dataset.previewTarget);
+      if (link.matches(":focus-visible")) show(link.dataset.previewTarget);   // keyboard: visible on every layout
     });
     link.addEventListener("blur", () => requestAnimationFrame(release));   // after the next row got the focus
+    // Touch on the desktop layout (iPad in landscape): a first tap shows the
+    // project (row + cover), a tap on the shown row or on its cover opens it
+    link.addEventListener("pointerdown", (event) => { lastPointer = event.pointerType; });
+    link.addEventListener("click", (event) => {
+      if (lastPointer === "mouse" || !desktop.matches || !lastPointer) return;
+      // 30/12, 16h55: the title only shows the project; "View project →" opens it.
+      // Before: a second tap on the shown title opened it
+      //   (if (current === link.dataset.previewTarget) return;)
+      event.preventDefault();
+      show(link.dataset.previewTarget);
+    });
   });
 
   // On arrival: the first project's cover (Faith In Faces), no row open.
@@ -442,9 +461,76 @@ function initIndexPreview() {
     } catch (e) {}
   }
   showCover(first);
-  if (horizontal()) setRow(first);
+  // 30/12: the first project (Faith in Faces) active from the start, as on
+  // hover (asterisk, light title, arrow). Before: if (horizontal()) setRow(first);
+  if (desktop.matches) setRow(first);   // desktop with the cover on the right (phones: initIndexAccordion)
 
   if (list) reserveListHeight(list, horizontal);
+}
+
+/* Index on phones and tablets (30/12): rows that unfold like dividers.
+   The first project is open on arrival, its cover and "View project ↗"
+   under the title; a tap on another title opens that one and folds the
+   previous one (one open at a time); a tap on the open title opens the
+   project. The cover and "View project" open the project. Desktop
+   (≥ 1024 px): nothing here, every title is a plain link. */
+function initIndexAccordion() {
+  const rows = [...document.querySelectorAll(".page-home .index__item")];
+  if (!rows.some((row) => row.querySelector(".index__panel"))) return;
+  const folding = window.matchMedia("(max-width: 1023.98px)");
+  let open = null;
+
+  const setOpen = (row, scroll = false) => {
+    open = row;
+    rows.forEach((r) => {
+      const isOpen = r === row;
+      r.classList.toggle("is-open", isOpen);
+      const link = r.querySelector(".index__link");
+      const panel = r.querySelector(".index__panel");
+      if (folding.matches) link.setAttribute("aria-expanded", String(isOpen));
+      if (panel) {
+        panel.inert = !isOpen;                       // closed: its links out of reach
+        const img = panel.querySelector("img");
+        if (isOpen && img) img.loading = "eager";
+      }
+    });
+    if (scroll && row) {
+      // once unfolded, the whole row in view (natural scroll, nothing forced)
+      setTimeout(() => row.scrollIntoView({ block: "nearest", behavior: reduceMotion.matches ? "auto" : "smooth" }), 480);
+    }
+  };
+
+  const apply = () => {
+    if (folding.matches) {
+      rows.forEach((r) => r.querySelector(".index__link").setAttribute("aria-controls", r.querySelector(".index__panel")?.id || ""));
+      setOpen(open || rows[0]);
+    } else {
+      rows.forEach((r) => {
+        const link = r.querySelector(".index__link");
+        link.removeAttribute("aria-expanded");
+        link.removeAttribute("aria-controls");
+        const panel = r.querySelector(".index__panel");
+        if (panel) panel.inert = true;
+      });
+    }
+  };
+
+  // 30/12, 16h55: on a touch screen the title only unfolds (the open one
+  // stays open); "View project →" on its line opens the project. With a
+  // mouse in a narrow window, a click on the open title still opens it.
+  let lastPointer = "";
+  rows.forEach((row) => {
+    const link = row.querySelector(".index__link");
+    link.addEventListener("pointerdown", (event) => { lastPointer = event.pointerType; });
+    link.addEventListener("click", (event) => {
+      if (!folding.matches) return;                     // desktop layout: initIndexPreview
+      if (row === open && lastPointer === "mouse") return;   // mouse: the open title goes to the project
+      event.preventDefault();
+      if (row !== open) setOpen(row, true);
+    });
+  });
+  folding.addEventListener?.("change", apply);
+  apply();
 }
 
 /* The Index list is centred on screen. An open row is taller than a closed one,
@@ -930,6 +1016,7 @@ initGalleryFade();
 initVideos();
 initScramble();
 initIndexPreview();
+initIndexAccordion();
 alignIndexList();
 initCursor();
 initAboutOverlay(initStrip());

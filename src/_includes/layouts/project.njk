@@ -25,6 +25,11 @@ bodyClass: page-project
         {% for line in credits %}<li>{{ line | escape }}</li>{% endfor %}
       </ul>
       {% endif %}
+      {# Listening link under the credits (30/12, 17h10), replaced at 17h25 by the
+         "Links" row of Client / Roles below:
+      {% if listen and listen.url %}
+      <p class="project__listen"><a href="{{ listen.url }}" target="_blank" rel="noopener noreferrer">{{ listen.label or "Listen" }}</a></p>
+      {% endif %} #}
     </div>
     <dl class="meta-list">
       <div class="meta-list__row">
@@ -35,6 +40,14 @@ bodyClass: page-project
         <dt>Roles</dt>
         <dd>{% for role in roles %}<span class="meta-list__item">{{ role }}{% if not loop.last %},{% endif %}</span>{% if not loop.last %} {% endif %}{% endfor %}</dd>
       </div>
+      {# Links (front matter `links`: label + url), 30/12: the platform's name only,
+         new tab. No row when the project has none. #}
+      {% if links and links.length %}
+      <div class="meta-list__row">
+        <dt>Links</dt>
+        <dd>{% for l in links %}<span class="meta-list__item"><a href="{{ l.url }}" target="_blank" rel="noopener noreferrer">{{ l.label }}</a>{% if not loop.last %},{% endif %}</span>{% if not loop.last %} {% endif %}{% endfor %}</dd>
+      </div>
+      {% endif %}
     </dl>
   </header>
 
@@ -59,7 +72,8 @@ bodyClass: page-project
       </div>
       {% endeach %}
 
-      {% include "partials/more-projects.njk" %}
+      {# 30/12: Next Project in place of More projects. Before: {% raw %}{% include "partials/more-projects.njk" %}{% endraw %} #}
+      {% include "partials/next-project.njk" %}
     </div>
   </section>
 
