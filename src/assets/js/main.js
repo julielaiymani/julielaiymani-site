@@ -268,11 +268,21 @@ function initIndexVideos() {
     if (shown(block)) {
       if (video.preload !== "auto") video.preload = "auto";
       video.muted = true;
+      // 30/12, 21h35: back from the start each time the cover is shown again
+      // (hover, phone row reopened). Before: it went on where it had paused.
+      if (!block.dataset.onScreen && video.currentTime > 0) video.currentTime = 0;
+      block.dataset.onScreen = "1";
       if (video.paused) video.play()?.catch(() => {});   // refused (Low Power Mode): the still stays
-    } else if (!video.paused) {
-      video.pause();
+    } else {
+      delete block.dataset.onScreen;
+      if (!video.paused) video.pause();
     }
   });
+  // The first project's videos have autoplay: the one of the layout not on
+  // screen (desktop cover or phone row) stops as soon as it starts
+  blocks.forEach((block) => block.querySelector("video").addEventListener("play", (event) => {
+    if (!shown(block)) event.target.pause();
+  }));
   const watch = new MutationObserver(sync);
   new Set(blocks.map(holder).filter(Boolean)).forEach((box) => watch.observe(box, { attributes: true, attributeFilter: ["class"] }));
   window.matchMedia("(min-width: 1024px) and (min-height: 600px)").addEventListener("change", sync);

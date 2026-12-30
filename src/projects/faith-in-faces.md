@@ -29,15 +29,17 @@ roles:   # 23/12 14h. Before: Visual Art Direction   # Before: Art Direction, Co
 # Still image: first frame of the video (web/…jpg). It shows while the video
 # loads, if it cannot play, and when motion is reduced (fallback: true below).
 # Before: faith-in-faces-cover.jpg (file removed from the folder)
+# 30/12, 21h15: the covers video (faith-in-faces-video-covers.mp4) is off the
+# page; the logo animation (photo6) is now the cover, at its 16:9 proportions.
+# Before: file web/faith-in-faces-video-covers.jpg, position 50% 50%, ratio 1 / 1
 cover:
-  file: web/faith-in-faces-video-covers.jpg
+  file: web/faith-in-faces-video-photo6.jpg
   position: 50% 50%           # framing when the image is cropped (x y)
-  ratio: 1 / 1                # optional: frame shape on the Home and project page (here square, like the video)
 
 # Optional animated cover (web-ready file in the "web" folder).
 # Shown on the Home card and at the top of the project page.
 coverVideo:
-  file: web/faith-in-faces-video-covers.mp4
+  file: web/faith-in-faces-video-photo6.mp4   # before (30/12, 21h15): web/faith-in-faces-video-covers.mp4
   fit: cover                  # cover = fills the frame (cropped), contain = whole video on black
   fallback: true              # still image instead of the video if it fails or motion is reduced
   preview: false              # 30/12: the Index shows photo1 instead (preview below). Before: true (the video was the Index preview)
@@ -47,9 +49,17 @@ coverVideo:
 # own proportions (1080 × 1350), desktop and phones. Web copy in web/ (H.264,
 # CRF 25, no sound, 11.7 → 3.2 MB); still = its first frame, shown while it
 # loads, if it can't play and when motion is reduced. The project page is unchanged.
+# 30/12, 21h05: square, as the old cover: the copy already cropped to the
+# sleeves (web/faith-in-faces-video-covers.mp4, 912 × 912, the one of the
+# project page), no margins or background around them, whole, same framing
+# on desktop and phones. Before: web/faith-in-faces-video-index.mp4 (4:5, kept)
+# 30/12, 21h10: the logo animation faith-in-faces-photo6.mp4 instead, in a
+# square: the 16:9 video whole (the logo is too wide to crop), on its own black
+# above and below (web copy, 1080 × 1080, no sound); still = its first frame.
+# Before (21h05): web/faith-in-faces-video-covers.mp4 / .jpg (the sleeves, square)
 indexVideo:
-  file: web/faith-in-faces-video-index.mp4
-  still: web/faith-in-faces-video-index.jpg
+  file: web/faith-in-faces-video-photo6-square.mp4
+  still: web/faith-in-faces-video-photo6-square.jpg
 
 # Before (30/12): photo1 (the "Sound of the Herd" cover) as the Index preview:
 # preview:
@@ -109,7 +119,10 @@ indexVideo:
 #   - layout: full
 #     images: [optimized/faith-in-faces-photo12.jpg]
 # Before (23/12 15h50): photo1-8, photo10-13
-gallery:   # 23/12 15h50: new CD recto (photo4) and verso (photo5) with a textured background, vinyl = photo6; the old 'CD alone' and 'CD open' are out (source files handled by Julie). Then logos, sticker, T-shirts, concert.
+gallery:   # 30/12, 21h10: the photo6 video first (moved from 6th place). 23/12 15h50: new CD recto (photo4) and verso (photo5) with a textured background, vinyl = photo6; the old 'CD alone' and 'CD open' are out (source files handled by Julie). Then logos, sticker, T-shirts, concert.
+  # 30/12, 21h15: the photo6 video is now the cover (above), so out of the gallery (no duplicate):
+  # - layout: full                  # 30/12, 21h10: first (before: between photo5 and photo7). 21h05: photo6 is now a video (faith-in-faces-photo6.mp4, 1920 × 1080; web copy, no sound, poster = its first frame). Before: [optimized/faith-in-faces-photo6.jpg]
+  #   images: [web/faith-in-faces-video-photo6.mp4]
   - layout: full
     images: [optimized/faith-in-faces-photo1.jpg]
   - layout: full
@@ -120,8 +133,6 @@ gallery:   # 23/12 15h50: new CD recto (photo4) and verso (photo5) with a textur
     images: [optimized/faith-in-faces-photo4.jpg]
   - layout: full
     images: [optimized/faith-in-faces-photo5.jpg]
-  - layout: full
-    images: [optimized/faith-in-faces-photo6.jpg]
   - layout: full
     images: [optimized/faith-in-faces-photo7.jpg]
   - layout: full

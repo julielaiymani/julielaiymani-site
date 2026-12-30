@@ -31,9 +31,12 @@ coverVideo:
   file: web/koolsa-video-logo.mp4
   fit: cover
   fallback: true              # the still instead of the video if it fails or motion is reduced
+# Index cover, square (30/12): the whole animation in a 1080 x 1080 copy, its
+# paper texture extended above and below (the logo is too wide to crop).
+# Before: file web/koolsa-video-logo.mp4, still web/koolsa-video-logo.jpg
 indexVideo:
-  file: web/koolsa-video-logo.mp4
-  still: web/koolsa-video-logo.jpg
+  file: web/koolsa-video-logo-square.mp4
+  still: web/koolsa-video-logo-square.jpg
 
 # Test: this project opens with the "page rises from the bottom" transition
 pageTransition: slide
@@ -57,9 +60,9 @@ gallery:
     images: [koolsa-photo3.png]
   - layout: full
     images: [koolsa-photo4.png]
-  # 30/12: photo5 and photo6 removed (no longer in the folder):
-  # - layout: full
-  #   images: [koolsa-photo5.png]
+  - layout: full                  # 30/12, 21h15: photo5 back (in the folder again)
+    images: [koolsa-photo5.png]
+  # 30/12: photo6 removed (no longer in the folder):
   # - layout: full
   #   images: [optimized/koolsa-photo6.jpg]
 ---

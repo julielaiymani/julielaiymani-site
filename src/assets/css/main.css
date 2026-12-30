@@ -2411,3 +2411,40 @@ html.intro .index-hero__namestar { animation: fade-in 700ms var(--ease-out) back
 @media (max-width: 1023.98px) {
   .index__cover { position: relative; }     /* the video on the image of the open row */
 }
+
+/* 26. Index: square covers (30/12, 21h15) ------------------------------------
+   Every cover of the Index in the same square frame (aspect-ratio 1 / 1),
+   images and videos filling it (object-fit: cover, never distorted), centred
+   unless a project sets its own framing (--sq-pos, below). The same frame
+   from one project to the next, on desktop and on phones (the unfolded row).
+   The Index only: the project pages keep their proportions. Before: each
+   cover at its own proportions (sections 15, 19). */
+/* desktop, classic Index: the square as large as the old covers' box */
+@media (min-width: 1024px) and (min-height: 600px) {
+  html.index-classic .page-home .index-preview__item img,
+  html.index-classic .page-home .index-preview__item video {
+    width: min(100cqw, 100cqh);
+    aspect-ratio: 1 / 1;
+    height: auto;
+    object-fit: cover !important;
+    object-position: var(--sq-pos, 50% 50%) !important;
+  }
+  html.index-classic .page-home .index-preview__item .media-video { inset: 0; }
+  html.index-classic .page-home .index-preview__item video { width: 100%; height: 100%; }
+}
+/* phones and tablets: the cover of the unfolded row */
+@media (max-width: 1023.98px) {
+  .page-home .index__cover img,
+  .page-home .index__cover video {
+    width: min(100%, 52svh);
+    aspect-ratio: 1 / 1;
+    height: auto;
+    object-fit: cover !important;
+    object-position: var(--sq-pos, 50% 50%) !important;
+  }
+  .page-home .index__cover video { width: 100%; height: 100%; }
+}
+/* Per-project framing in the square (30/12, 21h20). Hadal Zone: the poster sat
+   low in the square (more wall above than below); 58 % centres it. Before: 50% 50% */
+.page-home [data-preview="hadal-zone"],
+.page-home .index__cover[href="/hadal-zone/"] { --sq-pos: 50% 58%; }
