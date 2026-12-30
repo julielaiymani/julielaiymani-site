@@ -43,11 +43,18 @@ coverVideo:
   preview: false              # 30/12: the Index shows photo1 instead (preview below). Before: true (the video was the Index preview)
 
 
-# Index preview (30/12): photo1 (the "Sound of the Herd" cover, square),
-# whole image (contain), same file as in the gallery. The project page keeps the video.
-preview:
-  file: optimized/faith-in-faces-photo1.jpg   # web copy of faith-in-faces-photo1.jpg
-  position: 50% 50%
+# Index cover (30/12, 21h): the video faith-in-faces-video-covers.mp4, at its
+# own proportions (1080 × 1350), desktop and phones. Web copy in web/ (H.264,
+# CRF 25, no sound, 11.7 → 3.2 MB); still = its first frame, shown while it
+# loads, if it can't play and when motion is reduced. The project page is unchanged.
+indexVideo:
+  file: web/faith-in-faces-video-index.mp4
+  still: web/faith-in-faces-video-index.jpg
+
+# Before (30/12): photo1 (the "Sound of the Herd" cover) as the Index preview:
+# preview:
+#   file: optimized/faith-in-faces-photo1.jpg   # web copy of faith-in-faces-photo1.jpg
+#   position: 50% 50%
 
 # Page transition when opening the project (see README)
 # openTransition: true   (cover mask: off, every project now rises from the bottom)

@@ -240,8 +240,47 @@ function initVideos() {
       if (source) source.addEventListener("error", () => toStill(block));
       if (video.error) { toStill(block); return; }
     }
-    observer.observe(block);
+    // 30/12, 21h: the Index videos are started and paused by initIndexVideos
+    if (!block.classList.contains("index-video")) observer.observe(block);
   });
+}
+
+/* 2b. Index videos (30/12, 21h) --------------------------------------------
+   The covers with a video (front matter indexVideo): muted, looping,
+   playsinline (index.njk, video shortcode). Only the video of the project
+   shown plays: the active cover on desktop (.index-preview__item.is-active),
+   the open row on phones and tablets (.index__item.is-open); every other one
+   is paused. A video is loaded only once it is shown (preload none before):
+   its still image stays under it while it loads, if it can't play, and in
+   its place when motion is reduced (initVideos, data-video-fallback). */
+function initIndexVideos() {
+  const blocks = [...document.querySelectorAll(".index-video")];
+  if (!blocks.length) return;
+  const holder = (block) => block.closest(".index-preview__item, .index__item");
+  const shown = (block) => {
+    const box = holder(block);
+    if (!box || block.hidden) return false;
+    const on = box.classList.contains("index-preview__item") ? box.classList.contains("is-active") : box.classList.contains("is-open");
+    return on && block.getClientRects().length > 0;   // its layout is the one on screen
+  };
+  const sync = () => blocks.forEach((block) => {
+    const video = block.querySelector("video");
+    if (shown(block)) {
+      if (video.preload !== "auto") video.preload = "auto";
+      video.muted = true;
+      if (video.paused) video.play()?.catch(() => {});   // refused (Low Power Mode): the still stays
+    } else if (!video.paused) {
+      video.pause();
+    }
+  });
+  const watch = new MutationObserver(sync);
+  new Set(blocks.map(holder).filter(Boolean)).forEach((box) => watch.observe(box, { attributes: true, attributeFilter: ["class"] }));
+  window.matchMedia("(min-width: 1024px) and (min-height: 600px)").addEventListener("change", sync);
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) blocks.forEach((block) => block.querySelector("video").pause());
+    else sync();
+  });
+  sync();
 }
 
 /* 3. Text scramble on short labels ------------------------------------------
@@ -1017,6 +1056,7 @@ initVideos();
 initScramble();
 initIndexPreview();
 initIndexAccordion();
+initIndexVideos();   // 30/12, 21h: after the preview and the accordion (their first active / open row)
 alignIndexList();
 initCursor();
 initAboutOverlay(initStrip());

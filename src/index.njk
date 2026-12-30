@@ -32,7 +32,8 @@ bodyClass: page-home
     <div class="index-preview" aria-hidden="true">
       {% asyncEach p in collections.projects %}
       <div class="index-preview__item" data-preview="{{ p.page.fileSlug }}">
-        {% set preview = p.data.preview or p.data.cover %}
+        {# 30/12, 21h: a project with an Index video (indexVideo) shows its still under it #}
+        {% if p.data.indexVideo %}{% set preview = { file: p.data.indexVideo.still, position: "50% 50%" } %}{% else %}{% set preview = p.data.preview or p.data.cover %}{% endif %}
         {# 23/12: the visual in a frame of its own size, its roles just under it
            (caption, test "h"; hidden in ?index=classic). Before: image and video
            directly in .index-preview__item, no caption. #}
@@ -44,7 +45,11 @@ bodyClass: page-home
             {% image preview.file | projectAsset(p.page.fileSlug), "", "(min-width: 1024px) 45vw, 1px", { position: preview.position, eager: loop.first } %}
             {# Animated preview (coverVideo.preview: Faith in Faces): the video over its still image,
                placed like the image (whole). Loaded only on desktop. #}
-            {% if p.data.coverVideo and p.data.coverVideo.preview %}{% video p.data.coverVideo.file | projectAsset(p.page.fileSlug), "", { fit: "contain", position: "100% 50%", fallback: true, autoplay: false, preload: "none" } %}{% endif %}
+            {# 30/12, 21h: indexVideo (Faith in Faces, Koolsa, Coralium): only the video of the
+               project shown plays (main.js, initIndexVideos), the others are paused.
+               The first project's (shown on arrival) has autoplay and loads at once. #}
+            {% if p.data.indexVideo %}{% video p.data.indexVideo.file | projectAsset(p.page.fileSlug), "", { fit: "contain", position: "100% 50%", fallback: true, autoplay: loop.first, preload: ("auto" if loop.first else "none"), class: "index-video" } %}
+            {% elif p.data.coverVideo and p.data.coverVideo.preview %}{% video p.data.coverVideo.file | projectAsset(p.page.fileSlug), "", { fit: "contain", position: "100% 50%", fallback: true, autoplay: false, preload: "none" } %}{% endif %}
           </div>
           <p class="index-preview__caption">{{ p.data.roles | join(", ") }}</p>
         </div>
@@ -86,11 +91,12 @@ bodyClass: page-home
         {# 30/12, phones and tablets (< 1024 px): the row unfolds like a divider,
            its cover and a "View project" link under the title (main.js,
            initIndexAccordion). Hidden on desktop, where the cover is on the right. #}
-        {% set panelImage = p.data.preview or p.data.cover %}
+        {% if p.data.indexVideo %}{% set panelImage = { file: p.data.indexVideo.still, position: "50% 50%" } %}{% else %}{% set panelImage = p.data.preview or p.data.cover %}{% endif %}
         <div class="index__panel" id="index-panel-{{ p.page.fileSlug }}">
           <div class="index__panel-inner">
             <a class="index__cover" href="{{ p.url }}" tabindex="-1" aria-hidden="true">
               {% image panelImage.file | projectAsset(p.page.fileSlug), "", "(min-width: 1024px) 1px, 92vw", { position: panelImage.position, eager: loop.first } %}
+              {% if p.data.indexVideo %}{% video p.data.indexVideo.file | projectAsset(p.page.fileSlug), "", { fit: "contain", fallback: true, autoplay: loop.first, preload: ("auto" if loop.first else "none"), class: "index-video" } %}{% endif %}
             </a>
             {# 30/12, 16h55: moved to the row's line (.index__go). Before:
             <a class="index__view" href="{{ p.url }}">View project <span aria-hidden="true">↗</span></a> #}

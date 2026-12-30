@@ -16,9 +16,24 @@ credits:
   # - "Logotype & Typography — Julie Laiymani"   (23/12 15h: removed, her roles are in Roles)
   - "Illustration: Haciendae"   # before: "Illustration — Haciendae"
 
+# 30/12, 21h: the logo animation (animation-logo-koolsa.mp4, 1920 × 1080) is
+# the cover: first in the project's strip (before photo1–4) and in the Index,
+# desktop and phones. Web copy in web/ (H.264 CRF 23, no sound, 3.4 → 1.7 MB);
+# still = its last frame (the whole logo): shown while it loads, if it can't
+# play and when motion is reduced. Before (file no longer in the folder):
+# cover:
+#   file: koolsa-cover.png
+#   position: 50% 50%
 cover:
-  file: koolsa-cover.png
+  file: web/koolsa-video-logo.jpg
   position: 50% 50%
+coverVideo:
+  file: web/koolsa-video-logo.mp4
+  fit: cover
+  fallback: true              # the still instead of the video if it fails or motion is reduced
+indexVideo:
+  file: web/koolsa-video-logo.mp4
+  still: web/koolsa-video-logo.jpg
 
 # Test: this project opens with the "page rises from the bottom" transition
 pageTransition: slide

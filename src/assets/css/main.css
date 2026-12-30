@@ -2398,6 +2398,16 @@ html.intro .index-hero__namestar { animation: fade-in 700ms var(--ease-out) back
 /* Index rows (30/12, Julie: back to the earlier interaction): the number,
    replaced by the asterisk on the hovered row, same place, with its turn
    (sections 8 and 19); touch: the asterisk instead of the unfolded row's
-   number. No arrows. (A test in between: the asterisk on the right of the
-   title on hover, copy .cache/backup-index-h-typo-2212/main-39-before-index-back.css) */
-.page-home .index__link .arrow-slot { display: none; }
+   number. The arrow on the right of the hovered row, as before (section 7).
+   (A test in between: the asterisk on the right of the title on hover, copy
+   .cache/backup-index-h-typo-2212/main-39-before-index-back.css.)
+   30/12, 20h20: arrows back. Before: .page-home .index__link .arrow-slot { display: none; } */
+
+/* 25. Index videos (30/12, 21h) ---------------------------------------------
+   Faith in Faces, Coralium, Koolsa: the cover in the Index is a video over its
+   still (main.js, initIndexVideos). Placed exactly as the still: whole,
+   at its own proportions, nothing drawn around it; clickable as the cover. */
+.index-video .media-video__el { background: transparent; }
+@media (max-width: 1023.98px) {
+  .index__cover { position: relative; }     /* the video on the image of the open row */
+}

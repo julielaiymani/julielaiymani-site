@@ -22,6 +22,13 @@ cover:
   file: optimized/coralium-cover.jpg
   position: 50% 50%
 
+# Index cover (30/12, 21h): the teaser coralium-photo1-video-teaser.mp4, 16:9,
+# desktop and phones. Web copy in web/ (1280 px wide, H.264 CRF 24, no sound,
+# 25.8 → 3.7 MB); still = its first frame. The project page keeps its cover.
+indexVideo:
+  file: web/coralium-video-index.mp4
+  still: web/coralium-video-index.jpg
+
 # Videos in the gallery: their image (web/….jpg) shows while they load, and
 # stays in place of the video when motion is reduced (main.js).
 videoFallback: poster
