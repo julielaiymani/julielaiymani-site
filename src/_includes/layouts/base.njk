@@ -10,8 +10,8 @@
   <meta property="og:type" content="website">
   <meta property="og:title" content="{% if title %}{{ title }} — {{ site.name }}{% else %}{{ site.title }}{% endif %}">
   <meta property="og:url" content="{{ site.url }}{{ page.url }}">
-  {# Not indexed while the redesign is in progress #}
-  <meta name="robots" content="noindex, nofollow">
+  {# Search engines allowed (31/12). Before, while the redesign was in progress:
+  <meta name="robots" content="noindex, nofollow"> #}
   {# 30/12: assets/images/favicon.png (the asterisk). Before:
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon/favicon-32.png?v={{ build }}">
   <link rel="apple-touch-icon" href="/assets/favicon/apple-touch-icon.png?v={{ build }}"> #}
