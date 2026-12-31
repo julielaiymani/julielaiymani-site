@@ -1,5 +1,6 @@
 ---
 title: Hadal Zone
+description: "Art direction for Hadal Zone, a mini festival bringing electronic music and rock together: posters, social media and signage, by Julie Laiymani."   # for search engines, not shown on the page (31/12)
 order: 2
 clientLabel: Client
 client: 129 BPM × Acid Issues

@@ -4,6 +4,7 @@
 #   assets/projects/faith-in-faces/
 # ──────────────────────────────────────────────────────────────
 title: Faith in Faces
+description: "Art direction and visual identity for nu metal band Faith in Faces: cover artwork, CD sleeve and T-shirt graphics, by Julie Laiymani."   # for search engines, not shown on the page (31/12)
 order: 1                      # position on the Home and in the index
 clientLabel: Client           # "Client" or "Project"
 client: Faith in Faces

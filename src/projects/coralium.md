@@ -1,5 +1,6 @@
 ---
 title: Coralium
+description: "Coralium, a fictional exhibition raising awareness of coral ecosystems: exhibition concept, visitor journey and visual identity across print and digital."   # for search engines, not shown on the page (31/12)
 order: 5
 clientLabel: Project
 client: Master’s Graduation Project

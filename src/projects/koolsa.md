@@ -1,5 +1,6 @@
 ---
 title: Koolsa
+description: "A custom wordmark for drum and bass artist Koolsa, with angular letterforms inspired by the genre’s rhythms, by Julie Laiymani."   # for search engines, not shown on the page (31/12)
 order: 3
 clientLabel: Client
 client: Koolsa

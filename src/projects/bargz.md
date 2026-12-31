@@ -1,5 +1,6 @@
 ---
 title: Bargz
+description: "Art direction, cover design and illustration for Bargz’s album Transition de Phases, built around a monochromatic blue staircase, by Julie Laiymani."   # for search engines, not shown on the page (31/12)
 order: 4
 clientLabel: Client
 client: Bargz
