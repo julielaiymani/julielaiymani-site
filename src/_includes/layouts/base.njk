@@ -113,6 +113,9 @@
         // (Before: "enter-right", the content came in from the right, 48 px.)
         var opening = navType === "navigate" && here === "slide" && from && new URL(from).pathname !== location.pathname;
         var closing = here === "home" && fromProject;
+        // 31/12, phones (main.css, 12): a project opened from the Index, without a
+        // page transition: the header's name and asterisk fade in together
+        if (animate && opening && kind(from) === "home" && ((window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) || !("onpagereveal" in window))) root.classList.add("from-index");
         var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
         if (animate && (opening || closing) && (reduce || !("onpagereveal" in window))) {
           root.classList.add("page-fade", "vt-arrival");
@@ -122,7 +125,7 @@
         if (animate && here === "home" && navType !== "back_forward" && !fromProject) root.classList.add("intro");
       } catch (e) {}
       // Leaving the page ends them (Back restores the page as it was, without them)
-      window.addEventListener("pagehide", function () { root.classList.remove("intro", "page-fade"); });
+      window.addEventListener("pagehide", function () { root.classList.remove("intro", "page-fade", "from-index"); });
       // "enter": opening a project (from the Index, More projects, another
       //          project, or Forward): the page rises from the bottom and
       //          covers the previous one (main.css, 12).

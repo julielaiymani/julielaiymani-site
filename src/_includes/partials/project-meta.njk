@@ -1,0 +1,22 @@
+{# Client / Roles / Links (31/12: moved here from layouts/project.njk, unchanged).
+   Included twice by the project layout: in the header (tablet, desktop) and
+   after the last visual (phones, < 768 px). main.css (section 8) shows one of
+   them only, the other is display: none, so screen readers read it once. #}
+<dl class="meta-list">
+  <div class="meta-list__row">
+    <dt>{{ clientLabel or "Client" }}</dt>
+    <dd>{{ client }}</dd>
+  </div>
+  <div class="meta-list__row">
+    <dt>Roles</dt>
+    <dd>{% for role in roles %}<span class="meta-list__item">{{ role }}{% if not loop.last %},{% endif %}</span>{% if not loop.last %} {% endif %}{% endfor %}</dd>
+  </div>
+  {# Links (front matter `links`: label + url), 30/12: the platform's name only,
+     new tab. No row when the project has none. #}
+  {% if links and links.length %}
+  <div class="meta-list__row">
+    <dt>Links</dt>
+    <dd>{% for l in links %}<span class="meta-list__item"><a href="{{ l.url }}" target="_blank" rel="noopener noreferrer">{{ l.label }}</a>{% if not loop.last %},{% endif %}</span>{% if not loop.last %} {% endif %}{% endfor %}</dd>
+  </div>
+  {% endif %}
+</dl>

@@ -955,7 +955,10 @@ function initAboutOverlay(scrollStrip) {
   // The projects underneath keep scrolling: the wheel (and a swipe, when About
   // has nothing to scroll itself) is passed on to the scrolling area, which is
   // inert otherwise (no clicks, no focus). Its position stays as reached.
-  const overlayScrolls = () => overlay.scrollHeight > overlay.clientHeight + 1;
+  // 31/12: on phones the inner block scrolls, between the header and the footer (main.css, 16).
+  // Before: overlay.scrollHeight > overlay.clientHeight + 1 (the overlay only)
+  const inner = overlay.querySelector(".about-overlay__inner");
+  const overlayScrolls = () => [overlay, inner].some((el) => el && el.scrollHeight > el.clientHeight + 1);
   // On a project page (desktop) the images move sideways, elsewhere the page scrolls
   const scrollUnder = (dy) => scrollStrip?.(dy) || scroller?.scrollBy({ top: dy, behavior: "instant" });
   document.addEventListener("wheel", (event) => {

@@ -4,8 +4,8 @@ bodyClass: page-project
 ---
 {#
   Project page, horizontal variant.
-  - Top of the central zone: title, description, Client and Roles. They stay in
-    place on desktop (the page itself does not scroll there).
+  - Top of the central zone: title, description, Client and Roles (phones: Client
+    and Roles come after the last visual, 31/12). They stay in place on desktop (the page itself does not scroll there).
   - Under them, a strip of images that scrolls horizontally, right to left:
     the cover first, then the gallery in its order (each image keeps its own
     proportions), and More projects at the end of the strip.
@@ -31,24 +31,8 @@ bodyClass: page-project
       <p class="project__listen"><a href="{{ listen.url }}" target="_blank" rel="noopener noreferrer">{{ listen.label or "Listen" }}</a></p>
       {% endif %} #}
     </div>
-    <dl class="meta-list">
-      <div class="meta-list__row">
-        <dt>{{ clientLabel or "Client" }}</dt>
-        <dd>{{ client }}</dd>
-      </div>
-      <div class="meta-list__row">
-        <dt>Roles</dt>
-        <dd>{% for role in roles %}<span class="meta-list__item">{{ role }}{% if not loop.last %},{% endif %}</span>{% if not loop.last %} {% endif %}{% endfor %}</dd>
-      </div>
-      {# Links (front matter `links`: label + url), 30/12: the platform's name only,
-         new tab. No row when the project has none. #}
-      {% if links and links.length %}
-      <div class="meta-list__row">
-        <dt>Links</dt>
-        <dd>{% for l in links %}<span class="meta-list__item"><a href="{{ l.url }}" target="_blank" rel="noopener noreferrer">{{ l.label }}</a>{% if not loop.last %},{% endif %}</span>{% if not loop.last %} {% endif %}{% endfor %}</dd>
-      </div>
-      {% endif %}
-    </dl>
+    {# Client / Roles / Links. Phones: hidden here, shown after the last visual (below) #}
+    {% include "partials/project-meta.njk" %}
   </header>
 
   <section class="strip" id="strip" aria-label="Project images" tabindex="0" data-strip>
@@ -71,6 +55,9 @@ bodyClass: page-project
         {% endeach %}
       </div>
       {% endeach %}
+
+      {# 31/12, phones only: Client / Roles / Links, between the last visual and Next Project #}
+      <div class="project__meta">{% include "partials/project-meta.njk" %}</div>
 
       {# 30/12: Next Project in place of More projects. Before: {% raw %}{% include "partials/more-projects.njk" %}{% endraw %} #}
       {% include "partials/next-project.njk" %}

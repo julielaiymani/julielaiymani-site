@@ -20,8 +20,8 @@ roles:
 # credits:
 #   - "Illustration — Julie Laiymani"
 
-# 3 visuals only: the final cover (flat), the research sheet (sketches and
-# colouring steps), the final mockup. The same cover everywhere: Index preview,
+# The final cover (flat), the research sheet (sketches and colouring steps),
+# the final mockup, the CD front and back. The same cover everywhere: Index preview,
 # project page, desktop and mobile. Files light enough (≤ 1920 px, ≤ 2.9 MB):
 # used as they are, the site makes WebP + JPEG sizes.
 cover:
@@ -34,7 +34,9 @@ gallery:
   - layout: full
     images: [bargz-photo2.jpg]   # final mockup (23/12: new .jpg file. Before: bargz-photo2.png)
   - layout: full
-    images: [bargz-photo3.png]   # CD mockup, front and back (added 23/12)
+    images: [bargz-photo3.png]   # CD mockup, front (31/12: new file. Before: front and back)
+  - layout: full
+    images: [bargz-photo4.png]   # CD mockup, back (added 31/12)
 
 # Before (22/12):
 # cover:

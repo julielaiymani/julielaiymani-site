@@ -82,6 +82,7 @@
   --fs-text: 0.9375rem;                                        /* 15  every text but the name */
   --fs-display: var(--fs-text);                                /* 15  project titles (capitals) */
   --fs-name: clamp(1.375rem, 1.1rem + 0.45vw, 1.625rem);       /* 22 → 26  the name on the Index */
+  --fs-name-m: 1.375rem;                                       /* 22  the name on the Index, phones and tablets (phones: 20, section 5) */
   --fs-index-m: 1.125rem;                                      /* 18  Index titles, phones and tablets */
   --fs-index: min(clamp(1rem, 0.8rem + 0.8vw, 1.625rem), 4.5svh); /* 16 → 26  home index and gallery titles */
   --fs-more: clamp(1rem, 0.9rem + 0.4vw, 1.375rem);          /* 16 → 22  more projects */
@@ -274,7 +275,17 @@ em { font-style: normal; }                 /* Before Apfel: italic */
 /* Phones: Projects / About stay visible in the header (no menu button) */
 @media (max-width: 767.98px) {
   .site-nav ul { gap: 1.25rem; }
-  :root { --footer-h: 5.5rem; }             /* footer on two lines */
+  :root {
+    --footer-h: 5.5rem;                     /* until measured */
+    /* 31/12, phone sizes, all of them here (rem: they follow the browser's text size) */
+    --fs-text: 0.875rem;                    /* 14  texts, subtitle, Client / Roles, View project. Before: 15 */
+    --fs-display: 0.9375rem;                /* 15  project titles (unchanged) */
+    --fs-name-m: 1.25rem;                   /* 20  the name on the Index. Before: 22 */
+    --fs-brand: 1.0625rem;                  /* 17  the name in the header. Before: 16 */
+    --fs-index-m: 1rem;                     /* 16  Index titles, Next Project. Before: 18 */
+  }
+  .project__description,
+  .about__text { line-height: 1.6; }        /* 14 px texts. Before: 1.5 (body) */
 }
 
 /* Nav and footer: their own margins, close to the edges, on every screen
@@ -438,13 +449,17 @@ em { font-style: normal; }                 /* Before Apfel: italic */
 .page-home .index-hero__title { view-transition-name: hero-sub; }
 /* back to the Index: the subtitle is uncovered by the falling page, not drawn over it */
 html.vt-leave .page-home .index-hero__title { view-transition-name: none; }
-/* Variant "header fixe" (?name=fixed, back with ?name=morph) and phones:
+/* Variant "header fixe" (?name=fixed, back with ?name=morph):
    no morph, the big name fades out and the small one fades in */
 html.name-fixed .page-home .index-hero__name { view-transition-name: hero-name; }
 html.name-fixed.vt-leave .page-home .index-hero__name { view-transition-name: none; }
+/* Phones (31/12): the name morphs as on desktop. Before: like "header fixe"
+   (hero-name, no morph). Back to the Index, the subtitle keeps its own layer so
+   it can fade in (section 12). The two names have the same letter spacing, so
+   one is exactly the other, scaled: no jump when they swap. */
 @media (max-width: 767.98px) {
-  .page-home .index-hero__name { view-transition-name: hero-name; }
-  html.vt-leave .page-home .index-hero__name { view-transition-name: none; }
+  html.vt-leave .page-home .index-hero__title { view-transition-name: hero-sub; }
+  .brand__name { letter-spacing: -0.02em; }   /* as .index-hero__name. Before: 0 */
 }
 .index-view--editorial {
   row-gap: var(--space-m);
@@ -508,7 +523,8 @@ html.name-fixed.vt-leave .page-home .index-hero__name { view-transition-name: no
   text-transform: uppercase;    /* Before: capitalize */
 }
 .project__description { color: var(--c-muted); }   /* secondary white, 70 % (23/12). Before: --c-fg */
-.project__head .meta-list { color: var(--c-muted); } /* Client / Roles, same. Before: --c-fg */
+.project__head .meta-list,
+.project__meta { color: var(--c-muted); } /* Client / Roles, same. Before: --c-fg */
 .project__description p { max-width: 42rem; }
 .project__description p + p { margin-top: 1em; }
 /* Credits under the description: 20 px below it, aligned with it, a little
@@ -537,6 +553,9 @@ html.name-fixed.vt-leave .page-home .index-hero__name { view-transition-name: no
 .meta-list dt { text-transform: uppercase; flex: none; }
 .meta-list dd { text-transform: capitalize; text-align: right; max-width: 26rem; } /* Before: uppercase */
 .meta-list a:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+
+/* 31/12: the copy after the last visual (partials/project-meta.njk), phones only */
+.project__meta { display: none; }
 
 .more { flex: none; }
 .more__label {
@@ -784,8 +803,17 @@ main { flex: 1 0 auto; }
 .has-ratio > picture img { width: 100%; height: 100%; object-fit: cover; }
 
 @media (max-width: 767.98px) {
-  .meta-list__row { flex-direction: column; gap: 0.25rem; }
-  .meta-list dd { text-align: left; }
+  /* Phones (31/12): Client / Roles / Links after the last visual, not in the header.
+     label → value 8 px; 16 px on each side of the thin lines, which are only
+     between the rows (the space around the block is the strip's gap, 32 px).
+     Before: .meta-list__row { gap: 0.25rem; } and, in the header (section 17b),
+     padding-block 1rem, a line under each row. */
+  .project__head .meta-list { display: none; }
+  .project__meta { display: block; }
+  .meta-list__row { flex-direction: column; gap: var(--space-xs); padding-block: var(--space-s); margin-bottom: 0; }
+  .meta-list__row:first-child { padding-top: 0; }
+  .meta-list__row:last-child { padding-bottom: 0; border-bottom: 0; }
+  .meta-list dd { text-align: left; overflow-wrap: break-word; }
 }
 
 /* Client / Roles from 768 px: labels in one column (as wide as the longest
@@ -987,6 +1015,31 @@ main { flex: 1 0 auto; }
      when the name grows: never over the big name. Before: 250 ms out, 350 ms in */
   html.vt-home::view-transition-old(brand-star) { animation: vt-out 80ms linear both; }
   html.vt-home::view-transition-new(brand-star) { animation: fade-in 180ms linear 260ms both; }
+  /* Phones (31/12): the desktop rules above, a little slower (450 ms), and:
+     - opening: the asterisk fades in with its 60° turn once the name has shrunk
+     - back to the Index, the same in reverse: the asterisk turns back and fades
+       out, then the name grows, grey → white, and the subtitle fades in.
+     Before: name faded out and in, without changing size. */
+  @media (max-width: 767.98px) {
+    :root { --name-dur: 450ms; }
+    html.vt-home.vt-enter::view-transition-new(brand-star) { animation: star-in 350ms var(--name-ease) 260ms both; }
+    html.vt-home.vt-leave::view-transition-old(brand-star) { animation: star-out 120ms linear both; }
+    html.vt-home.vt-leave::view-transition-group(brand-name) { animation-delay: 80ms; }
+    html.vt-home.vt-leave::view-transition-new(brand-name) { animation: vt-name-dim var(--name-dur) var(--name-ease-back) 80ms reverse both; }
+    html.vt-home.vt-leave::view-transition-new(hero-sub) { animation: fade-in 300ms linear 250ms both; }
+
+    /* No page transitions (html.from-index / page-fade, base.njk): the arriving
+       page starts with the name as it was on the previous one, then takes it to
+       its size. 20 px ⇄ 17 px (--fs-name-m, --fs-brand), centres 1.2 px apart. */
+    html.from-index .brand__name { transform-origin: 0 50%; animation: name-shrink var(--name-dur) var(--name-ease) backwards; }
+    html.from-index .brand__star { animation: star-in 350ms var(--name-ease) 260ms backwards; }
+    html.page-fade .page-home .index-hero__name { transform-origin: 0 50%; animation: name-grow var(--name-dur) var(--name-ease) backwards; }
+  }
+  :root { --name-ease-back: cubic-bezier(0.32, 0, 0.67, 0); }   /* --name-ease mirrored, for "reverse" */
+  @keyframes name-shrink { from { color: var(--c-fg); transform: translateY(calc(var(--fs-name-m) * 0.46 - 0.5rem)) scale(1.1765); } }
+  @keyframes name-grow { from { color: var(--c-muted); transform: translateY(calc(0.5rem - var(--fs-name-m) * 0.46)) scale(0.85); } }
+  @keyframes star-in { from { opacity: 0; transform: rotate(-60deg); } }
+  @keyframes star-out { to { opacity: 0; transform: rotate(-60deg); } }
   html:not(.vt-home)::view-transition-group(brand-name),
   html:not(.vt-home)::view-transition-new(brand-name),
   html:not(.vt-home)::view-transition-group(brand-star),
@@ -1156,6 +1209,27 @@ main { flex: 1 0 auto; }
    content instead (html.page-fade, set in base.njk). Header and footer still. */
 html.page-fade main { animation: fade-in 450ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
 @keyframes fade-in { from { opacity: 0; } }
+/* Phones (31/12): back to the Index this way, the name stays and changes size
+   (section 12); only the subtitle and the list fade in. Opening a project, the
+   subtitle, gone with the Index, is drawn again under the name to fade out.
+   Before: the whole content of the Index faded in, name included. */
+@media (max-width: 767.98px) {
+  html.page-fade .page-home main { animation: none; }
+  html.page-fade .page-home .index-hero__title,
+  html.page-fade .page-home .index { animation: fade-in 450ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+  html.from-index .site-header::after {
+    content: "Art Direction * Graphic Design";
+    content: "Art Direction * Graphic Design" / "";   /* not read aloud */
+    position: absolute;
+    top: calc(var(--home-name-top) + var(--fs-name-m) * 0.92 + var(--space-xs));
+    left: calc(var(--edge) + env(safe-area-inset-left, 0px));
+    font-size: var(--fs-text);
+    line-height: 1.2;
+    color: var(--c-muted);
+    animation: sub-out 200ms linear both;
+  }
+  @keyframes sub-out { to { opacity: 0; visibility: hidden; } }
+}
 
 /* 12b. Project page arrival, in two steps (23/12, 20h20) --------------------
    Same on every arrival: from the Index, from More projects, on reload.
@@ -1201,6 +1275,15 @@ html.page-fade body.page-project main { animation: none; }
 
 /* "Reduce motion" on (system setting): the entrances keep only their fade,
    nothing moves. Same durations and stagger as above. */
+/* Phones (31/12): the name changes shade only (no change of size, no blink), the
+   asterisk fades in without turning. Before: name and asterisk faded in, 300 ms */
+@media (max-width: 767.98px) and (prefers-reduced-motion: reduce) {
+  html.from-index .brand__name { animation: name-to-grey 300ms linear backwards; }
+  html.from-index .brand__star { animation: fade-in 300ms linear backwards; }
+  html.page-fade .page-home .index-hero__name { animation: name-to-white 300ms linear backwards; }
+}
+@keyframes name-to-grey { from { color: var(--c-fg); } }
+@keyframes name-to-white { from { color: var(--c-muted); } }
 @media (prefers-reduced-motion: reduce) {
   html.intro .index__item { animation: fade-in 500ms var(--ease-out) calc(250ms + var(--i, 0) * 100ms) backwards; }
   html.intro .index-hero__name { animation: fade-in 700ms var(--ease-out) backwards; }
@@ -1683,6 +1766,29 @@ html.page-fade body.page-project main { animation: none; }
     padding-inline: calc((min(var(--content-max), 100% - 2 * var(--pad)) + var(--gutter)) / 6);
   }
 }
+/* Phones (31/12): the veil still covers the whole screen, but only the block
+   between the header and the footer scrolls, so the text never passes over the
+   name. On the Index that zone starts under the subtitle (--home-top, section 17b).
+   Safe areas are in the measured --frame-top / --frame-bottom (base.njk).
+   Before: the whole overlay scrolled, its padding with it. */
+@media (max-width: 767.98px) {
+  .about-overlay {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding-top: var(--frame-top, var(--header-h));
+    padding-bottom: var(--frame-bottom, var(--footer-h));
+  }
+  .page-home .about-overlay { padding-top: var(--home-top); }
+  .page-home .about-overlay__bar { display: none; }        /* its room is taken by the name and subtitle */
+  .about-overlay__inner {
+    flex: 1 1 auto;
+    min-height: 0;
+    padding-block: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
 /* "Reduce motion" on: the About fade is kept (an opacity change, no movement).
    Before:
 @media (prefers-reduced-motion: reduce) {
@@ -1982,23 +2088,14 @@ html.project-columns .page-project .strip .more { width: min(100%, 28rem); }
    Before: 16 px, and 93 px (row padding 24 + margin 24 + head 44) */
 /* Before (30/12, 17h): head padding-bottom 1.75rem; meta-list margin-top 1.375rem;
    last row padding-bottom 0.75rem (rows: padding-bottom 1.5rem + margin-bottom 1.5rem, gap 0.25rem) */
-/* Phones, Client / Roles (30/12, 17h): a plain box model, no margin added to padding.
-   - description (credits included) → the Client / Roles block: 24 px
-     (the header's row gap, 16, + 8)
-   - each block (Client, Roles): 16 px above and below, its thin line under it
-   - label → value: 8 px; long values wrap
-   - last line → first image: 24 px
-   Labels, values, lines and images on the same side margins (--edge). */
+/* Phones (31/12): header → title 32 px (the page starts at the header's measured
+   bottom, safe area included: .scroller, section 18), description or credits →
+   first image 40 px. Client / Roles / Links → Next Project: 40 px, the 32 px gap
+   of .strip__track + 8 (section 21). Before: 24, 32 and 32 px; 8, 24 and 32 px. Client / Roles are after the last
+   visual now (section 10, with .meta-list). Before (30/12, 17h): their spacing here,
+   16 px above and below each block, 8 px label → value. */
 @media (max-width: 767.98px) {
-  .page-project .project__head { padding-bottom: 1.5rem; }    /* last line → first image: 24 px */
-  .page-project .project__head .meta-list { margin-top: calc(1.5rem - var(--space-s)); }   /* + the 16 px row gap = 24 px */
-  .page-project .project__head .meta-list__row,
-  .page-project .project__head .meta-list__row:last-child {
-    gap: 0.5rem;                            /* label → value: 8 px */
-    padding-block: 1rem;                    /* 16 px above and below each block */
-    margin-bottom: 0;
-  }
-  .page-project .project__head .meta-list dd { white-space: normal; overflow-wrap: break-word; }
+  .page-project .project__head { padding-block: var(--space-m) calc(var(--space-b) + var(--space-s)); }
 }
 
 /* Project pages below 1024 px (23/12): the texts and the start of the images
@@ -2024,9 +2121,9 @@ html.project-columns .page-project .strip .more { width: min(100%, 28rem); }
    under them. --home-top: where the list area starts (under the subtitle,
    plus a little air). */
 @media (max-width: 1023.98px) {
-  .page-home {
+  :root {                                   /* Before: .page-home (31/12: also used on project pages, section 12) */
     --home-name-top: calc(env(safe-area-inset-top, 0px) + (var(--header-h) - 0.75rem) / 2 - 0.125rem);
-    --home-top: calc(var(--home-name-top) + 1.375rem * 0.92 + var(--space-xs) + var(--fs-text) * 1.2 + clamp(1.5rem, 4vw, 2.5rem));
+    --home-top: calc(var(--home-name-top) + var(--fs-name-m) * 0.92 + var(--space-xs) + var(--fs-text) * 1.2 + clamp(1.5rem, 4vw, 2.5rem));
   }
   .page-home .index-hero__head {
     position: fixed;
@@ -2035,7 +2132,7 @@ html.project-columns .page-project .strip .more { width: min(100%, 28rem); }
     left: calc(env(safe-area-inset-left, 0px) + var(--edge));
     margin: 0;
   }
-  .page-home .index-hero__name { font-size: 1.375rem; }   /* 22 px, the size of the header row */
+  .page-home .index-hero__name { font-size: var(--fs-name-m); }   /* tablets 22 px, phones 20 px. Before: 1.375rem */
   .page-home .index-hero__title { margin-top: var(--space-xs); }
   .page-home .scroller { margin-top: var(--home-top); padding-top: 0; }
   .page-home main .index-view { padding-top: 0; }          /* over section 18 */
@@ -2082,6 +2179,16 @@ html.project-columns .page-project .strip .more { width: min(100%, 28rem); }
     padding-bottom: 0;
     margin-top: var(--frame-top, var(--header-h));
     margin-bottom: var(--frame-bottom, var(--footer-h));
+  }
+
+  /* Footer (31/12): opaque, edge to edge, down to the bottom of the screen (safe
+     area included), so nothing shows behind its links, page transitions
+     and About included. The side margins become padding.
+     Before: transparent on every size, margin-inline: var(--edge) */
+  .site-footer.container {
+    margin-inline: 0;
+    padding-inline: calc(var(--edge) + env(safe-area-inset-left, 0px)) calc(var(--edge) + env(safe-area-inset-right, 0px));
+    background: var(--c-bg);
   }
 
   /* Index */
@@ -2254,6 +2361,16 @@ html.project-columns .page-project .strip .more { width: min(100%, 28rem); }
   /* the space under the cover: the row's padding (before: the old link's) */
   .index__panel-inner { padding-bottom: var(--row-pad, 1rem); }
 }
+/* Phones (31/12): numbers, asterisk, titles and arrows centred between the lines.
+   The 16 px under the cover stay with the cover: as padding of the panel they
+   were still there when it was folded, so the titles sat 8 px too high.
+   The rows get that height back, evenly (--row-pad). Before: clamp(0.7rem, 2.4dvh, 1.25rem) */
+@media (max-width: 767.98px) {
+  .index__panel-inner { padding-bottom: 0; }
+  .index__cover { margin-bottom: var(--space-s); }
+  .page-home .index__link,
+  .page-home .index__item.is-active .index__link { --row-pad: clamp(1rem, 3dvh, 1.5rem); }
+}
 @media (hover: none), (pointer: coarse) {
   .page-home .index__item {
     display: grid;
@@ -2307,11 +2424,11 @@ html.project-columns .page-project .strip .more { width: min(100%, 28rem); }
 
 /* Links row of Client / Roles (30/12, 17h25): no underline, at rest or on
    hover; a slight change of colour instead (as the other text links). */
-.project__head .meta-list a { text-decoration: none; }
-.project__head .meta-list a:hover { text-decoration: none; color: var(--c-fg); }
-.project__head .meta-list a:focus-visible { color: var(--c-fg); }
+:is(.project__head, .project__meta) .meta-list a { text-decoration: none; }
+:is(.project__head, .project__meta) .meta-list a:hover { text-decoration: none; color: var(--c-fg); }
+:is(.project__head, .project__meta) .meta-list a:focus-visible { color: var(--c-fg); }
 @media (prefers-reduced-motion: no-preference) {
-  .project__head .meta-list a { transition: color var(--dur-micro, 180ms) linear; }
+  :is(.project__head, .project__meta) .meta-list a { transition: color var(--dur-micro, 180ms) linear; }
 }
 
 /* 21. Next Project (30/12) ---------------------------------------------------
@@ -2358,6 +2475,22 @@ html.project-columns .page-project .strip .more { width: min(100%, 28rem); }
   .next__star { transform: none; }
   .next__arrow,
   .next__star { transition: opacity 200ms linear; }
+}
+
+/* Phones (31/12): a full-width row like the Index's (same lines, size and height),
+   the text on the left, the arrow on the right, clickable all along.
+   Before: the text and its arrow side by side, no line. */
+@media (max-width: 767.98px) {
+  .strip .next { padding-top: 0; margin-top: var(--space-xs); }   /* + the 32 px gap = 40 px */
+  .next__link {
+    display: flex;
+    justify-content: space-between;
+    min-height: calc(var(--fs-index-m) + 2 * clamp(1rem, 3dvh, 1.5rem));
+    border-block: 1px solid var(--c-line);
+    font-size: var(--fs-index-m);
+    letter-spacing: 0.02em;
+    line-height: 1;
+  }
 }
 
 /* 22. Asterisk placements (30/12, after the moon test) -----------------------
