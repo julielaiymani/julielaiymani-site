@@ -43,25 +43,29 @@ indexVideo:
 # stays in place of the video when motion is reduced (main.js).
 videoFallback: poster
 
-# Gallery (23/12), in the numbered order of the folder: teaser (photo1),
-# photo2, one video per poster (photo3, photo4), photo5, photo6, photo7.
-# Web copies: videos in web/ (H.264, no sound, .jpg poster = first frame),
-# heavy images in optimized/ (2400 px max, JPEG 95). Originals kept untouched.
+# Gallery, in the numbered order of the folder, renamed by Julie (31/12, 20h40):
+# photo1 to photo7, after the teaser (cover, above). Only the names and the order
+# changed, so the web copies are the same: videos in web/ (H.264, no sound, .jpg
+# poster = first frame), heavy images in optimized/ (2400 px max, JPEG 95; renamed
+# like their originals). Originals kept untouched.
 gallery:
   - layout: full
-    images: [optimized/coralium-cover.jpg]        # 31/12: second. Before: web/coralium-video-teaser.mp4, now the cover
+    images: [optimized/coralium-photo1.jpg]       # coralium-photo1.png (before: coralium-cover.png)
   - layout: full
-    images: [optimized/coralium-photo2.jpg]
+    images: [web/coralium-video-poster-2.mp4]     # coralium-photo2.mov (before: "coralium-photo4-video-posters 2.mov")
   - layout: full
-    images: [web/coralium-video-poster-1.mp4]     # "coralium-photo3-video-posters 2.mov"
+    images: [optimized/coralium-photo3.jpg]       # coralium-photo3.png (before: coralium-photo2.png)
   - layout: full
-    images: [web/coralium-video-poster-2.mp4]     # "coralium-photo4-video-posters 2.mov"
+    images: [web/coralium-video-poster-1.mp4]     # coralium-photo4.mov (before: "coralium-photo3-video-posters 2.mov")
   - layout: full
     images: [coralium-photo5.png]
   - layout: full
     images: [coralium-photo6.png]
   - layout: full
     images: [optimized/coralium-photo7.jpg]
+
+# Before (31/12, 20h20), with the old names: coralium-cover, photo2,
+# web/coralium-video-poster-1.mp4, web/coralium-video-poster-2.mp4, photo5, photo6, photo7
 
 # Before (23/12, 1h): teaser, photo2, web/coralium-video-posters.mp4 (both
 # posters in one video), coralium-photo4.png, coralium-photo5.png,
