@@ -1793,7 +1793,10 @@ html.page-fade body.page-project main { animation: none; }
 }
 /* Phones (31/12): the veil still covers the whole screen, but only the block
    between the header and the footer scrolls, so the text never passes over the
-   name. On the Index that zone starts under the subtitle (--home-top, section 17b).
+   name. 31/12, 20h20: over the Index too, About is placed as over a project (same
+   text, portrait and footer). Before: that zone started under the subtitle
+   (.page-home .about-overlay { padding-top: var(--home-top); }), 34 px lower: About
+   was then taller than the screen, it scrolled and its footer was cut.
    Safe areas are in the measured --frame-top / --frame-bottom (base.njk).
    Before: the whole overlay scrolled, its padding with it. */
 @media (max-width: 767.98px) {
@@ -1804,8 +1807,6 @@ html.page-fade body.page-project main { animation: none; }
     padding-top: var(--frame-top, var(--header-h));
     padding-bottom: var(--frame-bottom, var(--footer-h));
   }
-  .page-home .about-overlay { padding-top: var(--home-top); }
-  .page-home .about-overlay__bar { display: none; }        /* its room is taken by the name and subtitle */
   .about-overlay__inner {
     flex: 1 1 auto;
     min-height: 0;
@@ -2317,6 +2318,18 @@ html.project-columns .page-project .strip .more { width: min(100%, 28rem); }
     .about-overlay { bottom: auto; height: 100dvh; }
   }
   .site-footer--copy.container { display: flex; }
+}
+/* About on phones (31/12, 20h20): seen whole, footer included, on an iPhone with
+   Safari's bar shown (≈ 390 × 664): there, less space between the text and the
+   portrait (64 → 40 px) and above the footer. 37 px above the text at least: on the
+   Index, the subtitle is there. svh: nothing moves when the bar folds away.
+   Before: padding-block as just above, row-gap: var(--space-l) (64 px). */
+@media (max-width: 767.98px) {
+  .about {
+    --about-room: calc((100svh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) * 0.28);
+    row-gap: clamp(2.5rem, var(--about-room) - 9.125rem, var(--space-l));
+    padding-block: max(2.3125rem, 1rem + 4vw) clamp(1rem, var(--about-room) - 10.625rem, max(2.3125rem, 1rem + 4vw));
+  }
 }
 /* (31/12, 19h45: the rule for browsers without dvh is gone, body position: fixed;
    the page scrolls, its end can always be reached.) */

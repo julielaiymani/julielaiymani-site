@@ -12,6 +12,34 @@
   <meta property="og:url" content="{{ site.url }}{{ page.url }}">
   {# Search engines allowed (31/12). Before, while the redesign was in progress:
   <meta name="robots" content="noindex, nofollow"> #}
+  {# 31/12: who the site belongs to and the official accounts, for search engines
+     (schema.org, not shown on the page). Index only; values from _data/site.json. #}
+  {% if page.url == "/" %}
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "{{ site.url }}/#website",
+        "url": "{{ site.url }}/",
+        "name": {{ site.name | dump | safe }},
+        "inLanguage": "en",
+        "about": { "@id": "{{ site.url }}/#person" }
+      },
+      {
+        "@type": "Person",
+        "@id": "{{ site.url }}/#person",
+        "name": {{ site.name | dump | safe }},
+        "url": "{{ site.url }}/",
+        "jobTitle": ["Art Director", "Graphic Designer"],
+        "description": {{ site.description | dump | safe }},
+        "sameAs": [{{ site.instagram.url | dump | safe }}, {{ site.behance.url | dump | safe }}]
+      }
+    ]
+  }
+  </script>
+  {% endif %}
   {# 30/12: assets/images/favicon.png (the asterisk). Before:
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon/favicon-32.png?v={{ build }}">
   <link rel="apple-touch-icon" href="/assets/favicon/apple-touch-icon.png?v={{ build }}"> #}

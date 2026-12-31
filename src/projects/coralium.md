@@ -17,11 +17,20 @@ credits:
   # Before (23/12): "In collaboration with Salomé Thorel, Louisa Hidalgo Barquero and Valentin Horn-Vogenstahl"
   # Before: "Fictional project produced in collaboration with …"
 
-# Cover: the new image (coralium-cover.png, web copy in optimized/), the same
-# everywhere: Index preview, project page, desktop and mobile.
+# 31/12, 20h20: the teaser (coralium-photo1-video-teaser.mp4), the video of the Index
+# cover, opens the project page; the still (first frame) shows while it loads, if it
+# can't play and when motion is reduced. The cover image comes second (gallery).
+# Before: the image coralium-cover.png (web copy) first, the teaser second:
+# cover:
+#   file: optimized/coralium-cover.jpg
+#   position: 50% 50%
 cover:
-  file: optimized/coralium-cover.jpg
+  file: web/coralium-video-teaser.jpg
   position: 50% 50%
+coverVideo:
+  file: web/coralium-video-teaser.mp4
+  fit: cover
+  fallback: true
 
 # Index cover (30/12, 21h): the teaser coralium-photo1-video-teaser.mp4, 16:9,
 # desktop and phones. Web copy in web/ (1280 px wide, H.264 CRF 24, no sound,
@@ -40,7 +49,7 @@ videoFallback: poster
 # heavy images in optimized/ (2400 px max, JPEG 95). Originals kept untouched.
 gallery:
   - layout: full
-    images: [web/coralium-video-teaser.mp4]       # coralium-photo1-video-teaser.mp4
+    images: [optimized/coralium-cover.jpg]        # 31/12: second. Before: web/coralium-video-teaser.mp4, now the cover
   - layout: full
     images: [optimized/coralium-photo2.jpg]
   - layout: full
