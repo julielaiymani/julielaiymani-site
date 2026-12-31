@@ -6,12 +6,8 @@
    Keeps the "more" class: same place and width in the strip (main.css, main.js). #}
 {% for p in collections.projects | otherProjects(page.url, 1) %}
 <nav class="more next strip__item" aria-label="Next project" data-strip-item>
-  <a class="next__link" href="{{ p.url }}">
-    <span class="next__label">Next Project<span class="visually-hidden">: {{ p.data.title }}</span></span>
-    <span class="next__mark" aria-hidden="true">
-      <span class="next__arrow">{% include "partials/arrow.njk" %}</span>
-      <span class="next__star star-mark"></span>
-    </span>
-  </a>
+  {# the button itself: partials/cta.njk, shared with "View Project" on the Index #}
+  {% set ctaUrl = p.url %}{% set ctaLabel = "Next Project" %}{% set ctaTitle = p.data.title %}
+  {% include "partials/cta.njk" %}
 </nav>
 {% endfor %}

@@ -1,4 +1,4 @@
-<footer class="site-footer container" id="site-footer">
+<footer class="site-footer container{% if footerCopy %} site-footer--copy{% endif %}"{% if not footerCopy %} id="site-footer"{% endif %}>
   {# Instagram bottom left, email bottom right (same side margins as the header).
      Before: email, Instagram, Behance on the left and
      <p class="site-footer__credit">© {{ site.name }} — {{ site.year }}</p> on the right. #}

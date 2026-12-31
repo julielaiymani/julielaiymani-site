@@ -15,6 +15,16 @@ bodyClass: page-project
 #}
 {% set slug = page.fileSlug %}
 <article class="project">
+  {# 31/12, test: ambient light behind the gallery (main.css, section 28; main.js,
+     initProjectGlow): one per visual, in the order of the strip, only the one
+     of the main visual shown is lit. Phones: the first one only. ?glow=off hides it. #}
+  <div class="project-glow" aria-hidden="true">
+    <img class="project-glow__item" src="{% glow cover.file | projectAsset(slug) %}" alt="" width="64" height="64" decoding="async">
+    {% asyncEach row in gallery %}{% asyncEach file in row.images %}
+    <img class="project-glow__item" src="{% glow file | projectAsset(slug) %}" alt="" width="64" height="64" decoding="async">
+    {% endeach %}{% endeach %}
+  </div>
+
   <header class="project__head container grid" data-reveal-text>
     <h1 class="project__title">{{ title }}</h1>
     <div class="project__description">

@@ -27,6 +27,16 @@ bodyClass: page-home
     <p class="index-hero__title">Art Direction <span class="index-hero__star">*</span> Graphic Design</p>
   </div>
 
+  {# 31/12, test: ambient light behind the cover shown (main.css, section 27;
+     main.js, initIndexGlow). A tiny picture per project, blurred; for a video, from its
+     still image, so the light never flickers. Decorative. ?glow=off hides it. #}
+  <div class="index-glow" aria-hidden="true">
+    {% asyncEach p in collections.projects %}
+    {% if p.data.indexVideo %}{% set glowFile = p.data.indexVideo.still %}{% else %}{% set glowFile = (p.data.preview or p.data.cover).file %}{% endif %}
+    <img class="index-glow__item" data-glow="{{ p.page.fileSlug }}" src="{% glow glowFile | projectAsset(p.page.fileSlug) %}" alt="" width="64" height="64" decoding="async">
+    {% endeach %}
+  </div>
+
   <div class="index-hero__stage">
     {# Cover of the first project on arrival, then of the hovered / focused one. Decorative only — desktop. #}
     <div class="index-preview" aria-hidden="true">
@@ -86,7 +96,8 @@ bodyClass: page-home
         </a>
         {# 30/12, 16h55, touch screens: "View project →" on the open / active
            row's line, at its right, opening the project (the title unfolds).
-           Hidden with a mouse (main.css, 19d). #}
+           Hidden with a mouse (main.css, 19d). 31/12: tablets only; on phones,
+           "View Project" is under the cover (below). #}
         <a class="index__go" href="{{ p.url }}">View project<span class="visually-hidden">: {{ p.data.title }}</span> {% include "partials/arrow.njk" %}</a>
         {# 30/12, phones and tablets (< 1024 px): the row unfolds like a divider,
            its cover and a "View project" link under the title (main.js,
@@ -95,9 +106,12 @@ bodyClass: page-home
         <div class="index__panel" id="index-panel-{{ p.page.fileSlug }}">
           <div class="index__panel-inner">
             <a class="index__cover" href="{{ p.url }}" tabindex="-1" aria-hidden="true">
-              {% image panelImage.file | projectAsset(p.page.fileSlug), "", "(min-width: 1024px) 1px, 92vw", { position: panelImage.position, eager: loop.first } %}
+              {% image panelImage.file | projectAsset(p.page.fileSlug), "", "(min-width: 1024px) and (orientation: landscape) 1px, (min-width: 768px) 640px, 92vw", { position: panelImage.position, eager: loop.first } %}
               {% if p.data.indexVideo %}{% video p.data.indexVideo.file | projectAsset(p.page.fileSlug), "", { fit: "contain", fallback: true, autoplay: loop.first, preload: ("auto" if loop.first else "none"), class: "index-video" } %}{% endif %}
             </a>
+            {# 31/12, phones: "View Project", the same button as "Next Project" #}
+            {% set ctaUrl = p.url %}{% set ctaLabel = "View Project" %}{% set ctaTitle = p.data.title %}
+            {% include "partials/cta.njk" %}
             {# 30/12, 16h55: moved to the row's line (.index__go). Before:
             <a class="index__view" href="{{ p.url }}">View project <span aria-hidden="true">↗</span></a> #}
           </div>

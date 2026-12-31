@@ -55,14 +55,16 @@
       //   ?fade=600          About overlay fade, in ms
       //   ?cursor=rings      the previous cursor (two rings); ?cursor=dot the sober one
       //   ?name=fixed        Index ⇄ project: the name fades instead of shrinking; ?name=morph to go back
+      //   ?glow=off          Index and project pages without their ambient light; ?glow=on to go back
       //   ?index=classic     the previous Index composition (test-index-visual); ?index=h the new one
       try {
         var params = new URLSearchParams(location.search);
-        ["motion", "slide", "right", "veil", "fade", "cursor", "name", "index", "project"].forEach(function (key) {
+        ["motion", "slide", "right", "veil", "fade", "cursor", "name", "index", "project", "glow"].forEach(function (key) {
           var value = params.get(key);
           if (value) store.setItem(key, value);
         });
         if (store.getItem("motion") === "off") root.classList.add("motion-off");
+        if (store.getItem("glow") === "off") root.classList.add("glow-off");
         // 23/12: the vertical list (classic) is the Index again; ?index=h = the horizontal test, ?index=classic back.
         // Before: if (store.getItem("index") === "classic") root.classList.add("index-classic");
         if (store.getItem("index") !== "h") root.classList.add("index-classic");
@@ -152,9 +154,16 @@
       // Scroll positions: saved when leaving a page and set again on return
       // (Back / Forward, and any way back to the Index). x = the image strip
       // of a project page (horizontal scroll).
+      // Phones: the page itself scrolls (main.css, 18b); larger screens: #scroller
+      function pageScrolls() {
+        return !!window.matchMedia && matchMedia("(max-width: 767.98px), (max-height: 539.98px) and (pointer: coarse)").matches;
+      }
+      function scrollBox() { return pageScrolls() ? document.scrollingElement : document.getElementById("scroller"); }
+      // Phones: back to the Index by a link, it starts from its top, where the open
+      // project (the first one) is. Back / Forward: the position is kept.
       function saveScroll() {
         var list = document.querySelector(".index");
-        var scroller = document.getElementById("scroller");
+        var scroller = scrollBox();
         var strip = document.getElementById("strip");
         try {
           store.setItem("scroll:" + location.pathname, JSON.stringify({
@@ -168,7 +177,7 @@
         try {
           var saved = JSON.parse(store.getItem("scroll:" + location.pathname) || "null");
           if (!saved) return;
-          var scroller = document.getElementById("scroller");
+          var scroller = scrollBox();
           if (scroller) scroller.scrollTop = saved.y;
           var strip = document.getElementById("strip");
           if (strip) strip.scrollLeft = saved.x || 0;
@@ -184,7 +193,7 @@
           var nav = performance.getEntriesByType && performance.getEntriesByType("navigation")[0];
           var back = nav && nav.type === "back_forward";
           var fromOther = document.referrer && kind(document.referrer) !== "home" && new URL(document.referrer).origin === location.origin;
-          if (back || (kind(location.href) === "home" && fromOther)) restoreScroll();
+          if (back || (kind(location.href) === "home" && fromOther && !pageScrolls())) restoreScroll();
         });
       }
       // Where the visitor comes from / goes to. Chrome tells it directly
@@ -219,7 +228,7 @@
         var nav = performance.getEntriesByType && performance.getEntriesByType("navigation")[0];
         var traverse = (activation && activation.navigationType === "traverse") || (nav && nav.type === "back_forward") || restored;
         var type = slideType(from, location.href, traverse);
-        if (traverse || (kind(location.href) === "home" && from && kind(from) !== "home")) restoreScroll();
+        if (traverse || (kind(location.href) === "home" && from && kind(from) !== "home" && !pageScrolls())) restoreScroll();
         try { store.removeItem("nextUrl"); } catch (err) {}
         if (!e.viewTransition) return;
         if (motionOff) return e.viewTransition.skipTransition();
@@ -315,8 +324,11 @@
     <main id="main">
       {{ content | safe }}
     </main>
+    {# 31/12: in the scrolling area. Phones: at the end of the content. Larger
+       screens: still fixed at the bottom (position: absolute, main.css 6),
+       nothing changes. Before: after this </div>. #}
+    {% include "partials/footer.njk" %}
   </div>
-  {% include "partials/footer.njk" %}
   <script id="page-frame">
     // Page frame: the real heights of the header and the footer (they change
     // with the screen size and the fonts) leave room for them at the top and
@@ -352,6 +364,8 @@
       <div class="about-overlay__content">
         {% include "partials/about-content.njk" %}
       </div>
+      {# Phones only (main.css, 18b): the page's footer is under the overlay #}
+      {% set footerCopy = true %}{% include "partials/footer.njk" %}
     </div>
   </div>
   {% endif %}

@@ -8,6 +8,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import Image from "@11ty/eleventy-img";
+import sharp from "sharp";                     // comes with eleventy-img
 
 const IMAGE_WIDTHS = [640, 1024, 1600, 2400, "auto"]; // "auto" = original width, never upscaled
 const IMAGE_FORMATS = ["webp", "jpeg"];
@@ -116,6 +117,39 @@ function videoShortcode(src, label = "", options = {}) {
 </div>`;
 }
 
+/**
+ * {% glow src %}: a 64 px picture of the light a still image gives (data URI,
+ * less than 1 KB), for the ambient light of the Index and of the project pages
+ * (main.css, sections 27 and 28). For a video: its still (…-start.jpg or ….jpg).
+ * Every pixel is its main colour (70 %, black doesn't count: a yellow logo on
+ * black gives yellow) mixed with the image itself (30 %), already soft: phones show it
+ * without any CSS blur.
+ */
+const glowCache = new Map();
+async function glowShortcode(src) {
+  if (/\.mp4$/i.test(src)) {
+    src = [src.replace(/\.mp4$/i, "-start.jpg"), src.replace(/\.mp4$/i, ".jpg")].find((f) => fs.existsSync(f)) || "";
+  }
+  if (!src || !fs.existsSync(src)) return "data:,";
+  const key = `${src}:${fs.statSync(src).mtimeMs}`;           // one calculation per file while "npm start" runs
+  if (!glowCache.has(key)) glowCache.set(key, glowLight(src));
+  return glowCache.get(key);
+}
+async function glowLight(src) {
+  const size = 64;
+  const pixels = await sharp(src).resize(size, size, { fit: "cover" }).removeAlpha().toColourspace("srgb").raw().toBuffer();
+  const sum = [0, 0, 0];
+  for (let i = 0; i < pixels.length; i += 3) {
+    const weight = (Math.max(pixels[i], pixels[i + 1], pixels[i + 2]) / 255) ** 2;
+    for (let c = 0; c < 3; c++) sum[c] += pixels[i + c] * weight;
+  }
+  const top = Math.max(...sum) || 1;
+  const main = sum.map((v) => (v / top) * 235);              // as bright from one project to the next
+  const light = Buffer.from(pixels.map((v, i) => Math.round(main[i % 3] * 0.7 + v * 0.3)));
+  const webp = await sharp(light, { raw: { width: size, height: size, channels: 3 } }).blur(8).webp({ quality: 80 }).toBuffer();
+  return `data:image/webp;base64,${webp.toString("base64")}`;
+}
+
 export default function (eleventyConfig) {
   // Static files copied as they are
   eleventyConfig.addPassthroughCopy({ "src/assets/fonts": "assets/fonts" });
@@ -125,7 +159,7 @@ export default function (eleventyConfig) {
   eleventyConfig.addPassthroughCopy({ "src/assets/css": "assets/css" });
   eleventyConfig.addPassthroughCopy({ "src/assets/js": "assets/js" });
   eleventyConfig.addPassthroughCopy({ "src/assets/favicon": "assets/favicon" });
-  eleventyConfig.addPassthroughCopy("assets/images/astrerisk.svg"); // the asterisk (main.css, masks)
+  eleventyConfig.addPassthroughCopy("assets/images/astrerisk*.svg"); // the asterisk (main.css, masks); -square: the header on phones
   eleventyConfig.addPassthroughCopy("assets/images/favicon.png"); // 30/12: the favicon (base.njk)
   eleventyConfig.addPassthroughCopy("assets/projects/*/web"); // web-ready videos + posters
   eleventyConfig.addPassthroughCopy("CNAME"); // custom domain for GitHub Pages
@@ -136,6 +170,7 @@ export default function (eleventyConfig) {
 
   eleventyConfig.addAsyncShortcode("image", imageShortcode);
   eleventyConfig.addShortcode("video", videoShortcode);
+  eleventyConfig.addAsyncShortcode("glow", glowShortcode);
 
   // True when a gallery file is a video
   eleventyConfig.addFilter("isVideo", (file) => /\.mp4$/i.test(file));

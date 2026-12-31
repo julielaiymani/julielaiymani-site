@@ -47,7 +47,8 @@
   /* Colours */
   /* Harmonisation 23/12: every colour of the interface from two channels.
      Contrast on the background: text 15:1, secondary 8:1, credits 5.3:1 (AA). */
-  --c-bg-rgb: 11 11 12;                     /* #0b0b0c */
+  --c-bg-rgb: 5 5 5;                        /* #050505, 31/12, whole site (pure black smears on OLED phones when scrolling).
+                                               Between (31/12, test): 0 0 0, About excepted. Before: 11 11 12 (#0b0b0c) */
   --c-fg-rgb: 231 231 231;                  /* #e7e7e7 */
   --c-bg: rgb(var(--c-bg-rgb));             /* background */
   --c-fg: rgb(var(--c-fg-rgb));             /* main text */
@@ -74,21 +75,23 @@
 
   /* Type scale */
   /* Harmonisation 23/12: one size for the texts (15), one for the frame (12),
-     the name apart (22 → 26), the Index list on phones (18). The hierarchy
+     the name apart (22 → 26). 31/12, 19h50: the same on every screen, 12 for the
+     nav, the footer and the small numbers. The hierarchy
      comes from capitals, the shades of white and the spacing.
      Before: --fs-display clamp(1.75rem, 1.55rem + 0.35vw, 2rem) (28 → 32),
      --fs-body clamp(0.875rem, 0.85rem + 0.1vw, 0.9375rem) (14 → 15),
      --fs-list clamp(0.875rem, 0.8rem + 0.2vw, 1rem) (14 → 16) */
-  --fs-text: 0.9375rem;                                        /* 15  every text but the name */
+  --fs-text: 0.9375rem;                                        /* 15  every text but the name, on every screen */
   --fs-display: var(--fs-text);                                /* 15  project titles (capitals) */
   --fs-name: clamp(1.375rem, 1.1rem + 0.45vw, 1.625rem);       /* 22 → 26  the name on the Index */
   --fs-name-m: 1.375rem;                                       /* 22  the name on the Index, phones and tablets (phones: 20, section 5) */
-  --fs-index-m: 1.125rem;                                      /* 18  Index titles, phones and tablets */
+  --fs-sub: var(--fs-text);                                    /* 15  "Art Direction * Graphic Design" (phones: 14, section 5) */
+  --fs-index-m: var(--fs-text);                                /* 15  Index titles, View / Next Project, phones and tablets. Before: 1.125rem (18) */
   --fs-index: min(clamp(1rem, 0.8rem + 0.8vw, 1.625rem), 4.5svh); /* 16 → 26  home index and gallery titles */
   --fs-more: clamp(1rem, 0.9rem + 0.4vw, 1.375rem);          /* 16 → 22  more projects */
   --fs-brand: clamp(1rem, 0.89rem + 0.35vw, 1.375rem);        /* 16 → 22  header name */
   --fs-body: var(--fs-text);                                   /* 15  running text */
-  --fs-small: 0.75rem;                                         /* 12       labels, footer (minimum) */
+  --fs-small: 0.75rem;                                         /* 12  nav, footer, small numbers */
 
   /* Spacing */
   --gutter: clamp(1rem, 0.6rem + 1.4vw, 2rem);                /* 16 → 32  grid gap */
@@ -242,6 +245,18 @@ em { font-style: normal; }                 /* Before Apfel: italic */
   align-self: center;
   color: inherit;                           /* the colour of the name, hover included */
 }
+/* Phones (31/12): the asterisk keeps its exact proportions. Whole pixels (box
+   11 px, drawing 9 px) and the same drawing centred in a square file
+   (astrerisk-square.svg): the browser rounds the width and the height alike.
+   Before: box 10.54 px, drawing 8.21 × 8.44 px, each side rounded on its own. */
+@media (max-width: 767.98px) {
+  .brand .brand__star {                     /* over .star-mark, further down */
+    --star-size: 11px;
+    aspect-ratio: 1;
+    -webkit-mask: url("/assets/images/astrerisk-square.svg") center / 9px 9px no-repeat;
+            mask: url("/assets/images/astrerisk-square.svg") center / 9px 9px no-repeat;
+  }
+}
 /* (Not shown any more: the role under the name, kept for a return) */
 .brand__role {
   font-family: var(--font-serif);
@@ -275,17 +290,24 @@ em { font-style: normal; }                 /* Before Apfel: italic */
 /* Phones: Projects / About stay visible in the header (no menu button) */
 @media (max-width: 767.98px) {
   .site-nav ul { gap: 1.25rem; }
+  :root { --footer-h: 5.5rem; }             /* until measured */
+}
+/* Phones, upright or in landscape (31/12, 20h: the same condition everywhere, "phone":
+   narrow, or a short touch screen. Before: max-width: 767.98px only, so a phone in
+   landscape, 844 px wide or more, had the tablets' sizes) */
+@media (max-width: 767.98px), (max-height: 539.98px) and (pointer: coarse) {
   :root {
-    --footer-h: 5.5rem;                     /* until measured */
     /* 31/12, phone sizes, all of them here (rem: they follow the browser's text size) */
-    --fs-text: 0.875rem;                    /* 14  texts, subtitle, Client / Roles, View project. Before: 15 */
-    --fs-display: 0.9375rem;                /* 15  project titles (unchanged) */
+    --fs-sub: 0.875rem;                     /* 14  "Art Direction * Graphic Design" (unchanged) */
     --fs-name-m: 1.25rem;                   /* 20  the name on the Index. Before: 22 */
     --fs-brand: 1.0625rem;                  /* 17  the name in the header. Before: 16 */
-    --fs-index-m: 1rem;                     /* 16  Index titles, Next Project. Before: 18 */
+    /* The other texts: 15, as on desktop (31/12, 19h50). Before: --fs-text 0.875rem
+       (14), --fs-display 0.9375rem (15), --fs-index-m 1rem (16) */
   }
+}
+@media (max-width: 767.98px) {
   .project__description,
-  .about__text { line-height: 1.6; }        /* 14 px texts. Before: 1.5 (body) */
+  .about__text { line-height: 1.6; }        /* Before: 1.5 (body) */
 }
 
 /* Nav and footer: their own margins, close to the edges, on every screen
@@ -311,7 +333,7 @@ em { font-style: normal; }                 /* Before Apfel: italic */
   /* the text --edge from the bottom (the 44 px link box centres it).
      Before: clamp(0.5rem, 0.3rem + 0.6vw, 1rem) */
   padding-bottom: max(0px, var(--edge) - 1rem);
-  font-size: var(--fs-small);
+  font-size: var(--fs-small);             /* 12 px, as the nav. Before: var(--fs-text) (15), tried 31/12 */
   text-transform: uppercase;
   color: var(--c-muted);
   pointer-events: none;
@@ -360,7 +382,7 @@ em { font-style: normal; }                 /* Before Apfel: italic */
 }
 .index__title {
   font-family: var(--font-display);
-  font-size: var(--fs-index-m);             /* 18 px (phones, tablets; desktop: --fs-list). Before: 1.875rem (30 px) */
+  font-size: var(--fs-index-m);             /* 15 px. Before: 18 (tablets), 16 (phones), 1.875rem (30 px) */
   font-weight: 400;                         /* Archivo Regular. Before: var(--display-wght) (500) */
   font-style: normal;                       /* Fraunces test: italic */
   letter-spacing: 0.02em;                   /* Before: 0 */
@@ -482,7 +504,7 @@ html.name-fixed.vt-leave .page-home .index-hero__name { view-transition-name: no
   font-family: var(--font-apfel);           /* Apfel Grotezk Regular. Before: "atlante-variable" italic */
   font-style: normal;
   font-weight: 400;
-  font-size: var(--fs-text);                                /* 15 px. Before: 0.875rem (14), clamp(1.125rem, 0.95rem + 0.55vw, 1.5rem) */
+  font-size: var(--fs-sub);                                 /* 15 px (phones: 14). Before: 0.875rem (14), clamp(1.125rem, 0.95rem + 0.55vw, 1.5rem) */
   line-height: 1.2;
   letter-spacing: 0;
   color: var(--c-muted);                    /* discreet */
@@ -1022,6 +1044,9 @@ main { flex: 1 0 auto; }
      Before: name faded out and in, without changing size. */
   @media (max-width: 767.98px) {
     :root { --name-dur: 450ms; }
+    /* the asterisk's image is never stretched to its box (31/12) */
+    ::view-transition-old(brand-star),
+    ::view-transition-new(brand-star) { width: 100%; height: 100%; object-fit: contain; }
     html.vt-home.vt-enter::view-transition-new(brand-star) { animation: star-in 350ms var(--name-ease) 260ms both; }
     html.vt-home.vt-leave::view-transition-old(brand-star) { animation: star-out 120ms linear both; }
     html.vt-home.vt-leave::view-transition-group(brand-name) { animation-delay: 80ms; }
@@ -1155,7 +1180,7 @@ main { flex: 1 0 auto; }
 
 }
 
-@media (min-width: 1024px) and (min-height: 600px) {
+@media (min-width: 1024px) and (min-height: 600px) and (orientation: landscape), (min-width: 1024px) and (min-height: 600px) and (hover: hover) and (pointer: fine) {
   /* Index: on the right half, a cover from the start (the first project's),
      then the one of the hovered / focused project; the last one shown stays.
      A stable zone: every cover keeps its whole image (contain, no crop),
@@ -1223,7 +1248,7 @@ html.page-fade main { animation: fade-in 450ms cubic-bezier(0.22, 1, 0.36, 1) ba
     position: absolute;
     top: calc(var(--home-name-top) + var(--fs-name-m) * 0.92 + var(--space-xs));
     left: calc(var(--edge) + env(safe-area-inset-left, 0px));
-    font-size: var(--fs-text);
+    font-size: var(--fs-sub);
     line-height: 1.2;
     color: var(--c-muted);
     animation: sub-out 200ms linear both;
@@ -1450,7 +1475,7 @@ html.page-fade body.page-project main { animation: none; }
    and the list of projects at the bottom left. The list keeps a fixed height
    (JS reserves room for an open row) and its top never moves.
    (Before: the list and a cover centred between header and footer.) */
-@media (min-width: 1024px) and (min-height: 600px) {
+@media (min-width: 1024px) and (min-height: 600px) and (orientation: landscape), (min-width: 1024px) and (min-height: 600px) and (hover: hover) and (pointer: fine) {
   .page-home .scroller { padding-top: 0; }  /* the name goes up into the header row */
   .page-home main {
     flex: 1;
@@ -1541,7 +1566,7 @@ html.page-fade body.page-project main { animation: none; }
    every title sits in the same cell (the tallest sets its height).
    Compare: ?index=classic (previous composition), ?index=h (this one). */
 .index-feature { display: none; }
-@media (min-width: 1024px) and (min-height: 600px) {
+@media (min-width: 1024px) and (min-height: 600px) and (orientation: landscape), (min-width: 1024px) and (min-height: 600px) and (hover: hover) and (pointer: fine) {
   html:not(.index-classic) .page-home .index-view--h { grid-template-rows: auto minmax(0, 1fr) auto auto; }   /* + the roles line under the list (23/12). Before: auto minmax(0, 1fr) auto */
   /* the name smaller, sober: 28 → 60 px (about −30 %, 56 px at 1440).
      Before: clamp(2.5rem, 1rem + 4.4vw, 5.25rem) (40 → 84); section 7b: 44 → 100 px */
@@ -2120,10 +2145,10 @@ html.project-columns .page-project .strip .more { width: min(100%, 28rem); }
    They stay there (like the header); the list scrolls below them, never
    under them. --home-top: where the list area starts (under the subtitle,
    plus a little air). */
-@media (max-width: 1023.98px) {
+@media (max-width: 1023.98px), (orientation: portrait) and (hover: none), (orientation: portrait) and (pointer: coarse) {
   :root {                                   /* Before: .page-home (31/12: also used on project pages, section 12) */
     --home-name-top: calc(env(safe-area-inset-top, 0px) + (var(--header-h) - 0.75rem) / 2 - 0.125rem);
-    --home-top: calc(var(--home-name-top) + var(--fs-name-m) * 0.92 + var(--space-xs) + var(--fs-text) * 1.2 + clamp(1.5rem, 4vw, 2.5rem));
+    --home-top: calc(var(--home-name-top) + var(--fs-name-m) * 0.92 + var(--space-xs) + var(--fs-sub) * 1.2 + clamp(1.5rem, 4vw, 2.5rem));
   }
   .page-home .index-hero__head {
     position: fixed;
@@ -2141,11 +2166,11 @@ html.project-columns .page-project .strip .more { width: min(100%, 28rem); }
   /* 23/12: the list at the bottom of the screen, just above the footer, rows
      a little tighter (each link stays well over 44 px: title + roles). On a
      short phone the list is taller than the room: it starts under the name and
-     scrolls, as before. Before: from the top, --row-pad clamp(0.9rem, 3.2dvh, 2.2rem) */
+     scrolls, as before. Before: from the top, --row-pad clamp(0.9rem, 3.2svh, 2.2rem) */
   .page-home main { display: flex; flex-direction: column; flex: 1 0 auto; }
   .page-home main .index-view { flex: 1 0 auto; align-content: end; padding-bottom: 0.5rem; }
   .page-home .index__link,
-  .page-home .index__item.is-active .index__link { --row-pad: clamp(0.7rem, 2.4dvh, 1.25rem); }
+  .page-home .index__item.is-active .index__link { --row-pad: clamp(0.7rem, 2.4svh, 1.25rem); }
 }
 
 /* 18. Phones (< 768 px) -----------------------------------------------------
@@ -2178,18 +2203,9 @@ html.project-columns .page-project .strip .more { width: min(100%, 28rem); }
     padding-top: 0;
     padding-bottom: 0;
     margin-top: var(--frame-top, var(--header-h));
-    margin-bottom: var(--frame-bottom, var(--footer-h));
   }
-
-  /* Footer (31/12): opaque, edge to edge, down to the bottom of the screen (safe
-     area included), so nothing shows behind its links, page transitions
-     and About included. The side margins become padding.
-     Before: transparent on every size, margin-inline: var(--edge) */
-  .site-footer.container {
-    margin-inline: 0;
-    padding-inline: calc(var(--edge) + env(safe-area-inset-left, 0px)) calc(var(--edge) + env(safe-area-inset-right, 0px));
-    background: var(--c-bg);
-  }
+  /* (Footer: section 18b, transparent, the page's #050505 behind it. Before, 31/12: fixed, opaque, edge to edge, and
+     .scroller margin-bottom: var(--frame-bottom, var(--footer-h))) */
 
   /* Index */
   .page-home main { flex: 1 0 auto; display: flex; flex-direction: column; }
@@ -2219,6 +2235,92 @@ html.project-columns .page-project .strip .more { width: min(100%, 28rem); }
   :root { --about-veil: 0.97; }              /* Before: 0.92 on every size */
 }
 
+/* 18b. Phones: header always there, footer at the end (31/12) ----------------
+   Phones, upright or in landscape (a touch screen less than 540 px high).
+   - Header: opaque, the page's colour, down to where the content starts
+     (safe area included; on the Index, under the subtitle): nothing is ever
+     seen behind the name, the subtitle, Index and About.
+   - Footer: after the content, at the end of the scroll (at the bottom of the
+     screen when the page is shorter), above the home indicator. A copy closes
+     the About overlay, which covers the page's own.
+   Before: transparent header, footer fixed at the bottom: on the Index it
+   looked like the end of the page while projects were left below. */
+.site-footer--copy { display: none; }
+@media (max-width: 767.98px), (max-height: 539.98px) and (pointer: coarse) {
+  /* The whole page scrolls (31/12, 19h45), as on any site: on iPhone it goes on
+     under Safari's bar, which also folds away. The header is fixed instead.
+     Before: body as tall as the screen (100dvh, overflow: hidden), the content
+     scrolling in .scroller, cut above Safari's bar: a plain band below it.
+     Same media query in main.js (PAGE_SCROLL) and base.njk (scroll positions).
+     Heights here are in svh: dvh would move the layout as the bar folds. */
+  html { scroll-padding-top: calc(var(--frame-top, var(--header-h)) + 1rem); }
+  body {
+    height: auto;
+    min-height: 100vh;                      /* fallback */
+    min-height: 100dvh;
+    overflow: visible;
+  }
+  .site-header { position: fixed; background: var(--c-bg); }
+  /* Index: behind the subtitle too. In the page, not in the header: it stays with
+     the list during a page transition (otherwise the rows showed for an instant).
+     Before (31/12): .page-home .site-header::before */
+  .page-home .scroller::before {
+    content: "";
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 49;                            /* just under the header, over About */
+    height: var(--home-top);
+    background: var(--c-bg);
+    pointer-events: none;
+  }
+  .scroller {
+    padding-top: 0;
+    padding-bottom: 0;
+    margin-top: var(--frame-top, var(--header-h));
+    overflow: visible;
+  }
+  @supports (overflow: clip) { .scroller { overflow-x: clip; } }
+  /* the lights of the project pages: a height that doesn't follow Safari's bar */
+  @supports (height: 100lvh) { .project-glow { bottom: auto; height: 100lvh; } }
+  .site-footer.container {
+    position: static;
+    z-index: auto;                          /* under the About overlay, which has its own */
+    flex: none;
+    margin-inline: 0;
+    padding-inline: var(--edge);
+    view-transition-name: none;             /* moves with the page */
+  }
+  .page-home #scroller .site-footer.container { margin-top: var(--space-s); }   /* under the list, not in the About overlay */
+  .about-overlay {
+    overscroll-behavior: contain;
+    box-shadow: 0 10rem 0 var(--c-veil);    /* the veil goes on under Safari's bar */
+    padding-bottom: 0;
+    padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px);   /* as the header and .scroller */
+  }
+  .about-overlay__inner { padding-bottom: 0; }
+  /* About, page and overlay: on the side margins of the nav and the footer, the
+     text's left edge under "Julie Laiymani" (31/12). Before: --pad (24 px or more) */
+  .about.container { width: auto; margin-inline: var(--edge); }
+  /* About fills the visible screen (100dvh: body min-height for the page, here for the
+     overlay), the text and the portrait halfway between the nav and the footer.
+     Taller than the screen: the auto margins fall to 0, it scrolls from its top
+     and the footer comes after it (31/12, 19h30). Before: from the top, the free
+     space all above the footer; padding-bottom: var(--space-l); a 44 px bar
+     (former Close button) above the text in the overlay. */
+  .page-about main,
+  .about-overlay__content { display: flex; flex-direction: column; }
+  .page-about main > .about.container,
+  .about-overlay .about.container { flex: none; margin-block: auto; }
+  .about { padding-block: clamp(2rem, 1rem + 4vw, 6rem); }
+  .about-overlay__bar { display: none; }
+  @supports (height: 100dvh) {
+    .about-overlay { bottom: auto; height: 100dvh; }
+  }
+  .site-footer--copy.container { display: flex; }
+}
+/* (31/12, 19h45: the rule for browsers without dvh is gone, body position: fixed;
+   the page scrolls, its end can always be reached.) */
+
 /* 19. Index: active from the start, covers that open (30/12) -----------------
    Desktop (≥ 1024 × 600): Faith in Faces is active on arrival, exactly as on
    hover (asterisk, light title, arrow); hovering or focusing another row
@@ -2231,7 +2333,7 @@ html.project-columns .page-project .strip .more { width: min(100%, 28rem); }
    under the title; the first one open on arrival. */
 .index__panel { display: none; }
 
-@media (min-width: 1024px) and (min-height: 600px) {
+@media (min-width: 1024px) and (min-height: 600px) and (orientation: landscape), (min-width: 1024px) and (min-height: 600px) and (hover: hover) and (pointer: fine) {
   .index-preview__open { display: block; color: inherit; }
   .index-preview__item.is-active .index-preview__open { pointer-events: auto; }   /* only the cover shown (the stage itself lets clicks through) */
   /* classic Index: the link as large as the image, so only the image is clickable.
@@ -2252,7 +2354,8 @@ html.project-columns .page-project .strip .more { width: min(100%, 28rem); }
   }
 }
 
-@media (max-width: 1023.98px) {
+@media (max-width: 1023.98px), (orientation: portrait) and (hover: none), (orientation: portrait) and (pointer: coarse) {
+  .page-home .scroller { overflow-anchor: none; }   /* main.js scrolls with the unfolding: no correction by the browser on top (Safari has none) */
   /* the line under the whole row (title + its unfolded cover), not under the title only */
   .page-home .index__link { border-bottom: 0; }
   .page-home .index__item { border-bottom: 1px solid var(--c-line); }
@@ -2260,6 +2363,9 @@ html.project-columns .page-project .strip .more { width: min(100%, 28rem); }
   .page-home .index__item:not(.is-open) .index__link { grid-template-rows: auto 0fr; }
   .page-home .index__item:not(.is-open) .index__roles { opacity: 0; }
   .page-home .index__item.is-open .index__title { color: var(--c-bright); }
+  /* folded projects: the desktop's grey, same fade (color 250ms linear, section 7)
+     (31/12). Before: --c-fg, almost as light as the open one */
+  .page-home .index__item:not(.is-open, .is-active) .index__title { color: var(--c-muted); }
   .index__panel {
     display: grid;
     grid-template-rows: 0fr;
@@ -2286,10 +2392,10 @@ html.project-columns .page-project .strip .more { width: min(100%, 28rem); }
     color: var(--c-fg);
   }
 }
-@media (max-width: 1023.98px) and (prefers-reduced-motion: no-preference) {
+@media (max-width: 1023.98px) and (prefers-reduced-motion: no-preference), (orientation: portrait) and (hover: none) and (prefers-reduced-motion: no-preference), (orientation: portrait) and (pointer: coarse) and (prefers-reduced-motion: no-preference) {
   .index__panel { transition: grid-template-rows 500ms cubic-bezier(0.33, 1, 0.68, 1), opacity 350ms linear; }
 }
-@media (max-width: 1023.98px) and (prefers-reduced-motion: reduce) {
+@media (max-width: 1023.98px) and (prefers-reduced-motion: reduce), (orientation: portrait) and (hover: none) and (prefers-reduced-motion: reduce), (orientation: portrait) and (pointer: coarse) and (prefers-reduced-motion: reduce) {
   .index__panel { transition: opacity 200ms linear; }
 }
 
@@ -2325,11 +2431,11 @@ html.project-columns .page-project .strip .more { width: min(100%, 28rem); }
    Hybrids: main.js only reacts to a real mouse (pointerType), a tap never
    leaves a hover state behind. */
 /* the hovered row keeps the same height as the others: no shift in the list */
-@media (min-width: 1024px) and (min-height: 600px) {
-  .page-home .index__item.is-active .index__link { --row-pad: clamp(0.55rem, 1.6dvh, 1rem); grid-template-rows: auto 0fr; }   /* as the rows at rest (padding, and no second row: the arrow made it 2 px taller). Before: clamp(0.7rem, 2dvh, 1.3rem), auto 1fr */
+@media (min-width: 1024px) and (min-height: 600px) and (orientation: landscape), (min-width: 1024px) and (min-height: 600px) and (hover: hover) and (pointer: fine) {
+  .page-home .index__item.is-active .index__link { --row-pad: clamp(0.55rem, 1.6svh, 1rem); grid-template-rows: auto 0fr; }   /* as the rows at rest (padding, and no second row: the arrow made it 2 px taller). Before: clamp(0.7rem, 2dvh, 1.3rem), auto 1fr */
 }
 /* phones / tablets layout: one line per row (no roles) */
-@media (max-width: 1023.98px) {
+@media (max-width: 1023.98px), (orientation: portrait) and (hover: none), (orientation: portrait) and (pointer: coarse) {
   .page-home .index__link,
   .page-home .index__item:not(.is-open) .index__link,
   .page-home .index__item.is-active .index__link { grid-template-rows: auto; }
@@ -2337,6 +2443,9 @@ html.project-columns .page-project .strip .more { width: min(100%, 28rem); }
   .page-home .index__item .index__num { opacity: 1; }
   .page-home .index__item:is(.is-open, .is-active) .index__star { opacity: 1; }
   .page-home .index__item:is(.is-open, .is-active) .index__num { opacity: 0; }
+  /* no arrow by the title with a mouse either (a narrow window on a computer): "View
+     Project" under the cover has it (31/12, 20h05). Before: shown on hover */
+  .page-home .index__link .arrow-slot { display: none; }
 }
 /* touch: none of the hover look */
 @media (hover: none), (pointer: coarse) {
@@ -2355,23 +2464,23 @@ html.project-columns .page-project .strip .more { width: min(100%, 28rem); }
    line; the title unfolds / shows, this link opens the project. A large
    touch area (the whole height of the line, from a little left of the
    text to the edge). The link under the cover is gone, with its space.
-   Mouse / trackpad: not shown, hover unchanged. */
+   Mouse / trackpad: not shown, hover unchanged.
+   31/12: from 768 px only; phones have it under the cover (19e). */
 .index__go { display: none; }
-@media (max-width: 1023.98px) {
+@media (max-width: 1023.98px), (orientation: portrait) and (hover: none), (orientation: portrait) and (pointer: coarse) {
   /* the space under the cover: the row's padding (before: the old link's) */
   .index__panel-inner { padding-bottom: var(--row-pad, 1rem); }
 }
 /* Phones (31/12): numbers, asterisk, titles and arrows centred between the lines.
    The 16 px under the cover stay with the cover: as padding of the panel they
    were still there when it was folded, so the titles sat 8 px too high.
-   The rows get that height back, evenly (--row-pad). Before: clamp(0.7rem, 2.4dvh, 1.25rem) */
-@media (max-width: 767.98px) {
+   The rows get that height back, evenly (--row-pad). Before: clamp(0.7rem, 2.4svh, 1.25rem) */
+@media (max-width: 767.98px), (max-height: 539.98px) and (pointer: coarse) {   /* landscape too (31/12, 20h) */
   .index__panel-inner { padding-bottom: 0; }
-  .index__cover { margin-bottom: var(--space-s); }
   .page-home .index__link,
-  .page-home .index__item.is-active .index__link { --row-pad: clamp(1rem, 3dvh, 1.5rem); }
+  .page-home .index__item.is-active .index__link { --row-pad: var(--row-pad-m); }
 }
-@media (hover: none), (pointer: coarse) {
+@media (min-width: 768px) and (min-height: 540px) and (hover: none), (min-width: 768px) and (min-height: 540px) and (pointer: coarse) {   /* tablets only. Before: every width, then every height (31/12, 20h: phones in landscape had it) */
   .page-home .index__item {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
@@ -2402,9 +2511,92 @@ html.project-columns .page-project .strip .more { width: min(100%, 28rem); }
   /* the title never runs under the link: it wraps before it */
   .page-home .index__item:is(.is-open, .is-active) .index__title { padding-right: calc(7.5rem + var(--space-s)); }
 }
-@media (hover: none) and (prefers-reduced-motion: no-preference), (pointer: coarse) and (prefers-reduced-motion: no-preference) {
+@media (min-width: 768px) and (min-height: 540px) and (hover: none) and (prefers-reduced-motion: no-preference), (min-width: 768px) and (min-height: 540px) and (pointer: coarse) and (prefers-reduced-motion: no-preference) {
   .page-home .index__go { transition: opacity 250ms linear, visibility 0s linear 250ms; }
   .page-home .index__item:is(.is-open, .is-active) .index__go { transition: opacity 250ms linear 150ms, visibility 0s; }
+}
+
+/* 19e. Phones: the cover as wide as the row, "View Project" under it (31/12) --
+   The square starts under the number / asterisk and takes the whole width of
+   the list. "View Project" is the button of "Next Project" (.cta, section 21),
+   as wide as the cover; its lower line is the one of the row, so there is
+   never a double line. Both are in the panel: they fold and unfold with it.
+   The list gets the same margin on both sides, as the project pages (it was
+   already moved to --edge on the left; 24 px were left on the right).
+   Before: the cover under the title, min(100%, 52svh) wide, "View project →"
+   on the title's line. */
+.index__panel .cta { display: none; }
+@media (max-width: 767.98px), (max-height: 539.98px) and (pointer: coarse) {   /* landscape too (31/12, 20h). Before: max-width: 767.98px */
+  .page-home .index { margin-right: calc(var(--edge) - var(--pad)); }
+  .index__panel-inner { position: relative; padding-left: 0; }   /* relative: the hidden text of a folded button is cut too (it made the page longer) */
+  /* 31/12, 19h10: no line between the cover and "View Project", the button's own
+     padding is the space (same above and below its text).
+     Before: margin-bottom: clamp(0.75rem, 2.4svh, 1rem), the .cta's border-top */
+  .index__cover { --cover-max: 100%; width: 100%; margin-bottom: 0; }
+  .index__panel .cta {                      /* the sizes of section 21, in landscape too */
+    display: flex;
+    justify-content: space-between;
+    min-height: calc(var(--fs-index-m) + 2 * var(--row-pad-m));
+    border-block: 0;
+    font-size: var(--fs-index-m);
+    letter-spacing: 0.02em;
+    line-height: 1;
+  }
+  /* 31/12: the next project's title shows under the open one, so the list never
+     looks finished. Short screens: tighter rows (44 px at least) and less air
+     under the subtitle, the cover keeps its size. A row that opens stops with
+     room for the next title below it (main.js, scrollIntoView). */
+  :root {
+    --row-pad-m: clamp(0.875rem, 6svh - 1.2rem, 1.5rem);   /* Before: clamp(1rem, 3dvh, 1.5rem) */
+    --home-top: calc(var(--home-name-top) + var(--fs-name-m) * 0.92 + var(--space-xs) + var(--fs-sub) * 1.2 + clamp(1rem, 3.2svh, 1.5rem));   /* Before: 1.5rem under the subtitle */
+  }
+  .page-home .index__item { scroll-margin-bottom: calc(var(--fs-index-m) + 2 * var(--row-pad-m)); }
+}
+/* Phones in landscape (31/12, 20h): same order (title, cover, "View Project"). The
+   square takes the height left under the header by the title and the button, so the
+   open project is seen whole; 11rem at least (the page scrolls). The button is as
+   wide as the cover, the lines between the projects as wide as the list.
+   Before: the cover 52svh under the title's text, "View project →" on the title's line. */
+@media (max-height: 539.98px) and (orientation: landscape) and (pointer: coarse) {
+  .index__panel-inner { --cover-max: max(11rem, 100svh - var(--home-top) - 2 * (var(--fs-index-m) + 2 * var(--row-pad-m))); }
+  .index__cover { --cover-max: inherit; }
+  .index__panel .cta { width: min(100%, var(--cover-max)); }
+}
+
+/* 19f. Tablets (31/12) --------------------------------------------------------
+   Two layouts, by the room and by the device, the same queries in main.js
+   (FOLDING, DESKTOP):
+   - below 1024 px, and touch screens held upright whatever their width (iPad
+     Pro 13": 1024 px): the phones' accordion, cover under the number,
+     "View Project" (.cta) under it, in a centred column. The column, so the
+     cover too, is never wider than 40rem nor taller than about half the screen;
+   - from 1024 px in landscape (and with a mouse in any window that wide): the
+     desktop layout. Touch: a tap selects, "View project →" on the row opens (19d).
+   Phones in landscape: section 19e, as upright (31/12, 20h). Before: section 19d.
+   Before: accordion below 1024 px only, cover under the title, "View project →"
+   on the title's line, the list as wide as the screen. */
+/* 31/12, 20h05: any height with a mouse (a low window on a computer), 540 px with touch
+   (below: a phone, 19e). Before: min-height: 600px for both */
+@media (min-width: 768px) and (max-width: 1023.98px) and (min-height: 540px), (min-width: 768px) and (max-width: 1023.98px) and (hover: hover) and (pointer: fine), (min-width: 1024px) and (orientation: portrait) and (hover: none), (min-width: 1024px) and (orientation: portrait) and (pointer: coarse) {
+  .page-home .index-view .index {
+    width: min(100%, clamp(24rem, 52svh, 40rem));
+    margin-inline: auto;
+  }
+  .page-home .index__link,
+  .page-home .index__item.is-active .index__link { --row-pad: clamp(1rem, 3svh, 1.5rem); }
+  .index__panel-inner { position: relative; padding-left: 0; padding-bottom: 0; }
+  .index__cover { --cover-max: 100%; width: 100%; margin-bottom: 0; }   /* no line under it, as on phones (19e). Before: var(--space-s) */
+  .page-home .index__go { display: none; }
+  .page-home .index__item:is(.is-open, .is-active) .index__title { padding-right: 0; }
+  .index__panel .cta {                      /* as on phones (section 21) */
+    display: flex;
+    justify-content: space-between;
+    min-height: calc(var(--fs-index-m) + 2 * clamp(1rem, 3svh, 1.5rem));
+    border-block: 0;                        /* Before: border-top: 1px solid var(--c-line) */
+    font-size: var(--fs-index-m);
+    letter-spacing: 0.02em;
+    line-height: 1;
+  }
 }
 
 /* 20. Listening link under the credits (30/12) -------------------------------
@@ -2438,8 +2630,11 @@ html.project-columns .page-project .strip .more { width: min(100%, 28rem); }
    a little; leaving reverses it exactly (same duration and curve both ways,
    CSS transitions: a quick in-and-out simply turns back from where it is).
    Touch screens: the arrow only. Reduce motion: a cross-fade, no turn.
-   Type and colours as More projects' label and links. */
-.next__link {
+   Type and colours as More projects' label and links.
+   31/12: one class, .cta (partials/cta.njk), for "Next Project" and, on
+   phones, "View Project" under the open cover of the Index (section 19e).
+   Before: .next__link, .next__mark, .next__arrow, .next__star. */
+.cta {
   display: inline-flex;
   align-items: center;
   gap: var(--space-xs);
@@ -2450,31 +2645,31 @@ html.project-columns .page-project .strip .more { width: min(100%, 28rem); }
   transition: color 350ms linear;
 }
 .strip .next { padding-top: var(--space-s); }
-.next__mark {
+.cta__mark {
   display: grid;
   place-items: center;
   width: 1rem;
   height: 1rem;
 }
-.next__mark > * { grid-area: 1 / 1; display: block; }
-.next__arrow .arrow { display: block; width: 1rem; height: auto; }
-.next__star { opacity: 0; transform: rotate(-60deg); }
-.next__link:focus-visible { color: var(--c-bright); }
-.next__link:focus-visible .next__arrow { opacity: 0; }
-.next__link:focus-visible .next__star { opacity: 1; transform: none; }
+.cta__mark > * { grid-area: 1 / 1; display: block; }
+.cta__arrow .arrow { display: block; width: 1rem; height: auto; }
+.cta__star { opacity: 0; transform: rotate(-60deg); }
+.cta:focus-visible { color: var(--c-bright); }
+.cta:focus-visible .cta__arrow { opacity: 0; }
+.cta:focus-visible .cta__star { opacity: 1; transform: none; }
 @media (hover: hover) and (pointer: fine) {
-  .next__link:hover { color: var(--c-bright); }
-  .next__link:hover .next__arrow { opacity: 0; }
-  .next__link:hover .next__star { opacity: 1; transform: none; }
+  .cta:hover { color: var(--c-bright); }
+  .cta:hover .cta__arrow { opacity: 0; }
+  .cta:hover .cta__star { opacity: 1; transform: none; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .next__arrow,
-  .next__star { transition: opacity 350ms var(--ease-in-out), transform 350ms var(--ease-in-out); }
+  .cta__arrow,
+  .cta__star { transition: opacity 350ms var(--ease-in-out), transform 350ms var(--ease-in-out); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .next__star { transform: none; }
-  .next__arrow,
-  .next__star { transition: opacity 200ms linear; }
+  .cta__star { transform: none; }
+  .cta__arrow,
+  .cta__star { transition: opacity 200ms linear; }
 }
 
 /* Phones (31/12): a full-width row like the Index's (same lines, size and height),
@@ -2482,10 +2677,10 @@ html.project-columns .page-project .strip .more { width: min(100%, 28rem); }
    Before: the text and its arrow side by side, no line. */
 @media (max-width: 767.98px) {
   .strip .next { padding-top: 0; margin-top: var(--space-xs); }   /* + the 32 px gap = 40 px */
-  .next__link {
+  .cta {
     display: flex;
     justify-content: space-between;
-    min-height: calc(var(--fs-index-m) + 2 * clamp(1rem, 3dvh, 1.5rem));
+    min-height: calc(var(--fs-index-m) + 2 * var(--row-pad-m));
     border-block: 1px solid var(--c-line);
     font-size: var(--fs-index-m);
     letter-spacing: 0.02em;
@@ -2513,7 +2708,7 @@ html.project-columns .page-project .strip .more { width: min(100%, 28rem); }
   color: var(--c-fg);                       /* the name's colour * /
   view-transition-name: brand-star;         /* becomes the header's asterisk on a project (section 12) * /
 }
-@media (max-width: 1023.98px) {
+@media (max-width: 1023.98px), (orientation: portrait) and (hover: none), (orientation: portrait) and (pointer: coarse) {
   .page-home .index-hero__namerow { font-size: 1.375rem; }
   .page-home .index-hero__namestar { --star-size: calc(1.375rem * 0.62); }
 }
@@ -2541,7 +2736,7 @@ html.intro .index-hero__namestar { animation: fade-in 700ms var(--ease-out) back
    still (main.js, initIndexVideos). Placed exactly as the still: whole,
    at its own proportions, nothing drawn around it; clickable as the cover. */
 .index-video .media-video__el { background: transparent; }
-@media (max-width: 1023.98px) {
+@media (max-width: 1023.98px), (orientation: portrait) and (hover: none), (orientation: portrait) and (pointer: coarse) {
   .index__cover { position: relative; }     /* the video on the image of the open row */
 }
 
@@ -2553,7 +2748,7 @@ html.intro .index-hero__namestar { animation: fade-in 700ms var(--ease-out) back
    The Index only: the project pages keep their proportions. Before: each
    cover at its own proportions (sections 15, 19). */
 /* desktop, classic Index: the square as large as the old covers' box */
-@media (min-width: 1024px) and (min-height: 600px) {
+@media (min-width: 1024px) and (min-height: 600px) and (orientation: landscape), (min-width: 1024px) and (min-height: 600px) and (hover: hover) and (pointer: fine) {
   html.index-classic .page-home .index-preview__item img,
   html.index-classic .page-home .index-preview__item video {
     width: min(100cqw, 100cqh);
@@ -2566,10 +2761,13 @@ html.intro .index-hero__namestar { animation: fade-in 700ms var(--ease-out) back
   html.index-classic .page-home .index-preview__item video { width: 100%; height: 100%; }
 }
 /* phones and tablets: the cover of the unfolded row */
-@media (max-width: 1023.98px) {
+@media (max-width: 1023.98px), (orientation: portrait) and (hover: none), (orientation: portrait) and (pointer: coarse) {
+  /* the square is set on the link, so the video over the image has it too (31/12: on a
+     phone in landscape the video was wider than its image). Before: on img and video */
+  .page-home .index__cover { width: min(100%, var(--cover-max, 52svh)); }   /* phones, tablets: the whole column (19e, 19f) */
   .page-home .index__cover img,
   .page-home .index__cover video {
-    width: min(100%, 52svh);
+    width: 100%;
     aspect-ratio: 1 / 1;
     height: auto;
     object-fit: cover !important;
@@ -2581,3 +2779,120 @@ html.intro .index-hero__namestar { animation: fade-in 700ms var(--ease-out) back
    low in the square (more wall above than below); 58 % centres it. Before: 50% 50% */
 .page-home [data-preview="hadal-zone"],
 .page-home .index__cover[href="/hadal-zone/"] { --sq-pos: 50% 58%; }
+
+/* 27. Index: ambient light (31/12, test) ------------------------------------
+   Behind the cover shown, its own colours, very blurred, as if the visual lit
+   the wall: a 64 px picture of its colours, made at build time from the still
+   image (eleventy.config.js, glow), placed by main.js (initIndexGlow), one light at a time. Behind everything (z-index -1, over
+   the page's background only), never catches a click. ?glow=off hides it.
+   To adjust: --glow-opacity, --glow-blur, --glow-size (1 = the cover), and
+   --glow-strength per project (white lights look stronger than coloured ones). */
+.index-glow {
+  --glow-opacity: 0.065;                    /* 31/12, 19h: 40 % fainter again. Between: 0.108. Before: 0.18 */
+  --glow-blur: 120px;
+  --glow-size: 1.2;
+  --glow-zoom: 1;
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.glow-off .index-glow { display: none; }
+.index-glow__item {
+  --glow-strength: 1;
+  position: absolute;
+  top: 0;
+  left: 0;
+  max-width: none;
+  object-fit: cover;
+  transform-origin: 0 0;
+  filter: blur(calc(var(--glow-blur) / var(--glow-zoom)));
+  opacity: 0;
+  transition: opacity 700ms cubic-bezier(0.37, 0, 0.63, 1);
+}
+.index-glow__item.is-on { opacity: calc(var(--glow-opacity) * var(--glow-strength)); will-change: transform, opacity; }
+.index-glow__item:is([data-glow="koolsa"], [data-glow="coralium"]) { --glow-strength: 0.7; }   /* white lights */
+/* Phones and tablets: no blur to calculate, the small picture is already soft
+   and a round mask melts it into the black. The layer is in the page: it
+   scrolls with the cover. Before (31/12): fixed, blur(72px), placed by the
+   script at each scroll: a trail on iPhone. */
+@media (max-width: 1023.98px), (orientation: portrait) and (hover: none), (orientation: portrait) and (pointer: coarse) {
+  .page-home .index-view { position: relative; }
+  .index-glow {
+    --glow-size: 1.75;
+    position: absolute;
+    inset: 0 auto 0 50%;
+    width: 100vw;
+    margin-left: -50vw;
+    -webkit-mask-image: linear-gradient(transparent, #000 4rem, #000 calc(100% - 4rem), transparent);
+            mask-image: linear-gradient(transparent, #000 4rem, #000 calc(100% - 4rem), transparent);
+  }
+  .index-glow__item {
+    filter: none;
+    -webkit-mask-image: radial-gradient(closest-side, #000 35%, rgb(0 0 0 / 0.72) 52%, rgb(0 0 0 / 0.35) 70%, rgb(0 0 0 / 0.1) 86%, transparent);
+            mask-image: radial-gradient(closest-side, #000 35%, rgb(0 0 0 / 0.72) 52%, rgb(0 0 0 / 0.35) 70%, rgb(0 0 0 / 0.1) 86%, transparent);
+  }
+}
+/* Phones: the footer is in the page, with no background of its own: the light
+   goes on behind it, down to the end of the page (1 px less: nothing to scroll
+   for). Before (31/12): it stopped above the footer. */
+@media (max-width: 767.98px), (max-height: 539.98px) and (pointer: coarse) {
+  .index-glow { bottom: calc(1px - var(--frame-bottom, var(--footer-h)) - var(--space-s)); }
+}
+/* Reduce motion: a short, plain change of light */
+@media (prefers-reduced-motion: reduce) {
+  .index-glow__item { transition: opacity 200ms linear; }
+}
+
+/* 28. Project pages: ambient light (31/12, test) -----------------------------
+   As on the Index (section 27), fainter: behind the gallery, the colours of
+   the main visual shown (main.js, initProjectGlow), 700 ms from one to the
+   next. Behind everything, never catches a click. ?glow=off hides it.
+   To adjust: --glow-opacity, --glow-blur. */
+.project-glow {
+  --glow-opacity: 0.04;   /* 31/12, 19h: 40 % fainter again. Between: 0.11, 0.066. Before (on #0b0b0c): 0.08, almost invisible on a darker background */
+  --glow-blur: 120px;
+  --glow-zoom: 1;
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.glow-off .project-glow { display: none; }
+.project-glow__item {
+  position: absolute;
+  top: var(--strip-top, 40%);
+  left: 10%;
+  width: calc(80% / var(--glow-zoom));
+  height: calc(var(--strip-height, 50%) / var(--glow-zoom));
+  max-width: none;
+  transform: scale(var(--glow-zoom));
+  transform-origin: 0 0;
+  filter: blur(calc(var(--glow-blur) / var(--glow-zoom)));
+  opacity: 0;
+  transition: opacity 700ms cubic-bezier(0.37, 0, 0.63, 1);
+}
+.project-glow__item.is-on { opacity: var(--glow-opacity); }
+.project-glow.is-out .project-glow__item { opacity: 0; transition-duration: 200ms; }
+/* tablets: drawn at a quarter of its size, then enlarged (cheaper blur) */
+@media (max-width: 1023.98px) {
+  .project-glow { --glow-zoom: 4; }
+}
+/* Phones and short windows: one light per project (the cover's), fixed in the
+   middle of the screen while the page scrolls over it: no script on scroll and
+   no blur, as on the Index. Before (31/12): blur(80px). */
+@media (max-width: 767.98px), (max-height: 539.98px) {
+  .project-glow { --glow-zoom: 1; }
+  .project-glow__item {
+    top: 10%; left: -20%; width: 140%; height: 80%;
+    filter: none;
+    -webkit-mask-image: radial-gradient(closest-side, #000 20%, rgb(0 0 0 / 0.72) 42%, rgb(0 0 0 / 0.35) 64%, rgb(0 0 0 / 0.1) 84%, transparent);
+            mask-image: radial-gradient(closest-side, #000 20%, rgb(0 0 0 / 0.72) 42%, rgb(0 0 0 / 0.35) 64%, rgb(0 0 0 / 0.1) 84%, transparent);
+  }
+  .project-glow__item:not(:first-child) { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .project-glow__item { transition: opacity 200ms linear; }
+}

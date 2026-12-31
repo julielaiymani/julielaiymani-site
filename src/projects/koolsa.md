@@ -60,7 +60,7 @@ gallery:
     images: [koolsa-photo3.png]
   - layout: full
     images: [koolsa-photo4.png]
-  - layout: full                  # 30/12, 21h15: photo5 back (in the folder again)
+  - layout: full                  # 31/12, 19h40: new version of the sticker ("koolsa-photo4.png" in the Drive folder, numbered one lower there). 30/12, 21h15: photo5 back
     images: [koolsa-photo5.png]
   # 30/12: photo6 removed (no longer in the folder):
   # - layout: full

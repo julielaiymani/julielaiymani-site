@@ -1,0 +1,11 @@
+{# 31/12: the one button of "Next Project" (project pages) and "View Project"
+   (Index, phones): text, then the arrow, replaced by the turning asterisk on
+   hover / keyboard focus (main.css, 21). Set before the include:
+   ctaUrl, ctaLabel, ctaTitle (the project's name, for screen readers). #}
+<a class="cta" href="{{ ctaUrl }}">
+  <span class="cta__label">{{ ctaLabel }}<span class="visually-hidden">: {{ ctaTitle }}</span></span>
+  <span class="cta__mark" aria-hidden="true">
+    <span class="cta__arrow">{% include "partials/arrow.njk" %}</span>
+    <span class="cta__star star-mark"></span>
+  </span>
+</a>

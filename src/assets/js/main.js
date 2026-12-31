@@ -6,6 +6,17 @@
 
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
+// The two layouts of the Index (31/12), the same queries as main.css (19f):
+// desktop: 1024 px in landscape, or that wide with a mouse; accordion: below
+// 1024 px, or a touch screen held upright. Before: by the width only.
+const DESKTOP = "(min-width: 1024px) and (min-height: 600px) and (orientation: landscape), (min-width: 1024px) and (min-height: 600px) and (hover: hover) and (pointer: fine)";
+const FOLDING = "(max-width: 1023.98px), (orientation: portrait) and (hover: none), (orientation: portrait) and (pointer: coarse)";
+// What scrolls (31/12, 19h45): the page itself on phones (main.css, 18b), the
+// #scroller area on larger screens. Before: #scroller everywhere.
+const PAGE_SCROLL = window.matchMedia("(max-width: 767.98px), (max-height: 539.98px) and (pointer: coarse)");
+const scrollBox = () => (PAGE_SCROLL.matches ? document.scrollingElement : document.getElementById("scroller"));
+// The same for an IntersectionObserver (null = the window)
+const scrollRoot = () => (PAGE_SCROLL.matches ? null : document.getElementById("scroller"));
 // Motion is allowed unless the visitor asked to reduce it, or ?motion=off is on
 const motionAllowed = () =>
   !reduceMotion.matches && !document.documentElement.classList.contains("motion-off");
@@ -57,7 +68,7 @@ function initGalleryFade() {
   const arrived = document.documentElement.classList.contains("vt-arrival");
   const sideways = strip.scrollWidth > strip.clientWidth + 1;
   const LEAD = "80px";
-  const root = sideways ? strip : document.getElementById("scroller");
+  const root = sideways ? strip : scrollRoot();
   let first = true;
   const observer = new IntersectionObserver((entries) => {
     entries.forEach((entry) => {
@@ -161,7 +172,7 @@ function initGalleryFade() {
     });
     firstCheck = false;
   }, {
-    root: (sideways ? strip : document.getElementById("scroller")) || null,
+    root: (sideways ? strip : scrollRoot()) || null,
     rootMargin: sideways ? `0px ${LEAD} 0px ${LEAD}` : `${LEAD} 0px ${LEAD} 0px`,
     threshold: [0, 0.5],
   });
@@ -285,11 +296,128 @@ function initIndexVideos() {
   }));
   const watch = new MutationObserver(sync);
   new Set(blocks.map(holder).filter(Boolean)).forEach((box) => watch.observe(box, { attributes: true, attributeFilter: ["class"] }));
-  window.matchMedia("(min-width: 1024px) and (min-height: 600px)").addEventListener("change", sync);
+  window.matchMedia(DESKTOP).addEventListener("change", sync);
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) blocks.forEach((block) => block.querySelector("video").pause());
     else sync();
   });
+  sync();
+}
+
+/* Project pages: ambient light behind the gallery (31/12, test; main.css, 28) --
+   One light per visual (project.njk), same order as the strip. When the images
+   scroll sideways, the lit one is the main visual shown: the one under a point
+   that goes from the left edge (start of the strip) to the right edge (end),
+   so the first and the last visuals have their turn. Phones: the light of the
+   cover, fixed, nothing to calculate while scrolling. */
+function initProjectGlow() {
+  const root = document.documentElement;
+  const layer = document.querySelector(".project-glow");
+  const strip = document.getElementById("strip");
+  if (!layer || !strip || root.classList.contains("glow-off")) return;
+  const lights = [...layer.querySelectorAll(".project-glow__item")];
+  const visuals = [...strip.querySelectorAll(".project__hero, .gallery__item")];
+  const sideways = window.matchMedia("(min-width: 768px) and (min-height: 540px)");
+  let lit = null;
+
+  const light = (el) => {
+    if (el === lit) return;
+    lit = el;
+    lights.forEach((l) => l.classList.toggle("is-on", l === el));
+  };
+  const update = () => {
+    if (!sideways.matches || root.classList.contains("project-columns")) return light(lights[0]);
+    const view = strip.getBoundingClientRect();
+    const range = strip.scrollWidth - strip.clientWidth;
+    const point = view.left + view.width * (range > 0 ? strip.scrollLeft / range : 0);
+    let best = 0;
+    let nearest = Infinity;
+    visuals.forEach((visual, i) => {
+      const box = visual.getBoundingClientRect();
+      const away = Math.max(box.left - point, point - box.right, 0);
+      if (away < nearest) { nearest = away; best = i; }
+    });
+    light(lights[best]);
+  };
+  // The light sits behind the strip, whatever the height of the texts
+  const place = () => {
+    const box = strip.getBoundingClientRect();
+    layer.style.setProperty("--strip-top", `${Math.round(box.top)}px`);
+    layer.style.setProperty("--strip-height", `${Math.round(box.height)}px`);
+    update();
+  };
+  let frame = 0;
+  strip.addEventListener("scroll", () => {
+    if (!sideways.matches || frame) return;
+    frame = requestAnimationFrame(() => { frame = 0; update(); });
+  }, { passive: true });
+  layer.getBoundingClientRect();                     // dark first: the first light fades in
+  place();
+  new ResizeObserver(place).observe(strip);
+  sideways.addEventListener("change", place);
+
+  // Leaving the project (a link to another page): the light goes out
+  document.addEventListener("click", (event) => {
+    const link = event.target.closest?.("a[href]");
+    if (event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    if (link && !link.target && link.origin === location.origin && link.pathname !== location.pathname) layer.classList.add("is-out");
+  });
+  window.addEventListener("pageshow", () => layer.classList.remove("is-out"));   // back through the browser's cache
+}
+
+/* Index: ambient light (31/12, test; main.css, section 27) ------------------
+   A blurred still of the cover shown, placed right behind it: the active cover
+   on desktop, the one of the unfolded row on phones and tablets. This only
+   follows the classes set by initIndexPreview / initIndexAccordion and the
+   place of the cover (unfolding, resize); the fades are in the CSS. */
+function initIndexGlow() {
+  const layer = document.querySelector(".index-glow");
+  if (!layer || document.documentElement.classList.contains("glow-off")) return;
+  const lights = [...layer.querySelectorAll("[data-glow]")];
+  const covers = [...document.querySelectorAll(".index-preview__item")];
+  const rows = [...document.querySelectorAll(".page-home .index__item")];
+  const desktop = window.matchMedia(DESKTOP);
+  let light = null;
+  let cover = null;
+
+  const place = () => {
+    if (!light || !cover) return;
+    const box = cover.getBoundingClientRect();
+    if (!box.width) return;
+    const base = layer.getBoundingClientRect();      // desktop: the window; phones: scrolls with the page
+    const style = getComputedStyle(layer);
+    const zoom = parseFloat(style.getPropertyValue("--glow-zoom")) || 1;   // drawn smaller, then enlarged: a cheaper blur
+    const size = box.width * (parseFloat(style.getPropertyValue("--glow-size")) || 1);
+    light.style.width = light.style.height = `${size / zoom}px`;
+    light.style.transform = `translate3d(${box.left - base.left + (box.width - size) / 2}px, ${box.top - base.top + (box.height - size) / 2}px, 0) scale(${zoom})`;
+  };
+  // While a row unfolds (500 ms) its cover moves: the light stays behind it
+  let until = 0;
+  let frame = 0;
+  const follow = (ms = 0) => {
+    until = Math.max(until, performance.now() + ms);
+    if (frame) return;
+    frame = requestAnimationFrame(function step(now) {
+      place();
+      frame = now < until ? requestAnimationFrame(step) : 0;
+    });
+  };
+  const sync = () => {
+    const on = desktop.matches ? covers.find((c) => c.classList.contains("is-active")) : rows.find((r) => r.classList.contains("is-open"));
+    const slug = on && (on.dataset.preview || on.querySelector("[data-preview-target]").dataset.previewTarget);
+    cover = on ? on.querySelector(desktop.matches ? "img" : ".index__cover img") : null;
+    light = lights.find((l) => l.dataset.glow === slug) || null;
+    place();
+    if (light) light.getBoundingClientRect();        // in place before it fades in
+    lights.forEach((l) => l.classList.toggle("is-on", l === light));
+    follow(600);
+  };
+  const watch = new MutationObserver(sync);
+  [...covers, ...rows].forEach((el) => watch.observe(el, { attributes: true, attributeFilter: ["class"] }));
+  // Nothing on scroll: on phones the light is in the page and scrolls with the
+  // cover. Before: placed again at each scroll, a little late on an iPhone (trail).
+  window.addEventListener("resize", () => follow(100));
+  desktop.addEventListener("change", sync);
   sync();
 }
 
@@ -365,7 +493,7 @@ function alignIndexList() {
   const stage = view?.querySelector(".index-hero__stage");
   const list = view?.querySelector(".index__list");
   if (!stage || !list) return;
-  const desktop = window.matchMedia("(min-width: 1024px) and (min-height: 600px)");
+  const desktop = window.matchMedia(DESKTOP);
   const align = () => {
     if (!desktop.matches || document.documentElement.classList.contains("index-classic")) {
       list.style.removeProperty("--list-start");
@@ -395,7 +523,7 @@ function initIndexPreview() {
   // the selected project stays selected (title, roles, visual, asterisk)
   // until another one is hovered or focused; ← → move along the row.
   const features = [...document.querySelectorAll("[data-feature]")];
-  const desktop = window.matchMedia("(min-width: 1024px) and (min-height: 600px)");
+  const desktop = window.matchMedia(DESKTOP);
   const horizontal = () =>
     !!document.querySelector(".index-view--h") &&
     !document.documentElement.classList.contains("index-classic") &&
@@ -526,10 +654,63 @@ function initIndexPreview() {
 function initIndexAccordion() {
   const rows = [...document.querySelectorAll(".page-home .index__item")];
   if (!rows.some((row) => row.querySelector(".index__panel"))) return;
-  const folding = window.matchMedia("(max-width: 1023.98px)");
+  const folding = window.matchMedia(FOLDING);
+  const scroller = document.getElementById("scroller");
   let open = null;
+  let follow = 0;                                    // the scroll running with the unfolding
+
+  // Where the page will be scrolled once `row` is open (31/12, 19h15). Read
+  // before anything moves: the rows as they will be, one open, the others folded.
+  // - a project lower in the list: as before, just enough to see the whole open
+  //   row and the next title (scroll-margin-bottom, main.css 19e);
+  // - a project higher in the list: the page goes the other way, down to one
+  //   previous title at least above the open row (more when there is room).
+  const scrollTarget = (row, up) => {
+    const box = scrollBox();
+    const start = box.scrollTop;
+    const page = PAGE_SCROLL.matches;
+    const style = getComputedStyle(scroller);
+    // the visible part: under the fixed header (phones), above the fixed footer (tablets)
+    const zone = page ? parseFloat(style.marginTop) || 0 : scroller.getBoundingClientRect().top;
+    const view = page ? window.innerHeight - zone : scroller.clientHeight - (parseFloat(style.paddingBottom) || 0);
+    // a folded row, and the title line of the open one (taller on a phone in landscape: the roles)
+    const folded = Math.min(...rows.map((r) => r.offsetHeight));
+    const unfolded = Math.max(...rows.map((r) => r.offsetHeight - (r.querySelector(".index__panel")?.offsetHeight || 0)));
+    const index = rows.indexOf(row);
+    const top = rows[0].getBoundingClientRect().top - zone + start + index * folded;
+    const bottom = top + unfolded + (row.querySelector(".index__panel-inner")?.scrollHeight || 0);
+    const next = parseFloat(getComputedStyle(row).scrollMarginBottom) || 0;
+    let target = start;
+    if (up) {
+      const previous = index > 0 ? folded : top;   // the first project: the top of the page
+      target = Math.max(Math.min(top - previous, bottom + next - view), Math.min(bottom - view, top));
+    } else if (top < start) target = top;
+    else if (bottom + next > start + view) target = Math.min(bottom + next - view, top);
+    return Math.max(0, Math.min(target, box.scrollHeight - (page ? window.innerHeight : box.clientHeight)));
+  };
+
+  // The page scrolls with the panels: same start, same duration, same easing
+  // (the progress is read from the CSS transition of the panel that opens).
+  // A finger or the wheel on the page takes over at once.
+  const stopFollow = () => { cancelAnimationFrame(follow); follow = 0; };
+  const followPanel = (row, target) => {
+    stopFollow();
+    const box = scrollBox();
+    const start = box.scrollTop;
+    const move = row.querySelector(".index__panel")?.getAnimations?.()
+      .find((a) => a.transitionProperty === "grid-template-rows");
+    const step = () => {
+      const progress = move && move.playState !== "finished" ? move.effect?.getComputedTiming().progress : 1;
+      box.scrollTop = start + (target - start) * (progress ?? 1);
+      follow = (progress ?? 1) < 1 ? requestAnimationFrame(step) : 0;
+    };
+    step();
+  };
+  ["touchstart", "wheel"].forEach((type) => scroller?.addEventListener(type, stopFollow, { passive: true }));
 
   const setOpen = (row, scroll = false) => {
+    const up = open && rows.indexOf(row) < rows.indexOf(open);
+    const target = scroll && row && scroller ? scrollTarget(row, up) : null;
     open = row;
     rows.forEach((r) => {
       const isOpen = r === row;
@@ -543,10 +724,9 @@ function initIndexAccordion() {
         if (isOpen && img) img.loading = "eager";
       }
     });
-    if (scroll && row) {
-      // once unfolded, the whole row in view (natural scroll, nothing forced)
-      setTimeout(() => row.scrollIntoView({ block: "nearest", behavior: reduceMotion.matches ? "auto" : "smooth" }), 480);
-    }
+    // Before (31/12): once unfolded, a second movement:
+    //   setTimeout(() => row.scrollIntoView({ block: "nearest", behavior: reduceMotion.matches ? "auto" : "smooth" }), 480);
+    if (target !== null) followPanel(row, target);
   };
 
   const apply = () => {
@@ -564,18 +744,27 @@ function initIndexAccordion() {
     }
   };
 
-  // 30/12, 16h55: on a touch screen the title only unfolds (the open one
-  // stays open); "View project →" on its line opens the project. With a
-  // mouse in a narrow window, a click on the open title still opens it.
-  let lastPointer = "";
+  // 31/12, 19h25: the title of the open project is a plain link to its page
+  // (touch, mouse, keyboard); the title of a folded one unfolds it. A double
+  // tap must not do both, nor reach what has just moved under the finger:
+  // while a row unfolds (500 ms), nothing in the list opens a page, and a
+  // second tap at the same spot is ignored. Another title still answers at once.
+  // Before (30/12, 16h55): on a touch screen the open title did nothing, only
+  // "View project" opened the page.
+  let chosen = null;                                 // the last selection: when, where
+  document.querySelector(".page-home .index__list")?.addEventListener("click", (event) => {
+    if (!folding.matches || !chosen || event.timeStamp - chosen.time > 500) return;
+    const row = event.target.closest(".index__item");
+    const sameSpot = event.detail > 0 && Math.hypot(event.clientX - chosen.x, event.clientY - chosen.y) < 24;
+    if (row === open || sameSpot) { event.preventDefault(); event.stopPropagation(); }
+  }, true);
   rows.forEach((row) => {
-    const link = row.querySelector(".index__link");
-    link.addEventListener("pointerdown", (event) => { lastPointer = event.pointerType; });
-    link.addEventListener("click", (event) => {
-      if (!folding.matches) return;                     // desktop layout: initIndexPreview
-      if (row === open && lastPointer === "mouse") return;   // mouse: the open title goes to the project
+    row.querySelector(".index__link").addEventListener("click", (event) => {
+      if (!folding.matches || row === open) return;     // desktop layout: initIndexPreview; open title: its page
+      if (event.metaKey || event.ctrlKey || event.shiftKey) return;   // new tab
       event.preventDefault();
-      if (row !== open) setOpen(row, true);
+      chosen = { time: event.timeStamp, x: event.clientX, y: event.clientY };
+      setOpen(row, true);
     });
   });
   folding.addEventListener?.("change", apply);
@@ -677,7 +866,7 @@ function initStrip() {
   const maxScroll = () => strip.scrollWidth - strip.clientWidth;
   const clamp = (x) => Math.max(0, Math.min(maxScroll(), x));
   const aboutOpen = () => root.classList.contains("about-open");
-  const pageScrolls = () => scroller && scroller.scrollHeight > scroller.clientHeight + 1;
+  const pageScrolls = () => { const box = scrollBox(); return box && box.scrollHeight > box.clientHeight + 1; };
 
   /* Glide: the strip moves towards `target`. Its speed is proportional to
      the distance left (the same feel as before: quick start, soft landing),
@@ -946,6 +1135,8 @@ function initAboutOverlay(scrollStrip) {
   const scroller = document.getElementById("scroller");
   // The header and the footer stay usable above About; the page doesn't
   const background = [...document.querySelectorAll("#scroller > main")];
+  // Phones (31/12): the page's footer is in the page, under About, which has its own
+  const pageFooter = document.getElementById("site-footer");
   const isHome = location.pathname === "/";
   const pageTitle = document.title;
   const activeBefore = navLinks.map((a) => [a, a.classList.contains("is-active"), a.getAttribute("aria-current")]);
@@ -962,7 +1153,7 @@ function initAboutOverlay(scrollStrip) {
   // On a project page (desktop) the images move sideways, elsewhere the page scrolls
   const scrollUnder = (dy) => scrollStrip?.(dy) || scroller?.scrollBy({ top: dy, behavior: "instant" });
   document.addEventListener("wheel", (event) => {
-    if (!isOpen()) return;
+    if (!isOpen() || PAGE_SCROLL.matches) return;                     // phones: the browser does it
     if (overlay.contains(event.target) && overlayScrolls()) return;   // About scrolls first (small screens)
     const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? window.innerHeight : 1;
     scrollUnder(event.deltaY * unit);
@@ -971,10 +1162,13 @@ function initAboutOverlay(scrollStrip) {
   overlay.addEventListener("touchstart", (event) => { touchY = event.touches[0].clientY; }, { passive: true });
   overlay.addEventListener("touchmove", (event) => {
     if (!isOpen() || overlayScrolls() || touchY === null) return;
+    // Phones (31/12, 19h45): the page scrolls by itself under About, it must stay
+    // where it is. Before: it moved with the finger, almost hidden by the veil
+    if (PAGE_SCROLL.matches) { if (event.cancelable && event.touches.length === 1) event.preventDefault(); return; }
     const y = event.touches[0].clientY;
     scrollUnder(touchY - y);
     touchY = y;
-  }, { passive: true });
+  }, { passive: false });
 
   const setNav = (open) => {
     activeBefore.forEach(([a, wasActive, current]) => {
@@ -995,6 +1189,7 @@ function initAboutOverlay(scrollStrip) {
     root.classList.add("about-open");
     overlay.inert = false;
     background.forEach((el) => (el.inert = true));
+    if (pageFooter) pageFooter.inert = getComputedStyle(pageFooter).position === "static";
     setNav(true);
     document.title = overlay.dataset.aboutTitle;
     overlay.focus({ preventScroll: true });   // Escape and Tab work at once
@@ -1005,6 +1200,7 @@ function initAboutOverlay(scrollStrip) {
     root.classList.remove("about-open");
     overlay.inert = true;
     background.forEach((el) => (el.inert = false));
+    if (pageFooter) pageFooter.inert = false;
     setNav(false);
     document.title = pageTitle;
     lastFocus?.focus?.({ preventScroll: true });
@@ -1071,5 +1267,7 @@ initIndexPreview();
 initIndexAccordion();
 initIndexVideos();   // 30/12, 21h: after the preview and the accordion (their first active / open row)
 alignIndexList();
+initIndexGlow();   // 31/12, test: after the preview and the accordion too
+initProjectGlow();
 initCursor();
 initAboutOverlay(initStrip());
